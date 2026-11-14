@@ -134,6 +134,61 @@ export function computeServiceCost(costModel, subsidies = [], quantity = 0, { se
 }
 
 /**
+ * Years of archive storage the retention schedules imply after the grant ends.
+ *
+ * A schedule with is_post_grant (federal-grant-standard: "3 years after the
+ * grant closes") runs its full term AFTER the grant, so all of it is archive.
+ * One without (IRB: 20 years from collection) counts from the start, so the
+ * grant years come off. The longest requirement wins. No schedules picked —
+ * low/medium tiers never see the retention step — falls back to the
+ * is_default schedule, the same one RetentionStep calls a safe default.
+ *
+ * @param {string[]} scheduleSlugs - session.retention.schedules
+ * @param {Array}    schedules     - config.retention.schedules
+ * @param {number}   grantMonths
+ * @returns {number} archive years (>= 0)
+ */
+export function archiveYearsFor(scheduleSlugs = [], schedules = [], grantMonths = 0) {
+  const grantYears = grantMonths / 12
+  let picked = schedules.filter(s => scheduleSlugs.includes(s.slug))
+  if (picked.length === 0) picked = schedules.filter(s => s.is_default)
+  const years = picked.map(s =>
+    s.is_post_grant ? s.years : Math.max(0, s.years - grantYears)
+  )
+  return Math.max(0, ...years)
+}
+
+/**
+ * The archive size to price: what the researcher typed, or — while the field
+ * is blank (null/undefined) — the suggestion EstimateStep shows in it
+ * (active estimate x archive_ratio). An explicit 0 means "no archive". Without
+ * an archiveRatio there is no suggestion, so blank prices as none.
+ */
+export function effectiveArchiveEstimate(selection, archiveRatio = null) {
+  const typed = selection?.archive_estimate
+  if (typed !== null && typed !== undefined) return Number(typed) || 0
+  if (archiveRatio === null || archiveRatio === undefined) return 0
+  return (Number(selection?.estimate) || 0) * archiveRatio
+}
+
+/**
+ * The session-level pricing inputs every budget view shares — Results, the
+ * DMP/export, the slate — so they can't drift on grant length or archive.
+ *
+ * @param {object} session   - sessionStore.session
+ * @param {Array}  schedules - config.retention.schedules
+ * @returns {{ grantMonths: number, archiveYears: number, archiveRatio: number }}
+ */
+export function sessionPricingContext(session, schedules = []) {
+  const grantMonths = session?.grant_period?.months || 36
+  return {
+    grantMonths,
+    archiveYears: archiveYearsFor(session?.retention?.schedules || [], schedules, grantMonths),
+    archiveRatio: session?.retention?.archive_ratio ?? 0.7
+  }
+}
+
+/**
  * Price one selected service into a grant-period line item: the monthly cost
  * (auto + opt-in subsidies), the grant-period total, and the optional archive
  * tail that runs from grant end through the retention horizon.
@@ -145,12 +200,16 @@ export function computeServiceCost(costModel, subsidies = [], quantity = 0, { se
  * @param {object} selection - a selected-services entry { service_slug, estimate, use_subsidy, archive_estimate }
  * @param {object} ctx
  * @param {number} ctx.grantMonths    - billed months in the grant period
- * @param {number} ctx.retentionYears - total retention horizon (years)
+ * @param {number} [ctx.archiveYears]   - archive years after the grant (archiveYearsFor)
+ * @param {number} [ctx.retentionYears] - legacy: horizon counted from grant start;
+ *                                        used only when archiveYears isn't given
+ * @param {number} [ctx.archiveRatio]   - prices a blank archive field at the
+ *                                        shown suggestion (effectiveArchiveEstimate)
  * @param {(slug: string) => object} ctx.resolveService - look up the archive service config
  * @returns {{ slug, name, estimate, monthly, grant, freeUnits, billable,
  *             unitLabel, breakdown, archive: object|null, archiveYears, total }}
  */
-export function computeServiceLineItem(service, selection, { grantMonths, retentionYears, resolveService }) {
+export function computeServiceLineItem(service, selection, { grantMonths, archiveYears: years, retentionYears = 0, archiveRatio = null, resolveService }) {
   const main = computeServiceCost(
     service?.cost_model,
     service?.subsidies,
@@ -160,23 +219,24 @@ export function computeServiceLineItem(service, selection, { grantMonths, retent
 
   const monthly = main.monthly
   const grant = monthly * grantMonths
-  const archiveYears = Math.max(0, retentionYears - grantMonths / 12)
+  const archiveYears = years ?? Math.max(0, retentionYears - grantMonths / 12)
 
-  // Archive runs only when the service offers one AND the user committed a real
-  // archive estimate. No archive_ratio default here — that estimate*ratio guess
-  // is UI-only and would invent cost. Priced through the engine (no opt-in).
+  // Archive runs only when the service offers one AND there's a size to price:
+  // the typed archive_estimate, or the suggestion shown in a blank field when
+  // the caller passes archiveRatio. Priced through the engine (no opt-in).
   let archive = null
   const archiveSlug = service?.archive_option?.service_slug
-  if (archiveSlug && selection?.archive_estimate) {
+  const archiveEstimate = effectiveArchiveEstimate(selection, archiveRatio)
+  if (archiveSlug && archiveEstimate > 0) {
     const archiveConfig = resolveService(archiveSlug)
     const archiveResult = computeServiceCost(
       archiveConfig?.cost_model,
       archiveConfig?.subsidies,
-      selection.archive_estimate
+      archiveEstimate
     )
     const annual = archiveResult.monthly * 12
     archive = {
-      estimate: selection.archive_estimate,
+      estimate: archiveEstimate,
       monthly: archiveResult.monthly,
       annual,
       total: annual * archiveYears,
@@ -210,12 +270,15 @@ export function computeServiceLineItem(service, selection, { grantMonths, retent
  * @param {object} ctx
  * @param {Object} ctx.servicesBySlug - slug -> service config
  * @param {number} ctx.grantMonths
- * @param {number} ctx.retentionYears
+ * @param {number} [ctx.archiveYears]   - see computeServiceLineItem
+ * @param {number} [ctx.retentionYears] - legacy fallback for archiveYears
+ * @param {number} [ctx.archiveRatio]   - see computeServiceLineItem
  * @returns {{ byService: Array, monthlyTotal: number, grantTotal: number,
  *             archiveTotal: number, grandTotal: number, grantMonths: number,
  *             archiveYears: number }}
  */
-export function computeEstimate(selections, { servicesBySlug, grantMonths, retentionYears }) {
+export function computeEstimate(selections, { servicesBySlug, grantMonths, archiveYears: years, retentionYears = 0, archiveRatio = null }) {
+  const archiveYears = years ?? Math.max(0, retentionYears - grantMonths / 12)
   const resolveService = (slug) => servicesBySlug[slug]
 
   let monthlyTotal = 0
@@ -227,7 +290,7 @@ export function computeEstimate(selections, { servicesBySlug, grantMonths, reten
     const service = servicesBySlug[s.service_slug]
     if (!service) continue
 
-    const li = computeServiceLineItem(service, s, { grantMonths, retentionYears, resolveService })
+    const li = computeServiceLineItem(service, s, { grantMonths, archiveYears, archiveRatio, resolveService })
     const archive = li.archive?.total || 0
 
     monthlyTotal += li.monthly
@@ -250,7 +313,7 @@ export function computeEstimate(selections, { servicesBySlug, grantMonths, reten
     archiveTotal,
     grandTotal: grantTotal + archiveTotal,
     grantMonths,
-    archiveYears: Math.max(0, retentionYears - grantMonths / 12)
+    archiveYears
   }
 }
 

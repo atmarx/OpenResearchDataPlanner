@@ -128,7 +128,7 @@ src/
     layout/       # Header, footer, layouts (Planner/Guidance/Bare), welcome banner, Get Help modal, progress bar
   composables/    # Reusable logic (useWizard, useDMPGenerator, useExport, usePdfExport, etc.)
   stores/         # Pinia stores (configStore, sessionStore, preferencesStore, slateStore, workbenchStore)
-  lib/            # Pure logic (pricing, classifyTier, classificationFlags, dataCheckQuestions, workflowSteps, aiDisclosure)
+  lib/            # Pure logic (pricing, tierChange, handlebars helpers, classifyTier, classificationFlags, dataCheckQuestions, workflowSteps, aiDisclosure)
   router/         # Vue Router config (planner.routes.js, guidance.routes.js)
   views/          # Routed pages (WizardView, WorkbenchPage, AboutAIPage, ServiceMatrix, Glossary,
                   #   TierQuestionnaire, SoftwareCatalog, CalculatorBrowser)
@@ -221,7 +221,7 @@ See `docs/ADMIN-GUIDE/VALIDATION.md` for common errors and fixes.
 - Policy concept graph (`docs/CONCEPT-GRAPH.md`) — V1.3
 
 ### Tests
-- Vitest unit suite in `tests/` (`npm test`) — tier classification, classification flags, cost math + F&A exemption + BYOL licence cost, calculator slate targets, AI applet next-routes, config validation, skin contrast, AI disclosure, DataCheck FRE flow + workflow step gating, persona-session harness
+- Vitest unit suite in `tests/` (`npm test`) — tier classification, classification flags, cost math + F&A exemption + BYOL licence cost + archive horizon, wizard navigation + tier-change pruning, export/DMP template rendering, calculator slate targets, AI applet next-routes, config validation, skin contrast, AI disclosure, DataCheck FRE flow + workflow step gating, persona-session harness
 - CI runs the suite first (`.woodpecker/build.yml` `test` step: `npm ci`, `build:config`, `npm test`); a failure blocks the image push and the deploy
 - No end-to-end suite; Playwright persona-session specs (`tests/persona-sessions/*.spec.mjs`, driven by `npm run persona-session`) run browser sessions against a live target
 

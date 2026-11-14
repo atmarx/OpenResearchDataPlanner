@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 import yaml from 'js-yaml'
-import { computeServiceCost, computeServiceLineItem, computeEstimate, computeFanda, softwareLicenseCost } from '../src/lib/pricing.js'
+import { computeServiceCost, computeServiceLineItem, computeEstimate, computeFanda, softwareLicenseCost, archiveYearsFor, effectiveArchiveEstimate, sessionPricingContext } from '../src/lib/pricing.js'
 
 // Load the REAL price list so these tests fail if the cost_model / subsidies
 // schema ever drifts from what the engine reads (the $0-slate regression).
@@ -247,5 +247,52 @@ describe('softwareLicenseCost — BYOL cost reaches the slate (real software.yam
       const c = softwareLicenseCost(s)
       expect(c.costToUser ?? c.costEstimate, s.slug).not.toBeNull()
     }
+  })
+})
+
+describe('archive horizon + blank archive field (Results showed "Archive (7.0 yr) $0")', () => {
+  let schedules
+  beforeAll(() => {
+    schedules = yaml.load(fs.readFileSync(path.resolve(__dirname, '..', 'config', 'retention.yaml'), 'utf8')).schedules
+  })
+
+  it('post-grant schedules run their full term after the grant, whatever its length', () => {
+    // federal-grant-standard: 3 years AFTER the grant closes (is_post_grant)
+    expect(archiveYearsFor(['federal-grant-standard'], schedules, 36)).toBe(3)
+    expect(archiveYearsFor(['federal-grant-standard'], schedules, 60)).toBe(3)
+  })
+
+  it('no schedules picked (low/medium never see the step) uses the default schedule', () => {
+    expect(archiveYearsFor([], schedules, 60)).toBe(3)
+  })
+
+  it('from-start schedules subtract the grant; longest requirement wins', () => {
+    // IRB: 20 years from the start (not post-grant) -> 17 after a 3-year grant
+    expect(archiveYearsFor(['irb-human-subjects'], schedules, 36)).toBe(17)
+    expect(archiveYearsFor(['irb-human-subjects', 'nih-gds'], schedules, 36)).toBe(17)
+    // FERPA 7 from start vs a 10-year grant -> nothing left to archive
+    expect(archiveYearsFor(['ferpa'], schedules, 120)).toBe(0)
+  })
+
+  it('a blank archive field prices at the suggestion it displays; explicit 0 means none', () => {
+    expect(effectiveArchiveEstimate({ estimate: 10, archive_estimate: null }, 0.7)).toBeCloseTo(7, 6)
+    expect(effectiveArchiveEstimate({ estimate: 10 }, 0.7)).toBeCloseTo(7, 6)
+    expect(effectiveArchiveEstimate({ estimate: 10, archive_estimate: 0 }, 0.7)).toBe(0)
+    expect(effectiveArchiveEstimate({ estimate: 10, archive_estimate: 4 }, 0.7)).toBe(4)
+  })
+
+  it('end to end: 5-year grant, default retention, blank archive field -> non-zero archive', () => {
+    const session = {
+      grant_period: { months: 60 },
+      retention: { schedules: [], archive_ratio: 0.7 },
+      selected_services: [{ service_slug: 'hpc-storage', estimate: 10, archive_estimate: null }]
+    }
+    const est = computeEstimate(session.selected_services, {
+      servicesBySlug: bySlug(),
+      ...sessionPricingContext(session, schedules)
+    })
+    expect(est.archiveYears).toBe(3)
+    expect(est.byService[0].archive).toBeGreaterThan(0)
+    expect(est.grandTotal).toBeCloseTo(est.grantTotal + est.archiveTotal, 6)
   })
 })

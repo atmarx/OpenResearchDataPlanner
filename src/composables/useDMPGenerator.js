@@ -1,69 +1,9 @@
 import { computed } from 'vue'
-import Handlebars from 'handlebars'
+import Handlebars from '@/lib/handlebars'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
-import { computeServiceLineItem } from '@/lib/pricing.js'
+import { computeServiceLineItem, sessionPricingContext } from '@/lib/pricing.js'
 import { flagLabel, flagGuidance } from '@/lib/classificationFlags.js'
-
-/**
- * Register Handlebars helpers
- */
-function registerHelpers() {
-  // Currency formatting helper
-  Handlebars.registerHelper('currency', function(value) {
-    if (value == null || isNaN(value)) return '$0'
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    }).format(value)
-  })
-
-  // Number formatting helper
-  Handlebars.registerHelper('number', function(value) {
-    if (value == null || isNaN(value)) return '0'
-    return new Intl.NumberFormat('en-US', {
-      maximumFractionDigits: 2
-    }).format(value)
-  })
-
-  // Equality helper
-  Handlebars.registerHelper('eq', function(a, b) {
-    return a === b
-  })
-
-  // Greater than helper
-  Handlebars.registerHelper('gt', function(a, b) {
-    return a > b
-  })
-
-  // Less than helper
-  Handlebars.registerHelper('lt', function(a, b) {
-    return a < b
-  })
-
-  // Date formatting helper
-  Handlebars.registerHelper('date', function(value) {
-    if (!value) return ''
-    const date = new Date(value)
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    })
-  })
-
-  // Pluralize helper
-  Handlebars.registerHelper('pluralize', function(count, singular, plural) {
-    return count === 1 ? singular : (plural || singular + 's')
-  })
-}
-
-// Registered on Handlebars' global instance as an import side effect.
-// useExport.js's slate-export template relies on these too, without importing
-// this module.
-registerHelpers()
 
 /**
  * Composable for generating DMP content
@@ -85,7 +25,6 @@ export function useDMPGenerator() {
     const tierSlug = sessionStore.selectedTier
     const tierConfig = configStore.tiersBySlug[tierSlug]
     const mapping = configStore.getMapping(serviceSlug, tierSlug)
-    const grantMonths = sessionStore.grantMonths
     const retentionYears = sessionStore.session.retention.longest_years
 
     // Cost via the shared pricing engine (src/lib/pricing.js): the same
@@ -96,8 +35,7 @@ export function useDMPGenerator() {
     // (The slate prices via computeServiceCost WITHOUT the opt-in subsidy, so
     // its monthly figure can differ when one is chosen.)
     const li = computeServiceLineItem(serviceConfig, service, {
-      grantMonths,
-      retentionYears,
+      ...sessionPricingContext(sessionStore.session, configStore.config?.retention?.schedules),
       resolveService: (slug) => configStore.servicesBySlug[slug]
     })
 
@@ -107,6 +45,9 @@ export function useDMPGenerator() {
         name: serviceConfig?.name,
         description: serviceConfig?.description,
         estimate: service.estimate,
+        // Monthly usage x grant months — the "grant period total" the token
+        // templates (azure-openai, librechat) print.
+        total_estimate: (Number(service.estimate) || 0) * sessionStore.grantMonths,
         unit: serviceConfig?.cost_model?.unit,
         unit_label: serviceConfig?.cost_model?.unit_label,
         free_units: li.freeUnits,
@@ -115,8 +56,8 @@ export function useDMPGenerator() {
         total_cost: li.grant,
         notes: service.notes || mapping?.notes || null
       },
-      archive: service.archive_estimate ? {
-        estimate: service.archive_estimate,
+      archive: li.archive ? {
+        estimate: li.archive.estimate,
         monthly_cost: li.archive?.monthly || 0,
         annual_cost: li.archive?.annual || 0,
         total_cost: li.archive?.total || 0,

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { renderMarkdown } from '@/lib/markdown'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
+import { useWizard } from '@/composables/useWizard'
 import { useQuestionnaireHistory } from '@/composables/useQuestionnaireHistory'
 import {
   X,
@@ -56,6 +57,7 @@ import QuestionHelpDialog from '@/components/explore/QuestionHelpDialog.vue'
 const router = useRouter()
 const configStore = useConfigStore()
 const sessionStore = useSessionStore()
+const wizard = useWizard()
 
 // Get questionnaire config
 const questionnaireConfig = computed(() => configStore.config?.tier_questionnaire || {})
@@ -242,8 +244,7 @@ function resetQuestionnaire() {
 function applyTier() {
   if (determinedTier.value) {
     const tierSlug = determinedTier.value.toLowerCase()
-    sessionStore.setClassification(tierSlug, flags.value)
-    navigateToWizardWithTier()
+    navigateToWizardWithTier(tierSlug, flags.value)
   }
 }
 
@@ -253,26 +254,26 @@ function applyTier() {
 // (Heuristic: a dedicated open-data question could refine this later.)
 function quickSelectTier(tierSlug) {
   const flags = tierSlug === 'low' ? ['open_data'] : []
-  sessionStore.setClassification(tierSlug, flags)
-  navigateToWizardWithTier()
+  navigateToWizardWithTier(tierSlug, flags)
 }
 
 // Select a tier from table view and navigate to wizard grant-period step
 function selectTierFromTable(tierSlug) {
-  sessionStore.setClassification(tierSlug, [])
-  navigateToWizardWithTier()
+  navigateToWizardWithTier(tierSlug, [])
 }
 
-// Navigate to wizard at grant-period step (skip welcome and tier-select).
-// Writes sessionStore directly rather than going through useWizard.navigateTo,
-// so no back-nav clearing runs — the session's existing services/software
-// survive a tier change made here.
-function navigateToWizardWithTier() {
-  // Mark prerequisite steps as completed
+// Hand the tier to the wizard through the same chooseTier the tier step uses,
+// so a restricted tier lands on Consultation and a switch that would drop
+// services the new tier doesn't offer asks first (WizardView shows the
+// confirm on the tier step). A clean switch skips straight past tier-select.
+function navigateToWizardWithTier(tierSlug, tierFlags) {
   sessionStore.completeStep('welcome')
-  sessionStore.completeStep('tier-select')
-  // Set current step to grant-period (step 3)
-  sessionStore.setStep('grant-period')
+  if (wizard.chooseTier(tierSlug, tierFlags)) {
+    sessionStore.completeStep('tier-select')
+    sessionStore.setStep(wizard.stepAfterTier())
+  } else {
+    sessionStore.setStep('tier-select')
+  }
   router.push('/')
 }
 

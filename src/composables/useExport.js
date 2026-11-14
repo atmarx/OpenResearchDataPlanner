@@ -1,38 +1,8 @@
-import Handlebars from 'handlebars'
+import Handlebars from '@/lib/handlebars'
 import { useSlateStore } from '@/stores/slateStore'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
 import { computeFanda } from '@/lib/pricing'
-
-// Register additional helpers for export templates.
-// currency, number, eq, gt, lt, date and pluralize are registered as an import
-// side effect of useDMPGenerator.js — this module does NOT import it, so the
-// slate-export template (which uses {{currency}}/{{number}}) only renders once
-// something else has loaded that module.
-if (!Handlebars.helpers.formatDate) {
-  Handlebars.registerHelper('formatDate', function(value, format) {
-    if (!value) return ''
-    const date = new Date(value)
-
-    // Simple format support
-    if (format === 'YYYY-MM-DD') {
-      return date.toISOString().slice(0, 10) // UTC calendar date
-    } else if (format === 'h:mm A') {
-      return date.toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true
-      })
-    } else {
-      // Default: "February 11, 2026"
-      return date.toLocaleDateString('en-US', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      })
-    }
-  })
-}
 
 // Slate totals plus F&A ("fanda" = Facilities & Administrative, i.e. indirect
 // costs) at meta.indirect_costs.default_rate. F&A is charged only on services
@@ -165,9 +135,16 @@ export function useExport() {
       return
     }
 
-    const template = Handlebars.compile(templateSource)
     const context = buildExportContext(projectName, finalNotes, contact)
-    const markdown = template(context)
+    let markdown
+    try {
+      markdown = Handlebars.compile(templateSource)(context)
+    } catch (e) {
+      // A broken institution template shouldn't eat the download — hand over
+      // the plain version and say why in the console.
+      console.error('slate-export template failed, using fallback markdown:', e)
+      markdown = generateFallbackMarkdown(context)
+    }
     downloadFile(markdown, generateFilename(projectName, 'md'), 'text/markdown')
   }
 

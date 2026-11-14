@@ -1,6 +1,7 @@
 <script setup>
 import { computed, defineAsyncComponent, nextTick, watch } from 'vue'
 import { useSessionStore } from '@/stores/sessionStore'
+import { useConfigStore } from '@/stores/configStore'
 import { useWizard } from '@/composables/useWizard'
 import WizardProgress from '@/components/layout/WizardProgress.vue'
 import PageShell from '@/components/layout/PageShell.vue'
@@ -35,7 +36,32 @@ const ConsultationStep = defineAsyncComponent(() =>
 )
 
 const sessionStore = useSessionStore()
+const configStore = useConfigStore()
 const wizard = useWizard()
+
+// Keep current_step on a step this tier's flow actually has — a restored
+// session or an outside tier pick can leave it on one the flow dropped.
+watch(
+  () => [wizard.activeSteps.value.map(s => s.id).join(), sessionStore.currentStep],
+  () => wizard.normalizeCurrentStep(),
+  { immediate: true }
+)
+
+// What a pending tier change would remove, named for the confirm dialog.
+const pendingTier = computed(() => {
+  const pending = sessionStore.pendingTierChange
+  if (!pending) return null
+  const schedules = configStore.config?.retention?.schedules || []
+  return {
+    tierName: configStore.tiersBySlug[pending.tier]?.name || pending.tier,
+    services: pending.plan.services.map(
+      slug => configStore.servicesBySlug[slug]?.name || slug
+    ),
+    schedules: pending.plan.schedules.map(
+      slug => schedules.find(s => s.slug === slug)?.name || slug
+    )
+  }
+})
 
 // Map step IDs to components. Keys are the step ids in useWizard.js ALL_STEPS
 // (+ CONSULTATION_STEP); an id missing here silently renders WelcomeStep.
@@ -134,8 +160,8 @@ watch(
 
     <!-- The same Back/Continue is ALSO teleported into the slate bar's
          #slate-nav-slot, so it stays reachable from the persistent bottom bar.
-         WizardView keeps ownership (previousStep's "clear selections?" warning
-         still fires here); `defer` lets the later-rendered slot resolve. -->
+         WizardView keeps ownership; `defer` lets the later-rendered slot
+         resolve. -->
     <Teleport defer to="#slate-nav-slot" v-if="wizard.showStepNav.value">
       <button
         v-if="wizard.hasPreviousStep.value"
@@ -154,7 +180,7 @@ watch(
       </button>
     </Teleport>
 
-  <!-- Navigation warning modal. Nested inside <PageShell> (not a sibling of it)
+  <!-- Tier-change confirm. Nested inside <PageShell> (not a sibling of it)
        so this view keeps a SINGLE root element — the layout's <Transition
        mode="out-in"> boundary requires it. A root-level sibling Teleport makes
        the view multi-root, which prevents the leave transition from completing
@@ -162,40 +188,46 @@ watch(
        regardless of where it sits in the template. -->
   <Teleport to="body">
     <div
-      v-if="wizard.showNavigationWarning.value"
+      v-if="pendingTier"
       class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4"
-      @click.self="wizard.cancelNavigation"
+      @click.self="wizard.cancelTierChange"
     >
       <div
         class="rounded-lg shadow-xl max-w-md w-full p-6 bg-surface"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="warning-title"
+        aria-labelledby="tier-change-title"
       >
         <h2
-          id="warning-title"
+          id="tier-change-title"
           class="text-lg font-semibold mb-2 text-text"
         >
-          Clear existing selections?
+          Switch to {{ pendingTier.tierName }}?
         </h2>
-        <p
-          class="mb-6 text-text-secondary"
-        >
-          Going back to this step will clear your selections from later steps.
-          This cannot be undone.
+        <p class="mb-3 text-text-secondary">
+          {{ pendingTier.tierName }} doesn't offer everything you've picked.
+          Switching removes:
+        </p>
+        <ul class="mb-4 list-disc pl-6 text-sm text-text">
+          <li v-for="name in pendingTier.services" :key="'svc-' + name">{{ name }}</li>
+          <li v-for="name in pendingTier.schedules" :key="'ret-' + name">{{ name }} (retention)</li>
+        </ul>
+        <p class="mb-6 text-sm text-text-secondary">
+          Everything else — grant period, software, your other services and their
+          estimates — stays.
         </p>
         <div class="flex justify-end gap-3">
           <button
-            @click="wizard.cancelNavigation"
+            @click="wizard.cancelTierChange"
             class="px-4 py-2 rounded-md text-text-secondary bg-surface border border-border-strong hover:bg-surface-alt"
           >
-            Cancel
+            Keep current tier
           </button>
           <button
-            @click="wizard.confirmNavigation"
+            @click="wizard.confirmTierChange"
             class="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700"
           >
-            Clear and continue
+            Remove and switch
           </button>
         </div>
       </div>

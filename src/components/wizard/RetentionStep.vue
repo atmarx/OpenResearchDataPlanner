@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
+import { archiveYearsFor } from '@/lib/pricing'
 import { Check, ExternalLink, Info, AlertCircle } from 'lucide-vue-next'
 
 const configStore = useConfigStore()
@@ -40,11 +41,14 @@ const longestYears = computed(() => {
   return Math.max(...selected.map(s => s.years), 3)
 })
 
-// Archive years = retention years - grant years
-const archiveYears = computed(() => {
-  const grantYears = sessionStore.session.grant_period.months / 12
-  return Math.max(0, longestYears.value - grantYears)
-})
+// Archive years after the grant: post-grant schedules ("3 years after the
+// grant closes") run in full after it; the rest count from the start. Same
+// helper the pricing engine uses, so this matches the Results archive line.
+const archiveYears = computed(() => archiveYearsFor(
+  selectedSchedules.value,
+  configStore.config?.retention?.schedules || [],
+  sessionStore.session.grant_period.months
+))
 
 // Toggle schedule selection
 function toggleSchedule(slug) {
@@ -151,10 +155,9 @@ if (selectedSchedules.value.length === 0) {
         <Info class="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
         <div>
           <p class="font-medium text-primary">
-            Retention Period: {{ longestYears }} years total
+            Retention requirement: {{ longestYears }} years
           </p>
           <p class="text-sm mt-1 text-primary">
-            Based on your selections, data must be retained for {{ longestYears }} years.
             <span v-if="archiveYears > 0">
               After your {{ (sessionStore.session.grant_period.months / 12).toFixed(1) }}-year grant ends,
               {{ archiveYears.toFixed(1) }} years of archive storage will be needed.

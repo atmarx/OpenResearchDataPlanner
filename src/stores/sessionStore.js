@@ -71,7 +71,7 @@ export const useSessionStore = defineStore('session', () => {
       // platforms = which of their selected services will use this software
 
       // Reserved: nothing currently writes this (setCostSummary has no callers);
-      // totals are computed live from lib/pricing.js. Still cleared on back-nav.
+      // totals are computed live from lib/pricing.js. Cleared on a tier change.
       cost_summary: null
     }
   }
@@ -91,8 +91,7 @@ export const useSessionStore = defineStore('session', () => {
   )
 
   const hasUnsavedChanges = computed(() => {
-    // Misnomer kept for callers: the session autosaves, so this really means
-    // "has selections worth warning about before a destructive back-nav".
+    // Misnomer: the session autosaves, so this really means "holds selections".
     return session.value.tier !== null ||
            session.value.selected_services.length > 0 ||
            session.value.selected_software.length > 0
@@ -124,41 +123,42 @@ export const useSessionStore = defineStore('session', () => {
   }
 
   /**
-   * Clear steps from a given point forward (for back navigation)
+   * A tier change waiting on the researcher's OK because it would remove
+   * selections the new tier doesn't offer. Lives outside `session` so it isn't
+   * persisted; WizardView renders the confirm from it, so any entry point (the
+   * tier step, the /tier-check questionnaire) gets the same dialog.
+   * Shape: { tier, flags, plan } — plan from lib/tierChange.planTierChange.
    */
-  function clearStepsFrom(stepId, allSteps) {
-    const stepIndex = allSteps.indexOf(stepId)
-    if (stepIndex === -1) return
+  const pendingTierChange = ref(null)
 
-    // Remove completed steps from this point forward
-    session.value.completed_steps = session.value.completed_steps.filter(s => {
-      const idx = allSteps.indexOf(s)
-      return idx < stepIndex
-    })
-
-    // Clear downstream data based on which step we're clearing from. Each
-    // branch catches any step AT OR BEFORE its anchor, so the cascade is
-    // positional: going back to grant-period or retention (which sit between
-    // tier-select and service-select) also wipes services + software.
-    // The grant period is never reset here; retention schedules only from tier-select.
-    if (stepId === 'tier-select' || allSteps.indexOf(stepId) <= allSteps.indexOf('tier-select')) {
-      session.value.tier = null
-      session.value.classification_flags = []
-      session.value.selected_services = []
-      session.value.selected_software = []
-      session.value.retention.schedules = []
-      session.value.cost_summary = null
-    } else if (stepId === 'service-select' || allSteps.indexOf(stepId) <= allSteps.indexOf('service-select')) {
-      session.value.selected_services = []
-      session.value.selected_software = []
-      session.value.cost_summary = null
-    } else if (stepId === 'software' || allSteps.indexOf(stepId) <= allSteps.indexOf('software')) {
-      session.value.selected_software = []
-      session.value.cost_summary = null
-    } else if (stepId === 'estimate') {
-      session.value.cost_summary = null
+  /**
+   * Switch tier, dropping only what the new tier doesn't offer (`plan`).
+   * Everything else — grant period, software, the other services and their
+   * estimates — stays. Progress marks past tier-select reset when the tier
+   * actually changes, so the researcher walks forward through steps the new
+   * tier may add (retention) instead of jumping past them on the stepper.
+   */
+  function applyTierChange(tierSlug, flags = [], plan = null) {
+    if (session.value.tier !== tierSlug) {
+      session.value.completed_steps = session.value.completed_steps.filter(
+        s => s === 'welcome' || s === 'tier-select'
+      )
     }
-
+    setClassification(tierSlug, flags)
+    if (plan) {
+      if (plan.services.length) {
+        session.value.selected_services = session.value.selected_services.filter(
+          s => !plan.services.includes(s.service_slug)
+        )
+      }
+      if (plan.schedules.length) {
+        session.value.retention.schedules = session.value.retention.schedules.filter(
+          s => !plan.schedules.includes(s)
+        )
+        session.value.retention.longest_years = plan.longestYears
+      }
+    }
+    session.value.cost_summary = null
     session.value.updated_at = new Date().toISOString()
   }
 
@@ -444,6 +444,7 @@ export const useSessionStore = defineStore('session', () => {
   return {
     // State
     session,
+    pendingTierChange,
 
     // Computed
     currentStep,
@@ -458,7 +459,7 @@ export const useSessionStore = defineStore('session', () => {
     reset,
     setStep,
     completeStep,
-    clearStepsFrom,
+    applyTierChange,
     setTier,
     setClassification,
     setGrantPeriod,

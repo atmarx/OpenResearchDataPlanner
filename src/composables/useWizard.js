@@ -1,14 +1,15 @@
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useSlateStore } from '@/stores/slateStore'
-import { softwareLicenseCost } from '@/lib/pricing'
+import { softwareLicenseCost, effectiveArchiveEstimate, archiveYearsFor } from '@/lib/pricing'
+import { planTierChange, planRemovesSomething, resolveStep } from '@/lib/tierChange'
 
 /**
- * Wizard step definitions, in flow order. Order matters beyond display:
- * sessionStore.clearStepsFrom decides what to wipe on back-navigation by
- * comparing positions in this list. `id` is also the key into WizardView's
+ * Wizard step definitions, in flow order. `id` is the key into WizardView's
  * stepComponents map and the value persisted as session.current_step.
+ * resolveStep (lib/tierChange) uses this order to map a stale step onto the
+ * nearest one the current tier's flow has.
  */
 const ALL_STEPS = [
   {
@@ -64,9 +65,6 @@ export function useWizard() {
   const configStore = useConfigStore()
   const sessionStore = useSessionStore()
   const slateStore = useSlateStore()
-
-  const pendingNavigation = ref(null)
-  const showNavigationWarning = ref(false)
 
   /**
    * Get the currently selected tier config
@@ -209,74 +207,71 @@ export function useWizard() {
   })
 
   /**
-   * Get step IDs that would be affected by navigating back
+   * Navigate to a step. Moving around never deletes anything — Back and the
+   * stepper just change the view. The only thing that prunes selections is a
+   * tier change (chooseTier), and only what the new tier doesn't offer.
    */
-  function getAffectedSteps(targetStepId) {
-    const targetIndex = activeSteps.value.findIndex(s => s.id === targetStepId)
-    const currentIndex = currentStepIndex.value
-
-    if (targetIndex >= currentIndex) return []
-
-    // Return steps that would be cleared (between target and current, inclusive of those after target)
-    return activeSteps.value
-      .slice(targetIndex + 1)
-      .map(s => s.id)
-      .filter(id => sessionStore.session.completed_steps.includes(id))
-  }
-
-  /**
-   * Check if navigating to a step would clear data. hasUnsavedChanges really
-   * means "the session holds selections" — nothing is unsaved (it autosaves).
-   */
-  function wouldClearData(targetStepId) {
-    const affectedSteps = getAffectedSteps(targetStepId)
-    return affectedSteps.length > 0 && sessionStore.hasUnsavedChanges
-  }
-
-  /**
-   * Navigate to a specific step
-   */
-  function navigateTo(stepId, force = false) {
-    const stepIds = activeSteps.value.map(s => s.id)
-
-    if (!stepIds.includes(stepId)) {
+  function navigateTo(stepId) {
+    if (!activeSteps.value.some(s => s.id === stepId)) {
       console.warn(`Step "${stepId}" is not in active steps`)
       return
     }
-
-    // Check if this would clear data
-    if (!force && wouldClearData(stepId)) {
-      pendingNavigation.value = stepId
-      showNavigationWarning.value = true
-      return
-    }
-
-    // Clear downstream data if going back
-    const targetIndex = activeSteps.value.findIndex(s => s.id === stepId)
-    if (targetIndex < currentStepIndex.value) {
-      sessionStore.clearStepsFrom(stepId, stepIds)
-    }
-
     sessionStore.setStep(stepId)
-    pendingNavigation.value = null
-    showNavigationWarning.value = false
   }
 
   /**
-   * Confirm pending navigation (used after warning)
+   * Snap current_step onto a step the active flow has. WizardView calls this
+   * whenever the flow changes (tier switch, restored session).
    */
-  function confirmNavigation() {
-    if (pendingNavigation.value) {
-      navigateTo(pendingNavigation.value, true)
+  function normalizeCurrentStep() {
+    const ids = activeSteps.value.map(s => s.id)
+    const resolved = resolveStep(sessionStore.currentStep, ids, ALL_STEPS.map(s => s.id))
+    if (resolved !== sessionStore.currentStep) sessionStore.setStep(resolved)
+  }
+
+  /**
+   * Choose a tier — the one path for the tier step AND the /tier-check
+   * questionnaire. If the switch would drop selections the new tier doesn't
+   * offer, it parks as sessionStore.pendingTierChange for WizardView's confirm
+   * dialog and returns false; otherwise it applies and returns true.
+   */
+  function chooseTier(tierSlug, flags = []) {
+    const plan = planTierChange(
+      sessionStore.session,
+      tierSlug,
+      configStore.config?.mappings || [],
+      configStore.config?.retention?.schedules || []
+    )
+    if (sessionStore.selectedTier !== tierSlug && planRemovesSomething(plan)) {
+      sessionStore.pendingTierChange = { tier: tierSlug, flags, plan }
+      return false
     }
+    sessionStore.pendingTierChange = null
+    sessionStore.applyTierChange(tierSlug, flags, plan)
+    return true
+  }
+
+  /** Researcher OK'd the pending tier change — apply it, pruning included. */
+  function confirmTierChange() {
+    const pending = sessionStore.pendingTierChange
+    if (!pending) return
+    sessionStore.pendingTierChange = null
+    sessionStore.applyTierChange(pending.tier, pending.flags, pending.plan)
+  }
+
+  /** Researcher backed out — keep the old tier and everything with it. */
+  function cancelTierChange() {
+    sessionStore.pendingTierChange = null
   }
 
   /**
-   * Cancel pending navigation
+   * The step right after tier-select in the current flow: grant-period for a
+   * normal tier, consultation for a restricted one. Where an outside tier pick
+   * (the questionnaire) should land.
    */
-  function cancelNavigation() {
-    pendingNavigation.value = null
-    showNavigationWarning.value = false
+  function stepAfterTier() {
+    const ids = activeSteps.value.map(s => s.id)
+    return ids[ids.indexOf('tier-select') + 1] || 'tier-select'
   }
 
   /**
@@ -293,6 +288,12 @@ export function useWizard() {
     // it's rebuilt wholesale.
     slateStore.removeItemsBySource(['wizard', 'wizard-archive'])
     slateStore.clearSoftware()
+
+    const archiveYears = archiveYearsFor(
+      sessionStore.session.retention.schedules,
+      configStore.config?.retention?.schedules || [],
+      sessionStore.session.grant_period.months
+    )
 
     for (const selection of sessionStore.session.selected_services) {
       const serviceConfig = configStore.servicesBySlug[selection.service_slug]
@@ -311,14 +312,18 @@ export function useWizard() {
         }
       })
 
-      // Add archive service if applicable
-      if (selection.archive_estimate && selection.archive_estimate > 0) {
+      // Add archive service if applicable — the typed size, or the suggestion
+      // a blank field shows (same rule Results prices by).
+      const archiveEstimate = effectiveArchiveEstimate(
+        selection, sessionStore.session.retention.archive_ratio
+      )
+      if (archiveYears > 0 && archiveEstimate > 0 && serviceConfig.archive_option?.service_slug) {
         const archiveSlug = serviceConfig.archive_option?.service_slug
         const archiveConfig = archiveSlug ? configStore.servicesBySlug[archiveSlug] : null
         if (archiveConfig) {
           slateStore.addItem({
             service: archiveSlug,
-            quantity: selection.archive_estimate,
+            quantity: archiveEstimate,
             unit: archiveConfig.cost_model?.unit_label || 'units',
             fromCalculator: 'wizard-archive',
             calculatorInputs: {
@@ -347,7 +352,7 @@ export function useWizard() {
    * Go to next step
    */
   function nextStep() {
-    if (!canProceed.value || !hasNextStep.value) return
+    if (!canProceed.value || !hasNextStep.value || currentStepIndex.value < 0) return
 
     // Mark current step as completed
     sessionStore.completeStep(sessionStore.currentStep)
@@ -385,17 +390,16 @@ export function useWizard() {
     hasNextStep,
     hasPreviousStep,
     showStepNav,
-    showNavigationWarning,
-    pendingNavigation,
 
     // Methods
     navigateTo,
     nextStep,
     previousStep,
-    confirmNavigation,
-    cancelNavigation,
-    wouldClearData,
-    getAffectedSteps,
+    normalizeCurrentStep,
+    chooseTier,
+    confirmTierChange,
+    cancelTierChange,
+    stepAfterTier,
     syncToSlate
   }
 }

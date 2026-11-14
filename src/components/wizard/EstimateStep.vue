@@ -4,6 +4,7 @@ import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
 import { Info, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-vue-next'
 import { renderMarkdown } from '@/lib/markdown'
+import { archiveYearsFor } from '@/lib/pricing'
 
 const configStore = useConfigStore()
 const sessionStore = useSessionStore()
@@ -67,10 +68,18 @@ function getArchiveService(service) {
   return configStore.servicesBySlug[service.config.archive_option.service_slug]
 }
 
-// Suggested archive size (active estimate × retention archive_ratio). Display
-// only: it's shown in the input while archive_estimate is null, but pricing.js
-// deliberately ignores it — nothing is costed until the user types a value or
-// hits Reset, which commits it via updateArchiveEstimate.
+// Archive years after the grant (lib/pricing archiveYearsFor). Zero means the
+// retention schedule ends inside the grant, so there's no archive to size.
+const archiveYears = computed(() => archiveYearsFor(
+  sessionStore.session.retention.schedules,
+  configStore.config?.retention?.schedules || [],
+  sessionStore.session.grant_period.months
+))
+
+// Suggested archive size (active estimate × retention archive_ratio). Shown in
+// the input while archive_estimate is null, and priced as-shown everywhere
+// (lib/pricing effectiveArchiveEstimate) — what you see is what you pay. Typing
+// a value (0 included) overrides it.
 function getDefaultArchiveEstimate(service) {
   const ratio = sessionStore.session.retention.archive_ratio
   return (service.estimate || 0) * ratio
@@ -256,15 +265,15 @@ function toggleAcknowledgment(serviceSlug, acknowledged) {
           </div>
 
           <!-- Archive storage (for storage services) -->
-          <div v-if="getArchiveService(service) && sessionStore.session.retention.longest_years > 0">
+          <div v-if="getArchiveService(service) && archiveYears > 0">
             <div class="border-t pt-4 mt-4 border-border">
               <p class="text-sm font-medium mb-2 flex items-center gap-1 text-text-secondary">
                 <Info class="w-4 h-4 text-text-muted" />
                 Long-term archive storage
               </p>
               <p class="text-xs mb-1 text-text-muted">
-                Archive storage is a lower-cost option for data you need to keep after your grant ends
-                but won't access day-to-day.  The amount below is based on your archive ratio
+                Archive storage is a lower-cost option for data you need to keep for the
+                {{ archiveYears.toFixed(1) }} years after your grant ends but won't access day-to-day.  The amount below is based on your archive ratio
                 ({{ Math.round(sessionStore.session.retention.archive_ratio * 100) }}% of active storage).
               </p>
               <p class="text-xs mb-3 text-text-muted">

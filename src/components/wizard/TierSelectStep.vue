@@ -2,12 +2,14 @@
 import { computed } from 'vue'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
+import { useWizard } from '@/composables/useWizard'
 import { Shield, ShieldCheck, ShieldAlert, Lock, Check, HelpCircle, ArrowRight } from 'lucide-vue-next'
 import AnnotatedHtml from '@/components/acronyms/AnnotatedHtml.vue'
 import { renderMarkdown } from '@/lib/markdown'
 
 const configStore = useConfigStore()
 const sessionStore = useSessionStore()
+const wizard = useWizard()
 
 const tiers = computed(() => {
   return (configStore.config?.tiers || []).sort((a, b) => a.sort_order - b.sort_order)
@@ -57,8 +59,10 @@ const tierColors = {
 
 function selectTier(tierSlug) {
   // Direct pick — no questionnaire flags. Pass [] so flags from an earlier
-  // questionnaire run don't linger on a manually chosen tier.
-  sessionStore.setClassification(tierSlug, [])
+  // questionnaire run don't linger on a manually chosen tier. chooseTier asks
+  // before dropping services the new tier doesn't offer.
+  if (tierSlug === sessionStore.selectedTier) return
+  wizard.chooseTier(tierSlug, [])
 }
 
 function isSelected(tierSlug) {

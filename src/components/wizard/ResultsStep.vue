@@ -5,7 +5,7 @@ import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useWizard } from '@/composables/useWizard'
 import { useDMPGenerator } from '@/composables/useDMPGenerator'
-import { computeEstimate } from '@/lib/pricing.js'
+import { computeEstimate, sessionPricingContext } from '@/lib/pricing.js'
 import { useCountUp } from '@/composables/useCountUp'
 import { Download, FileText, RefreshCw, ExternalLink, CheckCircle, FileCode, Copy, Check } from 'lucide-vue-next'
 import PageFeedback from '@/components/feedback/PageFeedback.vue'
@@ -30,8 +30,7 @@ const costBreakdown = computed(() => computeEstimate(
   sessionStore.session.selected_services,
   {
     servicesBySlug: configStore.servicesBySlug,
-    grantMonths: sessionStore.grantMonths,
-    retentionYears: sessionStore.session.retention.longest_years
+    ...sessionPricingContext(sessionStore.session, configStore.config?.retention?.schedules)
   }
 ))
 
