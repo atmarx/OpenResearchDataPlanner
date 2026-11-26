@@ -105,6 +105,13 @@ sections:
 
           Source: DECIDE-AI (Nat Med 2022) addresses human factors/usability in the live environment; FDA GMLP Principle 7 (human-AI team performance is evaluated).
 
+      - id: accountable-clinician
+        text: Accountable clinician named
+        required: true
+        details: |
+          AI output is advisory. Every clinical decision it informs belongs to a
+          named clinician, who understands what the model does and where it fails.
+
       - id: clinical-utility
         text: Clinical utility demonstrated (not just accuracy)
         required: true

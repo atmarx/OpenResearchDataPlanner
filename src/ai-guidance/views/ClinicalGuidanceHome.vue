@@ -49,7 +49,7 @@ const clinicalApplets = [
     priority: 'P1',
     icon: FileCheck,
     color: 'green',
-    description: 'Comprehensive FDA-aligned validation requirements for clinical AI'
+    description: 'Validation checklist drawn from FDA\'s GMLP principles and AI reporting standards'
   }
 ]
 
@@ -166,6 +166,10 @@ function getColorClasses(color) {
           <li class="flex items-start gap-2">
             <CheckCircle class="w-4 h-4 flex-shrink-0 mt-0.5 text-green-500" />
             <span><strong>Bias auditing:</strong> Performance across demographic groups</span>
+          </li>
+          <li class="flex items-start gap-2">
+            <CheckCircle class="w-4 h-4 flex-shrink-0 mt-0.5 text-green-500" />
+            <span><strong>Clinical accountability:</strong> A named clinician owns every AI-informed decision. The model advises.</span>
           </li>
         </ul>
       </div>
@@ -348,7 +352,7 @@ function getColorClasses(color) {
               rel="noopener noreferrer"
               class="hover:underline text-primary"
             >
-              NIH NOT-OD-25-132 — Supporting Fairness & Originality in NIH Applications (AI use; eff. Sept 2025)
+              NIH NOT-OD-25-132 — Supporting Fairness and Originality in NIH Research Applications (AI use; eff. Sept 2025)
             </a>
           </li>
         </ul>

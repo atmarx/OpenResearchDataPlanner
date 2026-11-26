@@ -43,13 +43,13 @@ const sensitivityLevels = {
   },
   high: {
     label: 'High Sensitivity',
-    description: 'Requires a Business Associate Agreement for HIPAA PHI (45 CFR § 164.502(e)). Enterprise tools with BAA, institutionally hosted, or local only. Consumer tools PROHIBITED.',
+    description: 'Regulated or high-risk data. Enterprise tools with the right agreement (a Business Associate Agreement for HIPAA PHI, 45 CFR § 164.502(e)), institutionally hosted, or local only. Consumer tools PROHIBITED.',
     color: 'orange',
     icon: AlertTriangle
   },
   restricted: {
     label: 'Restricted',
-    description: 'Local models only OR air-gapped systems. Consult security office before ANY AI use.',
+    description: 'Local models only OR air-gapped systems. Consult your security office (for export-controlled data, your Export Control Office) before ANY AI use.',
     color: 'red',
     icon: Lock
   },
@@ -180,8 +180,8 @@ function getLevelColorClasses(color) {
                 class="p-3 rounded-lg mb-3 bg-red-50 text-red-800 dark:bg-red-900/30 dark:text-red-300"
               >
                 <p class="text-sm font-medium">
-                  🔒 Export controlled data (ITAR, 22 CFR 120-130; EAR, 15 CFR 730-774) requires consultation with your
-                  security office before using ANY AI tools, including local models.
+                  🔒 Export controlled data (ITAR, 22 CFR 120-130; EAR, 15 CFR 730-774): contact your
+                  Export Control Office before using ANY AI tools, including local models.
                 </p>
               </div>
 

@@ -74,10 +74,10 @@ Output: [example output]
 const parameters = [
   {
     name: 'Temperature',
-    description: 'Higher = more creative/random; Lower = more deterministic',
+    description: 'Higher = more creative/random; Lower = more deterministic. Some reasoning models ignore or lock this.',
     lowUse: 'Factual tasks, code, consistent outputs (0-0.3)',
     highUse: 'Creative writing, brainstorming (0.7+)',
-    default: '~0.7 for most APIs'
+    default: 'Varies by provider; often 1.0'
   },
   {
     name: 'Max Tokens',
@@ -155,7 +155,7 @@ Data:
 Provide:
 1. Key findings
 2. Methodology used
-3. Confidence level
+3. The exact code or steps used, so I can rerun and check them
 4. Limitations of this analysis`
   }
 ]
@@ -227,6 +227,10 @@ function getNextApplet() {
       <p class="text-sm text-text-secondary">
         Not comprehensive training, but essential guidance on reproducible outputs,
         prompt structure, and common parameters. These fundamentals apply across AI tools.
+      </p>
+      <p class="text-sm mt-2 text-text-secondary">
+        A good prompt gets you a better draft, not a finished one. You still read, check,
+        and rewrite what comes back. For summaries, read the source yourself first.
       </p>
     </div>
 

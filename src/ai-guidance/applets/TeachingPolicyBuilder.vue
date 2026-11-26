@@ -37,7 +37,7 @@ const policyApproaches = [
   {
     id: 'disclosure',
     name: 'Permitted with Disclosure',
-    description: 'AI allowed if documented',
+    description: 'AI allowed if documented and the work is still yours',
     bestFor: 'Process-focused courses, research skills',
     icon: FileText,
     color: 'blue'
@@ -86,7 +86,7 @@ const decisionQuestions = [
     id: 'enforcement',
     question: 'What\'s feasible to enforce?',
     options: [
-      { value: 'can-detect', label: 'Can reliably detect violations', suggests: 'prohibition' },
+      { value: 'can-detect', label: 'Can assess in person (oral exams, in-class work)', suggests: 'prohibition' },
       { value: 'honor-system', label: 'Rely on honor system/disclosure', suggests: 'disclosure' },
       { value: 'design-around', label: 'Design assignments AI can\'t do', suggests: 'restricted' },
       { value: 'embrace', label: 'Embrace AI, teach responsible use', suggests: 'encouraged' }
@@ -100,6 +100,7 @@ const policyComponents = [
   { id: 'which', label: 'For which assignments/activities?' },
   { id: 'disclosure', label: 'What disclosure is required?' },
   { id: 'documentation', label: 'What documentation must students keep?' },
+  { id: 'ownership', label: 'What must students do to own AI-assisted work (rewrite, verify, cite only sources they\'ve read)?' },
   { id: 'evaluation', label: 'How will AI-assisted work be evaluated?' },
   { id: 'consequences', label: 'What are the consequences of policy violations?' },
   { id: 'help', label: 'Where can students get help with AI tools?' }
@@ -210,7 +211,7 @@ AI tools may be used ONLY for the following activities:
 AI tools are NOT permitted for:
 - [List prohibited uses]
 
-For any permitted use, you must document what tools you used and how.`,
+For any permitted use, you must document what tools you used and how. Whatever you submit must be in your own words, and you must be able to explain it.`,
 
     disclosure: `AI Policy: Permitted with Disclosure
 
@@ -218,9 +219,10 @@ You may use AI tools to assist with coursework, but you must:
 1. Disclose all AI use in your submissions
 2. Specify which tools you used and for what purpose
 3. Include your original prompts and AI outputs if requested
-4. Take full responsibility for the accuracy of submitted work
+4. Submit only work you've read, understood, and rewritten in your own words. You answer for every sentence.
+5. Open and read every source you cite. AI invents references, and a citation you didn't check is your error.
 
-Remember: AI tools can produce plausible-sounding but incorrect information. You must verify all AI-generated content.`,
+Remember: AI tools can produce plausible-sounding but incorrect information. Disclosure doesn't make it right. You do.`,
 
     encouraged: `AI Policy: Encouraged
 
@@ -230,6 +232,7 @@ AI literacy is a learning objective of this course. You are encouraged to use AI
 2. Critically evaluate AI outputs
 3. Use AI to augment, not replace, your thinking
 4. Be prepared to explain and defend your work
+5. Everything you submit is in your own words, and every source you cite is one you opened and read
 
 We will discuss effective and ethical AI use throughout the course.`,
 
@@ -240,7 +243,9 @@ This course includes assignments that require AI tool usage. You will learn to:
 - Critically evaluate AI outputs
 - Integrate AI into your workflow responsibly
 
-Specific AI tool requirements will be outlined for each assignment. You must document your AI interactions and reflect on the experience.`
+Specific AI tool requirements will be outlined for each assignment. You must document your AI interactions and reflect on the experience.
+
+You own what you submit: read, check, and rewrite AI output before it's graded. Code counts too. Be able to explain every line.`
   }
 
   return templates[selectedApproach.value] || ''

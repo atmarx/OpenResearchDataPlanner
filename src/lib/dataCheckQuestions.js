@@ -171,7 +171,7 @@ Regulated data: Subject to specific laws with legal consequences for mishandling
 
 Expert Determination (45 CFR § 164.514(b)(1)) requires a qualified expert to document low re-identification risk.
 
-Warning: AI tools may re-identify individuals through pattern matching even from seemingly de-identified data, especially free-text clinical notes. See OCR's de-identification guidance (2012) and Erlich et al., Science 2018 (DOI 10.1126/science.aau4832) on re-identification risk.`
+Warning: AI tools may re-identify individuals through pattern matching even from seemingly de-identified data, especially free-text clinical notes. See OCR's de-identification guidance (2012) and Erlich et al., Science 2018 (DOI 10.1126/science.aau4832) for how "anonymous" genomic data gets re-identified.`
     },
     options: [
       {

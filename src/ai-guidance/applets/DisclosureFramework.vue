@@ -208,7 +208,7 @@ const questions = [
       {
         value: 'drafting',
         label: 'Drafting text',
-        description: 'AI generated text you edited/revised',
+        description: 'AI produced a draft you then rewrote in your own words',
         setsOutput: { aiRole: 'drafting', disclosureLevel: 'usually-required' },
         next: 'complete'
       },
@@ -222,14 +222,14 @@ const questions = [
       {
         value: 'analysis',
         label: 'Analysis / results',
-        description: 'AI contributed to data analysis or findings',
+        description: 'AI helped with analysis steps you checked and can defend',
         setsOutput: { aiRole: 'analysis', disclosureLevel: 'definitely-required' },
         next: 'complete'
       },
       {
         value: 'code',
         label: 'Code generation',
-        description: 'AI wrote code you used',
+        description: 'AI wrote code you read, understood, and tested',
         setsOutput: { aiRole: 'code', disclosureLevel: 'usually-required' },
         next: 'complete'
       },
@@ -324,7 +324,7 @@ const disclosureGuidance = {
   }
 }
 
-const sampleDisclosureLanguage = `The authors used [Tool Name, version/date] for [specific purpose, e.g., initial draft generation, code scaffolding, literature organization]. All AI-generated content was reviewed, verified, and substantially revised by the authors, who take full responsibility for the final work.`
+const sampleDisclosureLanguage = `The authors used [Tool Name, version/date] for [specific purpose, e.g., initial draft generation, code scaffolding, literature organization]. The authors read and checked all AI-assisted material, rewrote it in their own words, confirmed that every cited source exists and supports the claim made, and take full responsibility for the work.`
 
 function handleComplete({ output, flags }) {
   const requirement = output.requirement || 'recommended'
@@ -386,6 +386,9 @@ function getNextApplet() {
         Norms and requirements for AI disclosure vary by context. Some venues require it;
         others prohibit AI use entirely. This wizard helps you determine what applies to your situation.
       </p>
+      <p class="text-sm mt-2 text-text-secondary">
+        Disclosing AI use doesn't share the blame. Disclosed or not, you own every word.
+      </p>
     </div>
 
     <DecisionFlow :questions="questions" @complete="handleComplete">
@@ -442,7 +445,7 @@ function getNextApplet() {
             "{{ sampleDisclosureLanguage }}"
           </blockquote>
           <p class="text-xs mt-2 text-text-muted">
-            Customize this template with specific details about your AI use.
+            Edit this to match what you actually did, and only sign it if it's true.
           </p>
         </div>
 

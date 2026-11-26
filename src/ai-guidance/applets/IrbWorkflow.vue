@@ -187,7 +187,7 @@ const isComplete = computed(() => result.value !== null)
 const statusInfo = {
   covered: {
     label: 'Covered',
-    description: 'Your IRB protocol appears to cover AI tool use. Proceed with the tools specified or permitted.',
+    description: 'Your IRB protocol appears to cover AI tool use. Proceed with the tools specified or permitted. You still own every output: check it before it goes into your analysis or paper.',
     color: 'green',
     icon: CheckCircle
   },

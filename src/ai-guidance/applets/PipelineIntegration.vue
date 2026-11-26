@@ -39,7 +39,8 @@ const checklistCategories = [
       { id: 'quality-detection', label: 'How will you detect output quality degradation?', helpText: 'Models change, quality may drift' },
       { id: 'sample-outputs', label: 'Do you have sample outputs to compare against?', helpText: 'Golden examples for regression testing' },
       { id: 'automated-checks', label: 'What automated checks validate outputs?', helpText: 'Format validation, sanity checks' },
-      { id: 'periodic-review', label: 'Who reviews samples periodically?', helpText: 'Human oversight schedule' }
+      { id: 'periodic-review', label: 'Who reviews samples periodically?', helpText: 'Human oversight schedule' },
+      { id: 'results-owner', label: 'Who owns the results?', helpText: 'A named person who understands the pipeline (and every line of AI-written code in it) signs off before outputs reach a paper or decision' }
     ]
   },
   {
@@ -108,7 +109,7 @@ const isComplete = computed(() => checkedCount.value >= Math.floor(totalItems.va
 
 const readinessInfo = {
   ready: {
-    label: 'Production Ready',
+    label: 'Most Items Addressed',
     description: 'You\'ve addressed most critical considerations for production AI systems.',
     color: 'green',
     icon: CheckCircle

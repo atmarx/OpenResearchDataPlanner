@@ -85,7 +85,7 @@ const documentationElements = [
     name: 'Verification Performed',
     why: 'Evidence of due diligence',
     how: 'Checklist or notes documenting verification steps',
-    example: 'Verified 12/12 citations exist, checked 3 calculations manually',
+    example: 'Opened and read all 12 cited sources; DOIs resolve; hand-checked 3 calculations',
     icon: ClipboardCheck,
     required: false
   }
@@ -112,14 +112,14 @@ const contextLevels = [
     name: 'Grant Applications',
     minimum: 'Tool + what was AI-assisted',
     recommended: 'Detailed prompts and outputs',
-    requiredElements: ['tool', 'date', 'prompts', 'outputs']
+    requiredElements: ['tool', 'date', 'prompts', 'outputs', 'verification']
   },
   {
     id: 'publication',
     name: 'Publications',
     minimum: 'Per journal policy',
     recommended: 'Full audit trail',
-    requiredElements: ['tool', 'date', 'prompts', 'parameters', 'outputs', 'modifications']
+    requiredElements: ['tool', 'date', 'prompts', 'parameters', 'outputs', 'modifications', 'verification']
   },
   {
     id: 'regulatory',
@@ -224,13 +224,15 @@ function getNextApplet() {
     <!-- Why Documentation Matters -->
     <div class="p-4 rounded-lg border mb-6 bg-surface border-border">
       <blockquote class="italic text-lg mb-2 text-text-secondary">
-        "If you can't reproduce a result, it didn't happen."
+        If you can't reproduce a result, it didn't happen.
       </blockquote>
       <p class="text-sm text-text-secondary">
-        AI-assisted work requires documentation for reproducibility and accountability.
+        AI-assisted work requires documentation for reproducibility. Documentation shows what
+        AI did. It doesn't make AI responsible for the result. You are.
         LLMs are stochastic — even the same prompt can give different outputs.
-        For models you build, document them in a model card (Mitchell et al., FAccT 2019); for clinical
-        decision support, ONC's HTI-1 rule requires "source attributes" disclosure (45 CFR § 170.315(b)(11)).
+        For models you build, document them in a model card (Mitchell et al., FAT* 2019). For clinical
+        decision support, check the current ONC certification rules: HTI-1 added "source attributes"
+        disclosure at 45 CFR § 170.315(b)(11).
       </p>
     </div>
 

@@ -13,13 +13,13 @@ intro:
     Most IRB protocols approved before 2023 don't explicitly mention AI tools. This guide helps
     you determine if you need an amendment and provides sample language for your submission.
     Amendments and consent changes are governed by the revised Common Rule (45 CFR Part 46).
-  source_note: "Sources: revised Common Rule (45 CFR Part 46, 2018 Requirements) — esp. § 46.116 (informed consent), § 46.116(d) (broad consent), and § 46.109 (IRB review of amendments); SACHRP advisory recommendations on AI in human-subjects research (HHS, advisory only). Related NIH policy: NOT-OD-25-132 (eff. Sept 25, 2025) limits AI-generated grant applications, and NOT-OD-23-149 prohibits generative AI in NIH peer review — neither is an IRB rule, but both affect AI use in NIH-funded work."
+  source_note: "Sources: revised Common Rule (45 CFR Part 46, 2018 Requirements) — esp. § 46.116 (informed consent), § 46.116(d) (broad consent), and § 46.108(a)(3)(iii) (changes to approved research need IRB approval before they start); SACHRP advisory recommendations on AI in human-subjects research (HHS, advisory only). Related NIH policy: NOT-OD-25-132 (eff. Sept 25, 2025) limits AI-generated grant applications, and NOT-OD-23-149 prohibits generative AI in NIH peer review — neither is an IRB rule, but both affect AI use in NIH-funded work."
 
 # Decision tree
 questions:
   - id: protocol-date
     question: When was your IRB protocol originally approved?
-    help_text: Protocols approved before 2020 rarely anticipated AI use
+    help_text: Protocols approved before 2023 rarely anticipated AI use
     options:
       - value: recent
         label: After 2020
@@ -258,7 +258,9 @@ sample_language:
             [institution name] has a Business Associate Agreement (BAA) with [vendor]."]
           - [If local: "AI analysis will be performed using locally-hosted models; data will not leave
             university infrastructure."]
-          - All AI-generated outputs will be reviewed and verified by domain experts before use
+          - A named team member will read, verify, and take responsibility for every AI-generated output
+            before it is used. Outputs are never used as-is.
+          - Any AI-generated summary or citation will be checked against the original source by a team member
 
           **The AI tools will NOT:**
           - Make autonomous decisions about participant care or welfare
@@ -272,7 +274,7 @@ sample_language:
         use_when: AI is auxiliary to main analysis, data is de-identified
         content: |
           Your de-identified data may be analyzed using artificial intelligence (AI) tools as part of
-          our research methods. All AI-assisted analysis will be reviewed by the research team.
+          our research methods. All AI-assisted analysis will be checked and approved by the research team.
 
       - name: Detailed Disclosure
         use_when: AI is primary analysis method, participants should understand the approach

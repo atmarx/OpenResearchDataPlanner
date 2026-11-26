@@ -89,7 +89,7 @@ questions:
 
   - id: catchable
     question: Can errors be caught later?
-    help_text: Consider the review and correction process.
+    help_text: Consider the review and correction process.  Later review doesn't replace yours.
     options:
       - value: easily
         label: Yes, easily
@@ -161,24 +161,24 @@ questions:
 outcomes:
   low:
     label: Low Stakes
-    description: Proceed with basic review. AI errors would cause embarrassment or minor rework at most.
+    description: Lighter process, same ownership. AI errors would cause embarrassment or minor rework at most.
     color: green
     icon: check-circle
-    recommendation: Basic verification is sufficient. Proceed with standard care.
+    recommendation: Anything that leaves your notes, you've read, checked, and put in your own words.
 
   medium:
     label: Medium Stakes
     description: Thorough verification required. Errors could affect professional reputation or waste significant effort.
     color: yellow
     icon: info
-    recommendation: Plan verification time. Check outputs against authoritative sources.
+    recommendation: Plan verification time. Open every cited source and confirm it exists and says what's claimed.
 
   high:
     label: High Stakes
     description: Independent verification required. Errors could cause career impact, institutional liability, or require public correction.
     color: orange
     icon: alert-triangle
-    recommendation: Have someone else review AI-assisted work. Document your verification process.
+    recommendation: Get independent review on top of your own. You still own every word. Document your verification process.
 
   critical:
     label: Critical Stakes
@@ -195,9 +195,9 @@ critical_warning:
     any efficiency gains. If you proceed, implement maximum verification rigor,
     keep a qualified human in control of the final decision, and consider having
     all AI-assisted outputs reviewed by independent experts. Meaningful human
-    oversight is a core expectation of the NIST AI RMF (MANAGE function) and, for
-    high-risk medical AI, is legally required under EU AI Act Article 14
-    (Regulation (EU) 2024/1689).
+    oversight is a core expectation of the NIST AI RMF, and Article 14 of the
+    EU AI Act (Regulation (EU) 2024/1689) requires it to be designed into
+    high-risk AI systems placed on the EU market.
 
 # Institutional customization
 institutional:

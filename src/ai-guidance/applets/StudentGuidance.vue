@@ -59,7 +59,7 @@ const decisionSteps = [
   },
   {
     id: 'learning',
-    question: 'What am I trying to learn from this assignment?',
+    question: 'Will I still learn what this assignment is for?',
     ifNo: 'DON\'T USE IT',
     note: 'If AI bypasses the learning objective'
   },
@@ -76,6 +76,12 @@ const decisionSteps = [
     note: 'If disclosure is required'
   },
   {
+    id: 'own-words',
+    question: 'Is every sentence in my own words?',
+    ifNo: 'REWRITE IT',
+    note: 'AI wording isn\'t yours, even if the ideas are'
+  },
+  {
     id: 'defend',
     question: 'Can I defend everything in my submission?',
     ifNo: 'REVISE UNTIL YOU CAN',
@@ -87,9 +93,9 @@ const decisionSteps = [
 const useCases = {
   appropriate: [
     { use: 'Explaining concepts you\'re learning', why: 'Helps understanding' },
-    { use: 'Debugging your code (that you wrote)', why: 'You understand the context' },
+    { use: 'Debugging your code (that you wrote)', why: 'You understand the context. Understand every line of a fix before you keep it.' },
     { use: 'Brainstorming ideas (that you develop)', why: 'Starting point, not endpoint' },
-    { use: 'Checking grammar/clarity', why: 'Your content, AI polish' },
+    { use: 'Checking grammar/clarity', why: 'Your content. You decide every change and keep only what you\'d have written.' },
     { use: 'Learning how to approach problems', why: 'Understanding process' }
   ],
   inappropriate: [
@@ -135,8 +141,8 @@ function getNextApplet() {
     <!-- Intro -->
     <div class="p-4 rounded-lg border mb-6 bg-surface border-border">
       <p class="text-sm text-text-secondary">
-        Students need clear, actionable guidance — not just rules, but understanding of why and how.
-        Always defer to your instructor's specific policy.
+        Here's how to use AI without skipping the learning. Your instructor's policy always wins.
+        Whatever you hand in, you read it, understood it, wrote it in your own words, and stand behind it.
       </p>
     </div>
 
@@ -281,6 +287,7 @@ function getNextApplet() {
           </h4>
           <ul class="text-sm mt-2 space-y-1 text-yellow-700 dark:text-yellow-400">
             <li>• AI can be confidently wrong — always verify</li>
+            <li>• Open and read every source you cite. If you can't find it, it doesn't exist. Don't cite it.</li>
             <li>• AI doesn't know your course content or assignment requirements</li>
             <li>• If you're unsure about AI use, ask your instructor</li>
             <li>• Academic integrity policies apply to AI use</li>

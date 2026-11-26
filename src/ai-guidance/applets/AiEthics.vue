@@ -29,7 +29,7 @@ const principles = [
   {
     id: 'accountability',
     name: 'Accountability',
-    description: 'Humans remain responsible for AI-assisted outputs',
+    description: 'You own every AI-assisted output. Read it, understand it, stand behind it.',
     icon: Users
   },
   {
@@ -107,6 +107,12 @@ const researchEthics = [
     icon: Users
   },
   {
+    id: 'authorship',
+    title: 'Authorship & Citations',
+    description: 'AI can\'t be an author. Open and confirm every source you cite.',
+    icon: Users
+  },
+  {
     id: 'power',
     title: 'Power Concentration',
     description: 'Who controls the AI systems you depend on?',
@@ -118,7 +124,7 @@ const researchEthics = [
 const redFlags = [
   'AI making decisions that affect people\'s opportunities',
   'AI used on populations not represented in training',
-  'AI outputs used without human review in high-stakes contexts',
+  'AI outputs used without a person who read, checked, and owns them',
   'AI application that concentrates power or reduces accountability',
   'AI use that would be controversial if publicly known'
 ]

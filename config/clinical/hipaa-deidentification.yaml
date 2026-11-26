@@ -35,7 +35,7 @@ questions:
 
       - value: free-text
         label: Free-text clinical notes
-        description: Provider notes, discharge summaries, pathology reports
+        description: Provider notes, discharge summaries, pathology reports. If a tool (AI or otherwise) scrubbed them, a person still reviews a sample and owns the call that they're de-identified.
         sets_output:
           data_type: free-text
         sets_flags:
@@ -102,7 +102,7 @@ questions:
 
   - id: genomic-warning
     question: Understand that genomic data is inherently identifying?
-    help_text: DNA is unique to each individual (except identical twins). Safe Harbor does NOT apply.
+    help_text: DNA is unique to each individual (except identical twins). Northwinds treats genomic data as not de-identifiable under Safe Harbor.
     learn_more:
       title: Why genomic data cannot be de-identified with Safe Harbor
       content: |
@@ -122,7 +122,8 @@ questions:
         - Consent forms must explicitly address genomic data sharing and re-identification risk
 
         **HIPAA perspective:** Safe Harbor's 18 identifiers don't address biological uniqueness.
-        Expert Determination is the only HIPAA path if you must share genomic data.
+        Expert Determination is the only de-identification route for genomic data. Otherwise, share it
+        as PHI under authorization, an IRB waiver, or a data use agreement.
 
         Sources: Genetic/genomic information is PHI when held by a covered entity (45 CFR § 160.103; Genetic Information Nondiscrimination Act of 2008, Pub. L. 110-233). On genealogy-database re-identification: Erlich et al., "Identity inference of genomic data using long-range familial searches," Science 2018;362:690-694 (DOI 10.1126/science.aau4832) — ~60% of US individuals of European descent are reachable via a third-cousin-or-closer match. See also the NIH Genomic Data Sharing (GDS) Policy and the dbGaP controlled-access model.
     options:
@@ -167,7 +168,7 @@ questions:
         **Plus special rules (§ 164.514(b)(2)(i)(B)-(C)):**
         - ZIP codes: keep the first 3 digits only if that 3-digit area has more than 20,000 people; otherwise use "000". In practice only ~17 sparsely-populated 3-digit prefixes fall below the threshold and must be zeroed (OCR publishes the list).
         - Dates: ONLY the year may be kept — remove admission, discharge, birth, and death day/month
-        - Ages 90+: aggregate into a single "90 or older" category
+        - Ages 90+: aggregate into a single "90 or older" category, and drop any date element (including year of birth) that reveals the age
 
         Removing the 18 identifiers is necessary but not sufficient: you also must not have "actual knowledge" that the data could still identify someone (§ 164.514(b)(2)(ii)).
 
@@ -370,7 +371,7 @@ outcomes:
       - OR obtain Expert Determination from a qualified professional
       - OR treat as identified PHI with full protections
       - Consult your institutional privacy/compliance office before proceeding
-      - Plan ahead for stricter ePHI security — HHS/OCR has proposed strengthening the HIPAA Security Rule (NPRM, 90 FR 898, Jan 6, 2025; still proposed as of June 2026), which would add mandatory encryption, MFA, and audit controls
+      - Plan ahead for stricter ePHI security — HHS/OCR has proposed strengthening the HIPAA Security Rule (NPRM, 90 FR 898, Jan 6, 2025; check whether it has been finalized), which would add mandatory encryption, MFA, and audit controls
     warnings:
       - Do NOT use consumer AI tools (ChatGPT Free, Claude.ai, etc.) with this data
       - Do NOT paste any portion of this data into non-BAA-covered AI services
@@ -383,9 +384,9 @@ outcomes:
     icon: alert-triangle
     description: Genomic data cannot be de-identified using HIPAA Safe Harbor. Special handling required.
     implications:
-      - DNA is biologically unique — Safe Harbor method does not apply
+      - DNA is biologically unique — Northwinds does not accept Safe Harbor for it
       - Can be re-identified through public genealogy databases
-      - Requires explicit, informed consent for any data sharing
+      - Usually requires explicit, informed consent for data sharing
       - May require NIH dbGaP controlled-access repository
       - Expert Determination possible but complex for genomic data
     recommendations:

@@ -479,6 +479,18 @@ function getColorClasses(color) {
         </div>
       </div>
 
+      <!-- The rule — always shown; every applet below serves it -->
+      <div class="p-5 rounded-lg border-2 border-primary bg-surface">
+        <h2 class="text-lg font-semibold mb-2 text-text">
+          The rule: use AI as a tool. You own the output.
+        </h2>
+        <p class="text-text-secondary">
+          Don't submit anything you haven't read, understood, rewritten in your own words,
+          and would stand behind.  Read your references, and make sure they exist.
+          These applets help you do that.  They don't do it for you.
+        </p>
+      </div>
+
       <!-- Intro — dismissable, remembered in prefs -->
       <div
         v-if="!preferencesStore.aiGettingStartedDismissed"

@@ -27,7 +27,7 @@ const modelFamilies = [
     name: 'Llama 4',
     provider: 'Meta',
     strengths: 'Multimodal, massive context, strong general performance',
-    sizes: ['Scout 109B (17B active)', 'Maverick 400B (17B active)', 'Behemoth ~2T'],
+    sizes: ['Scout 109B (17B active)', 'Maverick 400B (17B active)'],
     license: 'Llama license (check commercial terms)',
     bestFor: ['general-purpose', 'multimodal', 'long-context'],
     notes: 'Scout: 10M context, fits single H100. Maverick: 128 experts, 1M context. MoE architecture.'
@@ -36,11 +36,11 @@ const modelFamilies = [
     id: 'deepseek',
     name: 'DeepSeek V3.2 / R1',
     provider: 'DeepSeek',
-    strengths: 'Best-in-class reasoning, code, math. Beats GPT-5.3 on reasoning benchmarks.',
+    strengths: 'Strong reasoning, code, math',
     sizes: ['V3.2: 685B (37B active)', 'R1: 671B (37B active)'],
     license: 'MIT License',
     bestFor: ['reasoning', 'code', 'math', 'agentic'],
-    notes: 'R1 rivals OpenAI o3. V3.2 uses Sparse Attention for 128K context. Industry leading efficiency.'
+    notes: 'R1 is an open-weights reasoning model. V3.2 uses sparse attention for 128K context.'
   },
   {
     id: 'qwen3',
@@ -50,7 +50,7 @@ const modelFamilies = [
     sizes: ['Various dense models', '235B-A22B MoE', 'Qwen3-Coder 80B (3B active)'],
     license: 'Apache 2.0 / Qwen license (check version)',
     bestFor: ['multilingual', 'code', 'long-context', 'general-purpose'],
-    notes: 'Qwen3-Coder-Next outperforms DeepSeek V3.2 on coding. 92.3% on AIME25.'
+    notes: 'Separate coder and reasoning variants. Check the license per model.'
   },
   {
     id: 'mistral3',
@@ -104,13 +104,13 @@ const taskRecommendations = {
     label: 'Reasoning & Math',
     icon: Scale,
     recommended: ['deepseek', 'phi4', 'qwen3'],
-    notes: 'DeepSeek R1 rivals OpenAI o3. Phi-4-reasoning punches above its weight.'
+    notes: 'Reasoning variants show their working, which you still have to check step by step.'
   },
   'writing': {
     label: 'Writing & Text',
     icon: FileText,
     recommended: ['llama4', 'qwen3', 'deepseek'],
-    notes: 'Larger models generally better for nuanced writing'
+    notes: 'Larger models write more fluently, which makes their mistakes easier to miss. You still rewrite it.'
   },
   'multilingual': {
     label: 'Multilingual',
@@ -163,18 +163,18 @@ const inferenceTools = [
   {
     name: 'Ollama',
     description: 'Easiest setup with native tool calling, auto model management',
-    url: 'https://ollama.ai',
+    url: 'https://ollama.com',
     bestFor: 'Getting started, single-user, model testing'
   },
   {
     name: 'llama.cpp',
     description: 'Pure C/C++, GGUF format, supports MXFP4 and multimodal',
-    url: 'https://github.com/ggerganov/llama.cpp',
+    url: 'https://github.com/ggml-org/llama.cpp',
     bestFor: 'Maximum efficiency, edge devices, CPU/GPU hybrid'
   },
   {
     name: 'vLLM',
-    description: 'PagedAttention, 35x throughput vs single-user tools',
+    description: 'PagedAttention, much higher multi-user throughput',
     url: 'https://github.com/vllm-project/vllm',
     bestFor: 'Production serving, multi-user, high throughput'
   },
@@ -344,6 +344,10 @@ function getNextApplet() {
       <h3 class="font-semibold mb-3 text-text">
         Common Model Families (February 2026)
       </h3>
+      <p class="text-sm mb-3 text-text-muted">
+        Models turn over fast. Treat this as a starting list and check the current release and
+        license before you rely on any of it.
+      </p>
       <div class="space-y-3">
         <div
           v-for="model in modelFamilies"

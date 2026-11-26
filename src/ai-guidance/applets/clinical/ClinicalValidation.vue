@@ -96,7 +96,9 @@ function downloadValidationReport() {
   const report = `# Clinical AI Validation Report
 
 **Date:** ${new Date().toLocaleDateString()}
-**Status:** ${progress.value.allComplete ? '✓ Ready for clinical deployment' : '⚠ Additional validation needed'}
+**Status:** ${progress.value.allComplete ? '✓ All required items checked — ready for sign-off' : '⚠ Additional validation needed'}
+**Prepared by:** 
+**Accountable clinician:** 
 **Progress:** ${progress.value.completed} / ${progress.value.total} required items (${progress.value.percent}%)
 
 ---
@@ -117,8 +119,8 @@ ${(section.items || []).map(item => {
 ${progress.value.allComplete ? `
 ## Summary
 
-All required validation items completed. System is ready for:
-- Clinical deployment review
+All required items are checked. Next: sign-off by your institution's clinical review. A named clinician signs off, not this checklist. This checklist doesn't approve anything for:
+- Clinical deployment
 - Publication in medical journals
 - Regulatory submission (if applicable)
 ` : `
@@ -239,7 +241,7 @@ function getSectionProgress(section) {
           </h3>
           <p class="text-sm text-text-secondary">
             {{ progress.allComplete
-              ? 'All required items completed. Your AI is ready for clinical review.'
+              ? 'All required items checked. Next: your institution\'s clinical review. A named clinician signs off, not this checklist.'
               : `${progress.total - progress.completed} required items remaining.`
             }}
           </p>
@@ -387,13 +389,14 @@ function getSectionProgress(section) {
           <p
             class="mb-3 text-green-700 dark:text-green-400"
           >
-            You've completed all required validation items. Your AI system is ready for:
+            You've checked every required item. That makes it ready to <em>go to</em> the people who
+            sign off, and a named clinician owns that call. This checklist doesn't approve it for:
           </p>
           <ul
             class="text-sm space-y-1 text-green-700 dark:text-green-400"
           >
-            <li>• Clinical deployment review by your institution</li>
-            <li>• Publication in peer-reviewed medical journals</li>
+            <li>• Clinical deployment (your institution's review decides)</li>
+            <li>• Publication (the authors wrote it, and every reference is one they opened and read)</li>
             <li>• Regulatory submission (if pursuing FDA clearance)</li>
           </ul>
 

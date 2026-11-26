@@ -32,7 +32,7 @@ const pitfallChecklists = {
     items: [
       'Use as starting point, not endpoint',
       'AI will generate conventional ideas (training bias)',
-      'Your unique expertise is the value-add',
+      'Your expertise is the point; AI ideas are raw material',
       'Don\'t let AI narrow your thinking prematurely',
       'Challenge AI suggestions with your domain knowledge'
     ]
@@ -46,7 +46,8 @@ const pitfallChecklists = {
       'Verify all citations exist and say what AI claims',
       'Watch for generic/vague framing (sign of AI filler)',
       'Ensure you can defend every sentence if asked',
-      'Check for subtle bias in framing or word choice'
+      'Check for subtle bias in framing or word choice',
+      'Rewrite it in your own words — never submit AI prose as-is'
     ]
   },
   'explaining': {
@@ -84,8 +85,8 @@ const pitfallChecklists = {
       'Check that citations actually support the claims made',
       'Watch for conflation of different papers\' findings',
       'Be skeptical of "comprehensive" claims',
-      'AI cannot access recent papers (training cutoff)',
-      'DOIs may be fabricated — look them up'
+      'Search-enabled tools still cite papers that don\'t exist or don\'t say that',
+      'DOIs may be fabricated — open every one and read the source'
     ]
   },
   'summarization': {
@@ -96,7 +97,8 @@ const pitfallChecklists = {
       'Watch for missed nuances or oversimplification',
       'Check that key points weren\'t omitted',
       'Verify direct quotes if any are included',
-      'Be alert to subtle reframing of arguments'
+      'Be alert to subtle reframing of arguments',
+      'Write the summary in your own words from your own reading'
     ]
   },
   'data-cleaning': {
@@ -142,7 +144,8 @@ const pitfallChecklists = {
       'AI confidently states false information',
       'Numbers and dates are particularly unreliable',
       'Cross-reference multiple authoritative sources',
-      'Be especially skeptical of specific details'
+      'Be especially skeptical of specific details',
+      'Any source the AI names: confirm it exists, then open it'
     ]
   },
   'citations': {
@@ -171,9 +174,9 @@ const pitfallChecklists = {
     name: 'Clinical Applications',
     icon: AlertTriangle,
     items: [
-      'Requires FDA pathway analysis',
+      'If it informs patient care, check whether it\'s a regulated device (FDA SaMD)',
       'Patient safety is paramount',
-      'Clinical validation studies required',
+      'Plan for clinical validation before it touches care',
       'Consult regulatory affairs early',
       'Never deploy without proper oversight structure'
     ]
@@ -273,6 +276,9 @@ function getNextApplet() {
       <p class="text-sm text-text-secondary">
         Different AI use cases have different failure modes. Generic warnings aren't as useful
         as specific, contextual guidance. Select your task type for a targeted checklist.
+      </p>
+      <p class="text-sm mt-2 text-text-secondary">
+        Whatever the task: you read it, understand it, rewrite it, and stand behind it.
       </p>
     </div>
 
@@ -408,8 +414,8 @@ function getNextApplet() {
             High-Risk Task Type
           </p>
           <p class="text-sm mt-1 text-red-700 dark:text-red-400">
-            This task type has a poor fit for AI assistance. Consider whether the time spent on
-            verification exceeds the time saved. Expert review is essential.
+            Errors here are costly and hard to spot. Use AI as a helper, not the authority:
+            check each step yourself and get expert review.
           </p>
         </div>
       </div>

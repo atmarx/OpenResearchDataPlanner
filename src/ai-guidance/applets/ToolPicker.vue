@@ -31,7 +31,7 @@ const toolCategories = [
     id: 'consumer',
     name: 'Consumer Cloud',
     icon: Cloud,
-    examples: 'ChatGPT Free, Claude Free, Gemini',
+    examples: 'ChatGPT Free, Claude Free, personal Gemini accounts',
     description: 'Data may be used for training. No enterprise agreements.',
     dataPolicy: 'Stored on third-party servers. May be used for model improvement.',
     forSensitivity: ['public'],
@@ -43,7 +43,7 @@ const toolCategories = [
     name: 'Enterprise Cloud',
     icon: Building,
     examples: 'ChatGPT Enterprise, Claude for Enterprise, Azure AI Foundry',
-    description: 'Data not used for training. BAA available for HIPAA.',
+    description: 'Data not used for training. BAA possible; confirm yours covers this use.',
     dataPolicy: 'Enterprise agreements. Audit logs. Data isolation.',
     forSensitivity: ['public', 'internal', 'confidential'],
     prohibited: ['restricted'],
@@ -244,7 +244,7 @@ function getNextApplet() {
         🔒 Export Controlled Data
       </p>
       <p class="text-sm mt-1 text-red-700 dark:text-red-400">
-        Local models only, potentially air-gapped. Consult your security office before ANY AI use.
+        Local models only, potentially air-gapped. Contact your Export Control Office before ANY AI use.
       </p>
     </div>
 

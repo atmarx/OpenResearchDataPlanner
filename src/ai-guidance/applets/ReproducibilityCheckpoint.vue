@@ -48,7 +48,7 @@ const checklistItems = [
     id: 'raw-outputs',
     question: 'Did you save the raw outputs before modification?',
     helpText: 'Complete AI response, not just what you kept',
-    example: 'Enables verification of what AI contributed vs your edits',
+    example: 'Shows what AI contributed vs. what you wrote',
     icon: Save,
     critical: true
   },
@@ -59,6 +59,14 @@ const checklistItems = [
     example: 'If wildly different, document why',
     icon: RefreshCw,
     critical: false
+  },
+  {
+    id: 'defend',
+    question: 'Can you explain and defend the result without the AI?',
+    helpText: 'If you can\'t, it isn\'t ready to submit',
+    example: 'A reviewer asks why. Your answer is your understanding, not a re-run.',
+    icon: AlertTriangle,
+    critical: true
   },
   {
     id: 'fallback',
@@ -225,11 +233,11 @@ function getNextApplet() {
         <li>• Produce different outputs from the same prompt</li>
         <li>• Are updated by providers without notice</li>
         <li>• May be deprecated or replaced entirely</li>
-        <li>• Don't have semantic versioning you can pin</li>
+        <li>• Retire pinned versions on the provider's schedule, not yours</li>
       </ul>
       <p class="text-sm mt-3 font-medium text-text-secondary">
-        If you used Claude 3.5 Sonnet in January and reviewers ask questions in June,
-        you may get different outputs from a newer version.
+        Claude 3.5 Sonnet has already been retired. If you used a model like that and reviewers
+        ask questions a year later, you can't re-run it. Your saved outputs are the record.
       </p>
     </div>
 

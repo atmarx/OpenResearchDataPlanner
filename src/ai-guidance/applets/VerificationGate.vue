@@ -61,7 +61,7 @@ If you're using AI to help with something outside your expertise, you cannot eff
   {
     id: 'no-expertise',
     question: 'Without expertise, can you get expert review?',
-    helpText: 'Someone with domain knowledge must verify AI output before you use it.',
+    helpText: 'An expert can check it, but you still have to understand it well enough to explain and defend it. If you can\'t, don\'t submit it.',
     options: [
       {
         value: 'get-review',
@@ -119,12 +119,13 @@ If you're using AI to help with something outside your expertise, you cannot eff
       title: 'Verification time budget',
       content: `A common mistake is assuming verification is quick. In practice:
 
-• Checking citations: 2-5 minutes per citation
-• Reviewing code: At least as long as writing it yourself
-• Verifying facts: Requires finding primary sources
-• Checking analysis: May need to redo calculations
+• Citations: find each one, open it, and read enough to confirm it says what's claimed. Finding it takes minutes; reading it takes longer.
+• Code: read and understand every line. At least as long as writing it yourself.
+• Facts: find the primary source.
+• Analysis: you may need to redo the calculations.
+• Prose: rewrite it in your own words. That's writing time, not proofreading time.
 
-Budget 30-50% of the time you "saved" for thorough verification.`
+Budget real time. It's often a large share of what you "saved."`
     },
     options: [
       {
@@ -165,19 +166,11 @@ Budget 30-50% of the time you "saved" for thorough verification.`
         next: 'plan'
       },
       {
-        value: 'low-stakes',
-        label: 'Stakes are low enough to proceed',
-        description: 'This is just for exploration/brainstorming',
-        setsOutput: { timeAllocated: false, acceptedRisk: 'low-stakes' },
-        setsFlags: ['accepted-unverified-low-stakes'],
-        next: 'complete'
-      },
-      {
-        value: 'proceed-anyway',
-        label: 'I understand the risk and proceed anyway',
-        description: 'Accepting responsibility for unverified output',
-        setsOutput: { timeAllocated: false, acceptedRisk: 'acknowledged' },
-        setsFlags: ['accepted-unverified-risk'],
+        value: 'exploration-only',
+        label: 'Exploration only',
+        description: 'None of this goes into anything I share or submit',
+        setsOutput: { timeAllocated: false, explorationOnly: true },
+        setsFlags: ['exploration-only'],
         next: 'complete'
       }
     ]
@@ -211,31 +204,31 @@ const isComplete = computed(() => result.value !== null)
 const outcomes = {
   pass: {
     label: 'Verification Ready',
-    description: 'You have the expertise, sources, time, and plan to verify AI output. Proceed with your verification approach.',
+    description: 'You can check this. Now do it: read every line, open every cited source and confirm it exists and says what\'s claimed, rewrite it in your own words, and submit only what you\'d stand behind.',
     color: 'green',
     icon: CheckCircle
   },
   conditional: {
     label: 'Proceed with Caution',
-    description: 'Some verification gaps exist. Be especially careful in areas you flagged as uncertain.',
+    description: 'You have gaps. Close them or cut what they touch. Nothing you couldn\'t check goes out.',
     color: 'yellow',
     icon: AlertTriangle
   },
   blocked: {
     label: 'Cannot Proceed Responsibly',
-    description: 'You cannot verify this output. Using unverified AI output for this task is not recommended.',
+    description: 'You can\'t check this output, so you can\'t submit it. You\'d be putting your name on something you don\'t know is true.',
     color: 'red',
     icon: XCircle
   },
-  accepted_risk: {
-    label: 'Proceeding with Acknowledged Risk',
-    description: 'You\'ve chosen to proceed without full verification. You accept responsibility for any errors.',
-    color: 'orange',
+  exploration_only: {
+    label: 'Exploration Only',
+    description: 'Fine for private exploration. Nothing from this leaves your notes until you\'ve read it, checked it, and rewritten it yourself.',
+    color: 'yellow',
     icon: AlertTriangle
   }
 }
 
-// Precedence: blocked > accepted_risk > conditional > pass. canVerify is
+// Precedence: blocked > exploration_only > conditional > pass. canVerify is
 // last-write-wins across answers — "no expertise" sets it false, but the
 // expert-review branch continues to `plan`, which sets it back to true, so
 // arranging review rescues the user from `blocked`.
@@ -244,8 +237,8 @@ function handleComplete({ output, flags }) {
 
   if (output.blocked || output.canVerify === false) {
     outcome = 'blocked'
-  } else if (output.acceptedRisk) {
-    outcome = 'accepted_risk'
+  } else if (output.explorationOnly) {
+    outcome = 'exploration_only'
   } else if (flags.includes('partial-expertise') || flags.includes('source-gaps') || flags.includes('time-pressure')) {
     outcome = 'conditional'
   }
@@ -287,7 +280,7 @@ function getLevelColorClasses(color) {
     <!-- Quote -->
     <div class="p-4 rounded-lg border mb-6 bg-surface border-border">
       <blockquote class="italic text-lg text-text-secondary">
-        "If you cannot verify it, you cannot use it."
+        If you can't verify it, you can't use it.
       </blockquote>
       <p class="text-sm mt-2 text-text-muted">
         This is a hard gate, not a soft recommendation. AI tools produce confident output
@@ -349,8 +342,8 @@ function getLevelColorClasses(color) {
                 <p class="text-sm font-medium mb-2">Proceed carefully:</p>
                 <ul class="text-sm space-y-1">
                   <li v-if="flags.includes('partial-expertise')">• Get expert review for areas outside your expertise</li>
-                  <li v-if="flags.includes('source-gaps')">• Be explicit about what you couldn't verify</li>
-                  <li v-if="flags.includes('time-pressure')">• Prioritize verification of highest-stakes content</li>
+                  <li v-if="flags.includes('source-gaps')">• Cut anything you couldn't verify. A caveat isn't verification.</li>
+                  <li v-if="flags.includes('time-pressure')">• Cut scope, not verification. Anything you didn't check doesn't go out.</li>
                 </ul>
               </div>
             </div>

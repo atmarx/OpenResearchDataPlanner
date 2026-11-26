@@ -63,7 +63,7 @@ const biasStages = [
 const biasRisks = [
   { useCase: 'Text generation', risk: 'medium-high', concerns: 'Gender, cultural, political bias in framing' },
   { useCase: 'Code generation', risk: 'medium', concerns: 'Perpetuating coding style biases; security patterns' },
-  { useCase: 'Analysis/summarization', risk: 'medium', concerns: 'Emphasis, framing, what\'s included/excluded' },
+  { useCase: 'Analysis/summarization', risk: 'medium', concerns: 'Emphasis, framing, what\'s included/excluded, claims the source never made. Read the source.' },
   { useCase: 'Image generation', risk: 'high', concerns: 'Demographics, stereotypes, representation' },
   { useCase: 'Recommendation', risk: 'high', concerns: 'Filter bubbles, popularity bias' },
   { useCase: 'Classification (people)', risk: 'very-high', concerns: 'Demographic disparities in accuracy' },
@@ -85,7 +85,8 @@ const mitigationStrategies = [
   'Have diverse reviewers check outputs',
   'Document known limitations',
   'Don\'t deploy for high-stakes decisions on people without audit',
-  'Report bias issues you discover'
+  'Report bias issues you discover',
+  'Once you publish it, AI bias is your bias. Review output as the person accountable for it.'
 ]
 
 // State
@@ -177,7 +178,7 @@ function getNextApplet() {
       <p class="text-sm text-text-secondary">
         Every AI system has biases baked into its training data. This is not a bug to be fixed later — it is fundamental.
         Different use cases have different bias relevance. Select yours below to see tailored guidance.
-        Framework: NIST SP 1270, "Identifying and Managing Bias in AI" (2022).
+        Framework: NIST SP 1270, "Towards a Standard for Identifying and Managing Bias in Artificial Intelligence" (2022).
       </p>
     </div>
 

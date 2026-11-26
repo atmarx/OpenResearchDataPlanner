@@ -23,14 +23,14 @@ const taskCategories = [
     name: 'Brainstorming & Ideation',
     fit: 'good',
     notes: 'Use as thought partner, not oracle. Your expertise adds the real value.',
-    verification: 'Light review of ideas for feasibility'
+    verification: 'Vet every idea you keep. Once it\'s in your work, it\'s yours to defend.'
   },
   {
     id: 'drafts',
     name: 'First Draft Generation',
     fit: 'good',
-    notes: 'Treat output as raw material, not finished work. Expect significant editing.',
-    verification: 'Full review and revision of all content'
+    notes: 'Raw material, not finished work. Rewrite it in your own words. Nothing goes out that you haven\'t read, understood, and would defend.',
+    verification: 'Read every line, check every claim and citation, then rewrite it as yours'
   },
   {
     id: 'explaining',
@@ -44,20 +44,20 @@ const taskCategories = [
     name: 'Code Scaffolding',
     fit: 'moderate',
     notes: 'Requires adversarial testing beyond standard unit tests. AI-generated code often contains subtle bugs at boundaries.',
-    verification: 'Read every line. Test edge cases. Deliberately try to break it.'
+    verification: 'Read every line. Test edge cases. Deliberately try to break it. Be able to explain every line.'
   },
   {
     id: 'literature',
     name: 'Literature Discovery',
     fit: 'moderate',
     notes: 'Will hallucinate citations. Every reference must be verified independently.',
-    verification: 'Look up EVERY citation in actual databases'
+    verification: 'Find every reference yourself: confirm the DOI resolves to the right authors and year, then read it. Don\'t cite what you haven\'t read.'
   },
   {
     id: 'summarization',
     name: 'Summarization',
     fit: 'moderate',
-    notes: 'May conflate sources or miss nuances. Verify key claims.',
+    notes: 'May conflate sources or miss nuance. Read the original. If the summary goes in your work, rewrite it yourself.',
     verification: 'Read original sources to verify summary accuracy'
   },
   {
@@ -93,7 +93,7 @@ const taskCategories = [
     name: 'Citation Generation',
     fit: 'poor',
     notes: 'Will fabricate plausible-looking citations. Do not trust any AI-generated citation.',
-    verification: 'Look up every single citation. Assume all are fabricated until verified.'
+    verification: 'Look up every citation, confirm it exists, and read it. Assume each one is fabricated until you\'ve held the source.'
   },
   {
     id: 'legal',
@@ -106,7 +106,7 @@ const taskCategories = [
     id: 'clinical',
     name: 'Clinical Decisions',
     fit: 'regulated',
-    notes: 'Requires FDA pathway analysis. Not "no" but heavily governed.',
+    notes: 'Not "no," but heavily governed. Talk to your IRB and compliance office. Some uses need an FDA pathway.',
     verification: 'Regulatory compliance pathway required'
   }
 ]
@@ -178,6 +178,9 @@ function getNextApplet() {
       <p class="text-sm text-text-secondary">
         Different tasks have different AI fit levels. Each comes with specific verification requirements.
         Select the category that best matches what you're trying to do.
+      </p>
+      <p class="text-sm mt-2 text-text-secondary">
+        Whatever the fit, you own what you submit: read it, understand it, rewrite it in your own words.
       </p>
     </div>
 
