@@ -130,7 +130,7 @@ sections:
         text: Performance disaggregated by race, ethnicity, sex, age
         required: true
         details: |
-          **Report performance across demographic subgroups.** Disaggregated performance is expected by FDA's Good Machine Learning Practice (representative datasets), reinforced by the FDA/HC/MHRA transparency principles, and is a required disclosure ("source attributes") for predictive decision support under ONC's HTI-1 rule.
+          **Report performance across demographic subgroups.** Disaggregated performance is expected by FDA's Good Machine Learning Practice (representative datasets), and reinforced by the FDA/HC/MHRA transparency principles.  ONC's HTI-1 rule also made it a required "source attribute" disclosure for certified predictive decision support, but HTI-5 removes that requirement on Dec 28, 2026.  Report it anyway: it's how you find the problem.
 
           Stratify results by:
           - Race/ethnicity
@@ -140,7 +140,7 @@ sections:
 
           Flag and investigate any significant performance differences across groups.
 
-          Sources: FDA/HC/MHRA Good Machine Learning Practice (Oct 2021), Principle 3 (datasets representative of the intended patient population); ONC HTI-1 Final Rule, Decision Support Intervention criterion, 45 CFR § 170.315(b)(11) (89 FR 1192, Jan 9, 2024); Obermeyer et al., "Dissecting racial bias in an algorithm used to manage the health of populations," Science 2019;366:447-453 (DOI 10.1126/science.aax2342). Caveat: ONC's HTI-5 NPRM (Dec 29, 2025) proposes to roll back the DSI transparency requirements — still proposed as of June 2026, so they currently apply.
+          Sources: FDA/HC/MHRA Good Machine Learning Practice (Oct 2021), Principle 3 (datasets representative of the intended patient population); ONC HTI-1 Final Rule, Decision Support Intervention criterion, 45 CFR § 170.315(b)(11) (89 FR 1192, Jan 9, 2024); Obermeyer et al., "Dissecting racial bias in an algorithm used to manage the health of populations," Science 2019;366:447-453 (DOI 10.1126/science.aax2342). ONC HTI-5 Final Rule (91 FR 67916, Oct 28, 2026; effective Dec 28, 2026) removes the source-attribute requirements at § 170.315(b)(11)(iv)-(vi) while keeping the criterion itself.
 
       - id: representation
         text: Training data demographics documented

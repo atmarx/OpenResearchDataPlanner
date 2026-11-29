@@ -231,8 +231,8 @@ function getNextApplet() {
         AI did. It doesn't make AI responsible for the result. You are.
         LLMs are stochastic — even the same prompt can give different outputs.
         For models you build, document them in a model card (Mitchell et al., FAT* 2019). For clinical
-        decision support, check the current ONC certification rules: HTI-1 added "source attributes"
-        disclosure at 45 CFR § 170.315(b)(11).
+        decision support, HTI-1 required "source attributes" disclosure at 45 CFR § 170.315(b)(11);
+        ONC's HTI-5 final rule removes that requirement on Dec 28, 2026. Document it anyway.
       </p>
     </div>
 

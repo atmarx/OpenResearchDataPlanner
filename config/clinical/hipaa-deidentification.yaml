@@ -371,7 +371,7 @@ outcomes:
       - OR obtain Expert Determination from a qualified professional
       - OR treat as identified PHI with full protections
       - Consult your institutional privacy/compliance office before proceeding
-      - Plan ahead for stricter ePHI security — HHS/OCR has proposed strengthening the HIPAA Security Rule (NPRM, 90 FR 898, Jan 6, 2025; check whether it has been finalized), which would add mandatory encryption, MFA, and audit controls
+      - Plan ahead for stricter ePHI security — HHS/OCR has proposed strengthening the HIPAA Security Rule (NPRM, 90 FR 898, Jan 6, 2025; still proposed, with a final rule on the Unified Agenda for about July 2027), which would add mandatory encryption, MFA, and audit controls
     warnings:
       - Do NOT use consumer AI tools (ChatGPT Free, Claude.ai, etc.) with this data
       - Do NOT paste any portion of this data into non-BAA-covered AI services
