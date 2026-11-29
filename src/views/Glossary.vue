@@ -14,7 +14,8 @@ import {
   Shield,
   Wrench,
   Award,
-  Tag
+  Tag,
+  Lock
 } from 'lucide-vue-next'
 import AnnotatedHtml from '@/components/acronyms/AnnotatedHtml.vue'
 import { renderMarkdown, renderMarkdownInline } from '@/lib/markdown'
@@ -46,6 +47,7 @@ const categoryInfo = {
   infrastructure: { label: 'Infrastructure', icon: Server, color: 'blue' },
   storage: { label: 'Storage', icon: Database, color: 'green' },
   compliance: { label: 'Compliance', icon: Shield, color: 'amber' },
+  'data-classification': { label: 'Data Classification', icon: Lock, color: 'rose' },
   tools: { label: 'Tools', icon: Wrench, color: 'purple' },
   programs: { label: 'Programs', icon: Award, color: 'indigo' }
 }
@@ -118,6 +120,7 @@ function getCategoryClasses(cat, type = 'bg') {
     amber: { bg: 'bg-amber-100', text: 'text-amber-700', border: 'border-amber-200' },
     purple: { bg: 'bg-purple-100', text: 'text-purple-700', border: 'border-purple-200' },
     indigo: { bg: 'bg-indigo-100', text: 'text-indigo-700', border: 'border-indigo-200' },
+    rose: { bg: 'bg-rose-100', text: 'text-rose-700', border: 'border-rose-200' },
     gray: { bg: 'bg-gray-100', text: 'text-gray-700', border: 'border-gray-200' }
   }
   return colorMap[info.color]?.[type] || colorMap.gray[type]

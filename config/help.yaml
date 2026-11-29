@@ -176,8 +176,10 @@ faq:
 
   - question: "Is my data saved?"
     answer: |
-      Your progress is saved in your browser. Use "Save & Continue
-      Later" to get a link you can return to from any device.
+      Your progress saves in this browser automatically. Close the tab,
+      come back on the same browser, and it's still here. It doesn't follow
+      you to another device yet, so export your plan from the Results step
+      to keep a copy.
 
 # Office hours (optional)
 office_hours:

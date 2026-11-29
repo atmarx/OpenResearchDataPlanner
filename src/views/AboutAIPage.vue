@@ -114,8 +114,8 @@ const legalSections = computed(() => {
                 </h3>
                 <p class="text-sm mt-1 text-text-muted">
                   Vue components, JavaScript logic, and CSS styling were developed with
-                  AI coding assistance<template v-if="assistantName"> from {{ assistantName }}</template>. This accelerated
-                  development while maintaining code quality through human review.
+                  AI coding assistance<template v-if="assistantName"> from {{ assistantName }}</template>. A human reads,
+                  tests, and owns every change.
                 </p>
               </div>
             </div>
