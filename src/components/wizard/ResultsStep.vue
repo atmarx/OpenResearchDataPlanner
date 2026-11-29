@@ -395,7 +395,7 @@ function startOver() {
         <strong>Note:</strong> {{ configStore.config?.meta?.cost_disclaimer?.long || 'This is a planning estimate, not a quote. Prices are subject to change.' }}
         Please consult with
         <a
-          :href="'mailto:' + configStore.config?.meta?.contact?.primary?.value"
+          :href="(configStore.config?.meta?.contact?.primary?.type === 'email' ? 'mailto:' : '') + configStore.config?.meta?.contact?.primary?.value"
           class="text-primary hover:underline"
         >
           {{ configStore.config?.meta?.contact?.primary?.label || configStore.config?.meta?.contact?.primary?.value }}

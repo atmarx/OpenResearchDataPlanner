@@ -80,8 +80,8 @@ const aiFooterFeedback = computed(() => aiDisclosure.value?.footer?.feedback_lab
               Questions?
               <a
                 :href="primaryContact.type === 'email' ? 'mailto:' + primaryContact.value : primaryContact.value"
-                :target="primaryContact.type === 'url' ? '_blank' : undefined"
-                :rel="primaryContact.type === 'url' ? 'noopener noreferrer' : undefined"
+                :target="/^https?:/.test(primaryContact.value) ? '_blank' : undefined"
+                :rel="/^https?:/.test(primaryContact.value) ? 'noopener noreferrer' : undefined"
                 class="hover:underline text-primary"
               >
                 {{ primaryContact.label }}

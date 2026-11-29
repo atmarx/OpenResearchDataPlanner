@@ -52,12 +52,19 @@ branding:
 
 # Contact information
 # The 'primary' contact appears in the footer as "Questions? [label]"
-# Set type to "email" or "url" depending on your contact method
+# Set type to "email" or "url" depending on your contact method.  A url may be
+# an in-app path ("/about#feedback") or an external link (opens a new tab).
+#
+# The public demo points at its own feedback form: northwinds.edu is fiction,
+# nobody reads mail there, and the feedback form is the channel someone does
+# read.  A fork sets its real address here:
+#   type: "email"
+#   value: "research-computing@your-university.edu"
 contact:
   primary:
-    type: "email"                                    # "email" or "url"
-    value: "research-computing@northwinds.edu"       # Email address or URL
-    label: "research-computing@northwinds.edu"       # Display text for the link
+    type: "url"                                      # "email" or "url"
+    value: "/about#feedback"                      # Email address or URL
+    label: "Research Computing"                      # Display text for the link
     # Alternative ticket-based setup:
     # type: "url"
     # value: "https://tickets.northwinds.edu/submit"
