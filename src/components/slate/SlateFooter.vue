@@ -5,7 +5,7 @@ import { useSlateStore } from '@/stores/slateStore'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useWizard } from '@/composables/useWizard'
-import { ChevronUp, ChevronDown, ArrowRight, FileText, Trash2, CheckCircle, Shield, MessageSquare } from 'lucide-vue-next'
+import { ChevronUp, ChevronDown, ArrowRight, FileText, Trash2, Shield, MessageSquare } from 'lucide-vue-next'
 import ExportModal from './ExportModal.vue'
 import CostDisclaimer from '@/components/CostDisclaimer.vue'
 import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
@@ -252,7 +252,7 @@ function handleWipeSlate() {
         </div>
 
         <!-- Has Items State -->
-        <div v-else-if="!slateStore.isSubmitted" class="flex items-center justify-between gap-4">
+        <div v-else class="flex items-center justify-between gap-4">
           <div class="flex items-center gap-4">
             <!-- Toggle button -->
             <button
@@ -302,16 +302,6 @@ function handleWipeSlate() {
               <ArrowRight class="w-4 h-4" />
             </button>
           </div>
-        </div>
-
-        <!-- Submitted State -->
-        <div v-else class="flex items-center justify-center gap-3 text-green-100">
-          <CheckCircle class="w-5 h-5" />
-          <span class="font-medium">
-            Request {{ slateStore.slate.requestId || 'submitted' }}
-          </span>
-          <span class="text-white/60">•</span>
-          <span class="text-sm">Pending review</span>
         </div>
       </div>
     </div>
@@ -467,8 +457,8 @@ function handleWipeSlate() {
           <ExplainerJit anchor="direct-charge" />
         </div>
 
-        <!-- Actions (placeholder for full review modal — "Submit to Research IT"
-             is not wired up yet) -->
+        <!-- Actions. There is no in-app submit: the plan goes to Research
+             Computing as the JSON export, which the IT Workbench imports. -->
         <div class="mt-6 flex justify-end gap-3">
           <button
             class="px-4 py-2 rounded-lg transition-colors text-primary bg-primary/10 hover:bg-primary/20"
@@ -481,11 +471,6 @@ function handleWipeSlate() {
             @click="showExportModal = true"
           >
             Export for Grant
-          </button>
-          <button
-            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors"
-          >
-            Submit to Research IT
           </button>
         </div>
       </div>

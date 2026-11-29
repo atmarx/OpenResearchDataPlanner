@@ -78,7 +78,7 @@ function handleClose() {
           <h2
             class="text-lg font-semibold text-text"
           >
-            Export Your Request
+            Export Your Plan
           </h2>
           <button
             @click="handleClose"
@@ -223,7 +223,7 @@ function handleClose() {
                 <div
                   class="font-medium text-text"
                 >
-                  JSON (for Research IT)
+                  JSON (for Research Computing)
                 </div>
                 <div
                   class="text-xs truncate text-text-muted"
@@ -273,7 +273,7 @@ function handleClose() {
           <div
             class="text-xs space-y-1 text-text-muted"
           >
-            <p><strong>JSON:</strong> Send this to Research IT for review and approval.</p>
+            <p><strong>JSON:</strong> When you're ready to request services, send this to Research Computing. Their tools read it directly.</p>
             <p><strong>Markdown:</strong> Human-readable draft for your records. Can be opened in any text editor.</p>
           </div>
         </div>

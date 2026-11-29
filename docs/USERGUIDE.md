@@ -51,7 +51,7 @@ OpenResearchDataPlanner helps you:
 3. **Build your slate** — Collect the services you need in one place
 4. **Get cost estimates** — Calculate budget figures for your grant proposal
 5. **Generate draft DMP text** — Create Data Management Plan language as a starting point
-6. **Submit to Research IT** — Start the provisioning process
+6. **Send your plan to Research Computing** — Export the JSON when you're ready to request services
 
 Your progress is saved automatically in your browser.
 
@@ -115,7 +115,7 @@ Click the slate footer to expand and see all items. You can:
 - **Remove items** — Click the trash icon next to any item
 - **Clear everything** — Click "Clear slate" to start over
 - **Export for Grant** — Download your estimates for your proposal
-- **Submit to Research IT** — Start the provisioning process
+- **Send your plan** — the JSON export is how a plan reaches Research Computing
 
 ---
 
@@ -242,18 +242,18 @@ Generate budget content for your proposal:
 - **F&A calculation** — Indirect costs at your institution's rate
 - **DMP text** — Draft language for your Data Management Plan (requires tier)
 
-### Submit to Research IT
+### Send your plan to Research Computing
 
-When you're ready to provision services, send your plan to Research IT for review:
+There's no submit button in the planner.  When you're ready to provision services, export your plan and send it to Research Computing:
 
 1. Click **"Export for Grant"** in your slate
 2. In the export dialog, optionally add your contact info and any notes for IT
-3. Download the **JSON** option (labeled "JSON (for Research IT)")
-4. Send that file to Research IT via email or a help ticket
+3. Download the **JSON** option (labeled "JSON (for Research Computing)")
+4. Send that file to Research Computing via email or a help ticket
 
 The JSON file contains your full request for their review and approval.
 
-**Note:** You don't need to complete the tier classification to submit. Research IT can help determine the right tier during consultation.
+**Note:** You don't need to complete the tier classification to submit. Research Computing can help determine the right tier during consultation.
 
 ---
 
@@ -326,7 +326,7 @@ Yes. Your session and slate save automatically to your browser.
 
 ### What if I pick the wrong tier?
 
-You can change it. If you've already submitted, contact Research IT to adjust.
+You can change it. If you've already sent your plan, contact Research IT to adjust it.
 
 ### The costs are estimates, right?
 
