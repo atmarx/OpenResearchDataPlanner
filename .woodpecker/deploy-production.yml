@@ -1,6 +1,19 @@
-# OpenResearchDataPlanner — Deploy to Production (xdroplet02)
+# OpenResearchDataPlanner — deploy the public demo to xdroplet02
 #
-# Tag-triggered only. SSHs into xdroplet02 and pulls latest image.
+# https://ordp.projects.xram.net.  Tag-triggered only.  Rsyncs the prod
+# compose to the droplet and runs deploy/deploy-production.sh there, pinned to
+# the image build.yml pushed for this tag's commit (its short sha), so
+# production never picks up whatever main last pushed as :latest.  The Caddy
+# block is droplet-infra's (sites/projects.caddy), not this repo's.
+#
+# THE "unterminated quoted string" TRAP (building-software-guide, 2026-08-08):
+# Woodpecker pipes this step's script into `/bin/sh -e` on STDIN, and busybox
+# ash reads it ~2KB at a time.  Any ssh that reads stdin drains the unread
+# tail and the shell dies mid-line.  So:
+#   - every ssh that doesn't need stdin gets `-n`;
+#   - the last ssh's stdin is the deploy script file, not the pipe;
+#   - the image is pinned: alpine:latest once brought an openssh that drains
+#     stdin more eagerly, and that's how this bug hid for three months.
 
 when:
   - event: tag
@@ -13,20 +26,22 @@ depends_on:
 
 steps:
   - name: deploy-production
-    image: alpine:latest
+    image: alpine:3.23  # pinned — never float :latest on a prod path (see header)
     environment:
       DROPLET_SSH_KEY:
-        from_secret: deploy_ssh_key
-      DROPLET_HOST:
-        from_secret: deploy_host
+        from_secret: droplet02_ssh_key
+      DROPLET_HOSTINFO:
+        from_secret: droplet02_hostinfo
     commands:
-      - apk add --no-cache openssh-client
+      - apk add --no-cache openssh-client rsync
+      # The secret may carry CR/LF noise: strip it, then split on '|'.
+      - 'export DROPLET_IP=$(printf "%s" "$DROPLET_HOSTINFO" | tr -d "\r\n" | cut -d"|" -f1)'
+      - 'export DROPLET_HOST=$(printf "%s" "$DROPLET_HOSTINFO" | tr -d "\r\n" | cut -d"|" -f2)'
+      - export ORDP_TAG=$(printf "%s" "$CI_COMMIT_SHA" | cut -c1-7)
       - mkdir -p ~/.ssh
       - echo "$DROPLET_SSH_KEY" > ~/.ssh/id_ed25519
       - chmod 600 ~/.ssh/id_ed25519
-      - ssh-keyscan -H "$DROPLET_HOST" >> ~/.ssh/known_hosts 2>/dev/null
-      - >
-        ssh -o StrictHostKeyChecking=accept-new deploy@"$DROPLET_HOST"
-        "cd /opt/projects/openresearchdataplanner &&
-        docker compose -f deploy/compose.prod.yml pull &&
-        docker compose -f deploy/compose.prod.yml up -d"
+      - ssh-keyscan -H "$DROPLET_HOST" "$DROPLET_IP" >> ~/.ssh/known_hosts 2>/dev/null
+      - ssh -n -o StrictHostKeyChecking=accept-new deploy@"$DROPLET_HOST" "mkdir -p /opt/projects/openresearchdataplanner/deploy"
+      - rsync -az deploy/compose.prod.yml deploy@"$DROPLET_HOST":/opt/projects/openresearchdataplanner/deploy/
+      - ssh -o StrictHostKeyChecking=accept-new deploy@"$DROPLET_HOST" "ORDP_TAG=$ORDP_TAG sh -s" < deploy/deploy-production.sh

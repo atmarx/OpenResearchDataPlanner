@@ -1,12 +1,33 @@
-name: openresearchdataplanner
+# Production: the public demo at https://ordp.projects.xram.net, on xdroplet02.
+#
+# Shipped by .woodpecker/deploy-production.yml on a tag, which runs
+# deploy/deploy-production.sh on the droplet.  That script sets ORDP_TAG to
+# the tagged commit's short sha, so production runs the image built from the
+# tag, never whatever main last pushed as :latest.
+#
+# deploy/.env on the droplet holds FEEDBACK_API_KEY_ADMIN.  The deploy script
+# generates it once, on the box, and nothing else writes it: it's in no repo
+# and no CI log.  Read it there when the Support Workbench asks for it.
+#
+# Its own project name, not staging's `openresearchdataplanner`.  Both files
+# name their services app and feedback-api, so under one project name, running
+# this file on a host that has staging replaces staging's containers and
+# mounts staging's feedback volume.  That happened on xdocker01 on 2026-11-28,
+# while this file was being tested.
+name: openresearchdataplanner-prod
 services:
   app:
-    image: git.dev.xram.net/atmarx/openresearchdataplanner:latest
+    image: git.dev.xram.net/atmarx/openresearchdataplanner:${ORDP_TAG:?set by deploy-production.sh}
     container_name: openresearchdataplanner-prod
     restart: unless-stopped
     ports:
       - "127.0.0.1:3017:3000"
+    # Docker doesn't route a published port into a container whose only
+    # network is `internal: true`, so the app also sits on `edge`, a plain
+    # bridge, for the droplet's Caddy to reach.  feedback-api stays internal:
+    # nothing outside this stack talks to it except through the app.
     networks:
+      - edge
       - internal
     healthcheck:
       test: ["CMD", "wget", "--spider", "-q", "http://127.0.0.1:3000/health"]
@@ -16,7 +37,7 @@ services:
       start_period: 10s
 
   feedback-api:
-    image: git.dev.xram.net/atmarx/openresearchdataplanner-feedback:latest
+    image: git.dev.xram.net/atmarx/openresearchdataplanner-feedback:${ORDP_TAG:?set by deploy-production.sh}
     container_name: openresearchdataplanner-feedback-prod
     restart: unless-stopped
     expose:
@@ -26,9 +47,12 @@ services:
     environment:
       - PORT=4001
       - DB_PATH=/app/data/feedback.db
-      - API_KEY_WRITE=${FEEDBACK_API_KEY_WRITE:-changeme-write}
+      # The write key ships to every browser in config/meta.yaml, so it's
+      # public by design and only has to match.  The admin key reads back
+      # contact PII; the API also refuses a short or `changeme` one.
+      - API_KEY_WRITE=changeme-write
       - API_KEY_ADMIN=${FEEDBACK_API_KEY_ADMIN:?set FEEDBACK_API_KEY_ADMIN in .env - it guards feedback PII}
-      - CORS_ORIGIN=*
+      - CORS_ORIGIN=https://ordp.projects.xram.net
     networks:
       - internal
     healthcheck:
@@ -42,5 +66,6 @@ volumes:
   feedback-data:
 
 networks:
+  edge:
   internal:
     internal: true
