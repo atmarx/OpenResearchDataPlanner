@@ -107,7 +107,7 @@ const hasHistory = computed(() => props.path.length > 0)
     <Transition name="slide">
       <div
         v-if="isOpen"
-        class="fixed right-0 top-0 bottom-0 w-80 max-w-[85vw] z-40 shadow-2xl overflow-y-auto bg-surface"
+        class="fixed right-0 top-[var(--xram-bar-height,0px)] bottom-0 w-80 max-w-[85vw] z-40 shadow-2xl overflow-y-auto bg-surface"
       >
         <!-- Panel header -->
         <div

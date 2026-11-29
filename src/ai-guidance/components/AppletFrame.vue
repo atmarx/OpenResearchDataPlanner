@@ -86,7 +86,7 @@ function goToNext() {
 <template>
   <div class="min-h-screen transition-colors bg-canvas">
     <!-- Header -->
-    <header class="border-b sticky top-0 z-10 bg-surface border-border">
+    <header class="border-b sticky top-[var(--xram-bar-height,0px)] z-10 bg-surface border-border">
       <div class="max-w-5xl mx-auto px-4 py-4">
         <div class="flex items-center justify-between">
           <!-- Back / Home -->
