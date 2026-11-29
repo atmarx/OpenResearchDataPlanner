@@ -162,3 +162,15 @@ describe('4. Results carries F&A and software, on the slate export base', () => 
     expect(perYear.fandaAnnual * 3 + archive.fandaAnnual).toBeCloseTo(b.fanda.amount, 6)
   })
 })
+
+describe('video fixed point, locked 2026-11-29 for the IVaC re-capture', () => {
+  it('Storage Only (Campus): archive is the F&A-bearing share; total with F&A $1,457', () => {
+    storageOnlyCampus()
+    const b = resultsBudget()
+    // NWFiles is fa_exempt; the Glacier archive it hands off to is not, so the
+    // whole $252 archive is F&A base and Results labels it "carries F&A".
+    expect(Math.round(b.fanda.archiveBase)).toBe(252)
+    expect(Math.round(b.fanda.amount)).toBe(136)
+    expect(Math.round(b.totalWithFanda)).toBe(1457)
+  })
+})

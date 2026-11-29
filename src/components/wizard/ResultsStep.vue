@@ -253,6 +253,19 @@ function startOver() {
           <p class="text-2xl font-bold text-purple-900 dark:text-purple-200 tabular-nums">
             {{ formatCurrency(archiveDisplay) }}
           </p>
+          <!-- Answers "why does storage after the grant carry F&A?" before it's
+               asked: federal awards only pay costs incurred during the award
+               (NIH DMS: NOT-OD-21-015), so the archive is prepaid — a direct
+               cost like any other, F&A-bearing unless the archive service is
+               fa_exempt. -->
+          <p
+            v-if="costBreakdown.archiveTotal > 0"
+            class="mt-1 text-xs text-purple-700 dark:text-purple-300"
+          >
+            Prepaid from the grant before it closes<template
+              v-if="hasFanda && costBreakdown.fanda.archiveBase > 0"
+            > — so it carries F&amp;A like any other direct cost</template>.
+          </p>
         </div>
       </div>
 

@@ -440,13 +440,14 @@ export function computeBudget(selections, software, { servicesBySlug, grantMonth
 
   let base = 0
   let exempt = 0
+  let archiveBase = 0   // the F&A-bearing share of the archive (Results labels it)
   for (const row of est.byService) {
     const service = servicesBySlug[row.service_slug]
     const archiveService = servicesBySlug[service?.archive_option?.service_slug]
     if (service?.fa_exempt) exempt += row.grant
     else base += row.grant
     if (archiveService?.fa_exempt) exempt += row.archive
-    else base += row.archive
+    else { base += row.archive; archiveBase += row.archive }
   }
 
   const softwareRows = (software || []).map(sw => {
@@ -462,7 +463,7 @@ export function computeBudget(selections, software, { servicesBySlug, grantMonth
     ...est,
     software: softwareRows,
     softwareTotal,
-    fanda: { rate: fandaRate, base, exempt, amount: fanda },
+    fanda: { rate: fandaRate, base, exempt, archiveBase, amount: fanda },
     directTotal,
     totalWithFanda: directTotal + fanda
   }
