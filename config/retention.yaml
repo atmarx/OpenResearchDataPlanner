@@ -18,9 +18,9 @@ schedules:
 
   - slug: nih-gds
     name: "NIH Genomic Data Sharing"
-    description: "If your NIH-funded research generates genomic data, the GDS policy requires it to remain accessible for 10 years."
+    description: "Northwinds policy: keep NIH-funded genomic data accessible for 10 years after the grant.  The NIH Genomic Data Sharing Policy requires you to share it (usually through a repository such as dbGaP); check your award terms for the sharing period."
     years: 10
-    regulation: "NIH GDS Policy"
+    regulation: "Northwinds policy; NIH GDS Policy (sharing)"
     regulation_url: "https://sharing.nih.gov/genomic-data-sharing-policy"
     applies_to_tiers:
       - low
@@ -32,9 +32,9 @@ schedules:
 
   - slug: irb-human-subjects
     name: "IRB Human Subjects Research"
-    description: "Research with human participants under an IRB protocol requires records for up to 20 years to support potential audits or follow-up studies."
+    description: "Northwinds policy: keep human-subjects research records for 20 years, to support audits and follow-up studies.  The federal floor is shorter: IRB records for 3 years after the research ends (45 CFR 46.115(b)), and HIPAA documentation for 6 years (45 CFR 164.530(j))."
     years: 20
-    regulation: "45 CFR 46 / 21 CFR 50"
+    regulation: "Northwinds policy; federal floor 45 CFR 46.115(b)"
     regulation_url: "https://www.hhs.gov/ohrp/regulations-and-policy"
     applies_to_tiers:
       - high
@@ -45,9 +45,9 @@ schedules:
 
   - slug: ferpa
     name: "FERPA Student Records"
-    description: "If your research uses student educational records, FERPA requires retaining them for 7 years with access controls in place."
+    description: "Northwinds policy: keep research data drawn from student educational records for 7 years, with access controls in place.  FERPA itself governs access and disclosure; it sets no general retention period."
     years: 7
-    regulation: "20 U.S.C. § 1232g"
+    regulation: "Northwinds policy; FERPA (20 U.S.C. § 1232g) governs access"
     regulation_url: "https://www2.ed.gov/policy/gen/guid/fpco/ferpa"
     applies_to_tiers:
       - high
