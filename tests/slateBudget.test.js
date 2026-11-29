@@ -174,3 +174,11 @@ describe('video fixed point, locked 2026-11-29 for the IVaC re-capture', () => {
     expect(Math.round(b.totalWithFanda)).toBe(1457)
   })
 })
+
+describe('slate bar count matches Results (one service, its archive alongside)', () => {
+  it('Storage Only (Campus) is 1 grant item + 1 archive item', () => {
+    storageOnlyCampus()
+    expect(slate.grantItems.length).toBe(1)
+    expect(slate.archiveItems.length).toBe(1)
+  })
+})

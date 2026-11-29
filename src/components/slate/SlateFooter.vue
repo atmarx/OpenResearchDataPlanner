@@ -108,12 +108,17 @@ const allocations = computed(() => {
  * Summary text for collapsed view
  */
 const summaryText = computed(() => {
-  const serviceCount = slateStore.itemCount
+  // Count services, not slate rows: a storage service's after-grant archive is
+  // its own slate item (the "+ $N archive" beside the total), but Results shows
+  // it as one service with an archive column, so the bar should say 1, not 2.
+  const serviceCount = slateStore.grantItems.length
   const softwareCount = slateStore.softwareCount
 
   const parts = []
   if (serviceCount > 0) {
     parts.push(`${serviceCount} service${serviceCount !== 1 ? 's' : ''}`)
+  } else if (slateStore.archiveItems.length > 0) {
+    parts.push('archive')
   }
   if (softwareCount > 0) {
     parts.push(`${softwareCount} software`)
