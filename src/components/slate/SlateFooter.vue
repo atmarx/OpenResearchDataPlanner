@@ -92,7 +92,7 @@ function getServiceName(slug) {
 const allocations = computed(() => {
   const map = {}
   for (const item of slateStore.slate.items) {
-    const costs = slateStore.calculateItemCosts(item.service, item.quantity)
+    const costs = slateStore.calculateItemCosts(item.service, item.quantity, item.subsidy)
     if (costs && costs.freeUnits > 0) {
       const unit = item.unit || costs.unitLabel
       map[item.id] = {
@@ -150,11 +150,16 @@ function handleRemoveItem(itemId) {
 /**
  * Edit an item's quantity (size) inline and recalculate its cost.
  * Guards against negative or non-numeric input.
+ *
+ * Wizard items are a mirror of the wizard session, which is the source of
+ * truth: the edit is written back there (estimate, or the parent service's
+ * archive_estimate) so Results, the DMP and the next slate sync all see it —
+ * before, the next sync silently put the old number back.
  */
 function handleQuantityInput(itemId, value) {
   const next = Number(value)
   if (!Number.isFinite(next) || next < 0) return
-  slateStore.updateQuantity(itemId, next)
+  wizard.updateSlateQuantity(itemId, next)
 }
 
 /**
@@ -219,6 +224,9 @@ function handleWipeSlate() {
               <span class="text-on-primary/90">{{ summaryText }}</span>
               <span class="text-white/50 mx-1">•</span>
               <span class="font-semibold">{{ formatCurrency(slateStore.totalAnnualCost) }}/yr</span>
+              <span v-if="slateStore.archiveTotalCost > 0" class="hidden md:inline text-on-primary/80">
+                + {{ formatCurrency(slateStore.archiveTotalCost) }} archive
+              </span>
             </span>
             <span v-else class="text-sm text-on-primary/80 truncate">Building your plan…</span>
           </div>
@@ -252,14 +260,18 @@ function handleWipeSlate() {
         </div>
 
         <!-- Has Items State -->
-        <div v-else class="flex items-center justify-between gap-4">
-          <div class="flex items-center gap-4">
+        <!-- Has Items State. Must fit a 390px phone: the left side shrinks
+             (min-w-0 + truncate, label and counts drop below sm) so the
+             actions never get pushed off-screen. -->
+        <div v-else class="flex items-center justify-between gap-2 sm:gap-4">
+          <div class="flex items-center gap-2 sm:gap-4 min-w-0">
             <!-- Toggle button -->
             <button
               @click="toggleExpanded"
-              class="flex items-center gap-2 hover:bg-white/10 rounded-lg px-2 py-1 transition-colors"
+              class="flex items-center gap-2 hover:bg-white/10 rounded-lg px-2 py-1 transition-colors flex-shrink-0"
               :aria-expanded="isExpanded"
               aria-controls="slate-expanded"
+              aria-label="Show slate details"
             >
               <component
                 :is="isExpanded ? ChevronDown : ChevronUp"
@@ -268,25 +280,28 @@ function handleWipeSlate() {
             </button>
 
             <!-- Summary -->
-            <div class="flex items-center gap-3">
-              <span class="font-medium">Your Slate:</span>
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+              <span class="font-medium hidden sm:inline whitespace-nowrap">Your Slate:</span>
               <!-- Tier Badge -->
               <span
                 v-if="selectedTierConfig"
-                class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium border"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium border flex-shrink-0"
                 :class="tierBadgeClasses"
               >
                 <Shield class="w-3 h-3" />
                 {{ selectedTierConfig.short_name || selectedTierConfig.name }}
               </span>
-              <span class="text-on-primary">{{ summaryText }}</span>
-              <span class="text-white/60">•</span>
-              <span class="font-semibold">{{ formatCurrency(slateStore.totalAnnualCost) }}/yr</span>
+              <span class="text-on-primary truncate hidden sm:inline">{{ summaryText }}</span>
+              <span class="text-white/60 hidden sm:inline">•</span>
+              <span class="font-semibold whitespace-nowrap">{{ formatCurrency(slateStore.totalAnnualCost) }}/yr</span>
+              <span v-if="slateStore.archiveTotalCost > 0" class="hidden md:inline whitespace-nowrap text-on-primary/80">
+                + {{ formatCurrency(slateStore.archiveTotalCost) }} archive
+              </span>
             </div>
           </div>
 
           <!-- Actions -->
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1 sm:gap-2 flex-shrink-0">
             <button
               @click="handleWipeSlate"
               class="p-2 hover:bg-white/10 rounded-lg transition-colors"
@@ -296,7 +311,7 @@ function handleWipeSlate() {
             </button>
             <button
               @click="goToReview"
-              class="flex items-center gap-2 bg-surface text-primary px-4 py-2 rounded-lg font-medium hover:bg-surface-alt transition-colors"
+              class="flex items-center gap-2 bg-surface text-primary px-3 sm:px-4 py-2 rounded-lg font-medium hover:bg-surface-alt transition-colors"
             >
               Review
               <ArrowRight class="w-4 h-4" />
@@ -327,8 +342,8 @@ function handleWipeSlate() {
               class="rounded-lg overflow-hidden bg-surface-alt"
             >
               <!-- Main row -->
-              <div class="flex items-center justify-between px-4 py-3">
-                <div class="flex-1">
+              <div class="flex items-center justify-between gap-3 px-4 py-3">
+                <div class="flex-1 min-w-0">
                   <div class="font-medium text-text">
                     {{ getServiceName(item.service) }}
                   </div>
@@ -359,7 +374,16 @@ function handleWipeSlate() {
                   </div>
                 </div>
                 <div class="flex items-center gap-4">
-                  <div class="text-right">
+                  <!-- Archive items run after the grant: show the whole tail -->
+                  <div v-if="item.archiveYears" class="text-right">
+                    <div class="font-semibold text-text">
+                      {{ formatCurrency(item.annualEstimate * item.archiveYears) }}
+                    </div>
+                    <div class="text-xs text-text-muted">
+                      {{ formatCurrency(item.annualEstimate) }}/yr × {{ item.archiveYears }} yr after grant
+                    </div>
+                  </div>
+                  <div v-else class="text-right">
                     <div class="font-semibold text-text">
                       {{ formatCurrency(item.annualEstimate) }}/yr
                     </div>
@@ -439,13 +463,25 @@ function handleWipeSlate() {
           </div>
         </div>
 
-        <!-- Total -->
+        <!-- Total: per grant year (services + software licences), then the
+             archive tail after the grant on its own line. -->
         <div class="border-t pt-4 flex items-center justify-between border-border">
           <div class="text-text-secondary">
             Estimated annual total
           </div>
           <div class="text-xl font-bold text-text">
             {{ formatCurrency(slateStore.totalAnnualCost) }}/yr
+          </div>
+        </div>
+        <div
+          v-if="slateStore.archiveTotalCost > 0"
+          class="pt-2 flex items-center justify-between"
+        >
+          <div class="text-text-secondary">
+            Archive after the grant ({{ slateStore.archiveYears }} yr)
+          </div>
+          <div class="font-semibold text-text">
+            {{ formatCurrency(slateStore.archiveTotalCost) }}
           </div>
         </div>
 

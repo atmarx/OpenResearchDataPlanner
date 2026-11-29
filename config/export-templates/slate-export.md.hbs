@@ -18,8 +18,12 @@
 | | |
 |---|---|
 | Quantity | {{number quantity}} {{unit}} |
+{{#if archiveYears}}
+| Archive after the grant | {{currency archiveTotal}} ({{currency annualEstimate}}/yr × {{archiveYears}} yr) |
+{{else}}
 | Annual Cost | {{currency annualEstimate}} |
 | Monthly Cost | {{currency monthlyEstimate}} |
+{{/if}}
 {{#if fromCalculator}}| Estimated via | {{fromCalculator}} calculator |{{/if}}
 
 {{#if notes}}
@@ -47,6 +51,9 @@
 |--------|-------------|-----------------------------------------------------------|-------|
 | Monthly | {{currency totals.monthly}} | {{currency totals.fandaMonthly}} | {{currency totals.totalMonthlyWithFanda}} |
 | Annual | {{currency totals.annual}} | {{currency totals.fandaAnnual}} | {{currency totals.totalAnnualWithFanda}} |
+{{#if totals.archive}}
+| Archive after the grant ({{totals.archiveYears}} yr) | {{currency totals.archive}} | {{currency totals.archiveFanda}} | {{currency totals.archiveWithFanda}} |
+{{/if}}
 
 {{#if totals.fandaExemptAnnual}}
 F&A is charged on {{currency totals.fandaBaseAnnual}}/yr of direct costs. {{currency totals.fandaExemptAnnual}}/yr is for F&A-exempt services (internal service centers and free allocations), which carry no F&A.
@@ -58,6 +65,13 @@ F&A is charged on {{currency totals.fandaBaseAnnual}}/yr of direct costs. {{curr
 |--------|------|
 | Monthly | {{currency totals.monthly}} |
 | Annual | {{currency totals.annual}} |
+{{#if totals.archive}}
+| Archive after the grant ({{totals.archiveYears}} yr) | {{currency totals.archive}} |
+{{/if}}
+{{/if}}
+
+{{#if totals.softwareAnnual}}
+Annual figures include {{currency totals.softwareAnnual}}/yr of software licences.  Vendor-estimate ranges are listed above but not totalled.
 {{/if}}
 
 {{#if finalNotes}}

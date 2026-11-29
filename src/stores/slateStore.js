@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { useConfigStore } from './configStore'
-import { computeServiceCost } from '../lib/pricing.js'
+import { computeServiceCost, computeFanda, softwareAnnualCost } from '../lib/pricing.js'
 
 const STORAGE_KEY = 'odp-slate'
 
@@ -32,9 +32,13 @@ function generateUUID() {
  * from explore pages/calculators don't survive closing the tab.
  *
  * Item shape: { id, service, quantity, unit, monthlyEstimate, annualEstimate,
- * fromCalculator, calculatorInputs, notes, addedAt }. fromCalculator is the
- * source tag: a calculator id, 'wizard' / 'wizard-archive', or null (added
- * directly from the service matrix).
+ * subsidy, archiveYears, fromCalculator, calculatorInputs, notes, addedAt }.
+ * fromCalculator is the source tag: a calculator id, 'wizard' /
+ * 'wizard-archive', or null (added directly from the service matrix).
+ * subsidy = an opt-in subsidy slug priced into the item (the wizard's
+ * use_subsidy), or null. archiveYears marks an archive item: it runs AFTER the
+ * grant for that many years, so it stays out of the per-year totals and is
+ * summed separately as archiveTotalCost.
  */
 export const useSlateStore = defineStore('slate', () => {
   const configStore = useConfigStore()
@@ -93,19 +97,75 @@ export const useSlateStore = defineStore('slate', () => {
    */
   const isSubmitted = computed(() => slate.value.status === 'submitted')
 
-  /**
-   * Total annual cost of all items
-   */
-  const totalAnnualCost = computed(() => {
-    return slate.value.items.reduce((sum, item) => sum + (item.annualEstimate || 0), 0)
-  })
+  /** True for an archive item — priced after the grant, not per grant year. */
+  const isArchiveItem = (item) => (item.archiveYears || 0) > 0
+
+  /** Items billed during the grant (everything but the archive tail). */
+  const grantItems = computed(() => slate.value.items.filter(i => !isArchiveItem(i)))
+
+  /** Archive items — the after-grant tail. */
+  const archiveItems = computed(() => slate.value.items.filter(isArchiveItem))
+
+  /** Software licence cost per year (numeric seat prices only). */
+  const softwareAnnualTotal = computed(() =>
+    slate.value.software.reduce((sum, sw) => sum + softwareAnnualCost(sw), 0)
+  )
 
   /**
-   * Total monthly cost of all items
+   * Per-year cost during the grant: grant-period services + software
+   * licences. Archive is NOT in here — it starts when the grant ends
+   * (archiveTotalCost). Adding it in used to make the slate disagree with
+   * Results ($440/yr vs $356/yr + $252 archive on the same plan).
    */
-  const totalMonthlyCost = computed(() => {
-    return slate.value.items.reduce((sum, item) => sum + (item.monthlyEstimate || 0), 0)
-  })
+  const totalAnnualCost = computed(() =>
+    grantItems.value.reduce((sum, item) => sum + (item.annualEstimate || 0), 0) +
+    softwareAnnualTotal.value
+  )
+
+  /** Monthly view of totalAnnualCost. */
+  const totalMonthlyCost = computed(() =>
+    grantItems.value.reduce((sum, item) => sum + (item.monthlyEstimate || 0), 0) +
+    softwareAnnualTotal.value / 12
+  )
+
+  /** Whole archive tail: each archive item's annual cost x its years. */
+  const archiveTotalCost = computed(() =>
+    archiveItems.value.reduce((sum, i) => sum + (i.annualEstimate || 0) * i.archiveYears, 0)
+  )
+
+  /** Archive length to label the tail with (the longest, if they differ). */
+  const archiveYears = computed(() =>
+    archiveItems.value.reduce((max, i) => Math.max(max, i.archiveYears), 0)
+  )
+
+  /**
+   * F&A over the slate at `rate`, on the same base Results uses
+   * (lib/pricing computeBudget): per year on grant items + software (never
+   * exempt), plus once on the archive tail. fa_exempt services carry none.
+   */
+  function computeSlateFanda(rate = 0) {
+    const perYear = computeFanda(
+      [
+        ...grantItems.value,
+        ...slate.value.software.map(sw => {
+          const annual = softwareAnnualCost(sw)
+          return { service: null, monthlyEstimate: annual / 12, annualEstimate: annual }
+        })
+      ],
+      configStore.servicesBySlug,
+      rate
+    )
+    const archive = computeFanda(
+      archiveItems.value.map(i => ({
+        service: i.service,
+        monthlyEstimate: 0,
+        annualEstimate: (i.annualEstimate || 0) * i.archiveYears
+      })),
+      configStore.servicesBySlug,
+      rate
+    )
+    return { perYear, archive }
+  }
 
   /**
    * Get all unique service slugs in slate
@@ -136,16 +196,37 @@ export const useSlateStore = defineStore('slate', () => {
    * Calculate costs for a service at a given quantity.
    * Delegates to the shared pricing engine (src/lib/pricing.js) so the slate
    * reads the real services.yaml schema (`price`, tiered bands, subsidies[]).
-   * Auto-apply subsidies only — the wizard's opt-in subsidy (use_subsidy) is
-   * not applied here, unlike the Results/DMP figures.
+   * Auto-apply subsidies always; an opt-in subsidy (the wizard's use_subsidy)
+   * when its slug is passed — same figure Results and the DMP show.
    * Returns { monthly, annual, breakdown, freeUnits, billable, unitLabel }
    */
-  function calculateItemCosts(serviceSlug, quantity) {
+  function calculateItemCosts(serviceSlug, quantity, subsidySlug = null) {
     const service = configStore.servicesBySlug[serviceSlug]
     if (!service || !service.cost_model) {
       return { monthly: 0, annual: 0, breakdown: null }
     }
-    return computeServiceCost(service.cost_model, service.subsidies, quantity)
+    return computeServiceCost(service.cost_model, service.subsidies, quantity, {
+      selectedSubsidySlug: subsidySlug || null
+    })
+  }
+
+  /** Build a new slate item, priced (subsidy included). */
+  function newItem(item) {
+    const costs = calculateItemCosts(item.service, item.quantity, item.subsidy)
+    return {
+      id: generateUUID(),
+      service: item.service,
+      quantity: item.quantity,
+      unit: item.unit || getServiceUnit(item.service),
+      monthlyEstimate: costs.monthly,
+      annualEstimate: costs.annual,
+      subsidy: item.subsidy || null,
+      archiveYears: item.archiveYears || null,
+      fromCalculator: item.fromCalculator || null,
+      calculatorInputs: item.calculatorInputs || null,
+      notes: null,
+      addedAt: new Date().toISOString()
+    }
   }
 
   // ============================================================
@@ -164,25 +245,12 @@ export const useSlateStore = defineStore('slate', () => {
     if (existing) {
       // Merge: add quantities together
       existing.quantity += item.quantity
-      const costs = calculateItemCosts(existing.service, existing.quantity)
+      const costs = calculateItemCosts(existing.service, existing.quantity, existing.subsidy)
       existing.monthlyEstimate = costs.monthly
       existing.annualEstimate = costs.annual
       existing.calculatorInputs = item.calculatorInputs // Update to latest inputs
     } else {
-      // Add new item
-      const costs = calculateItemCosts(item.service, item.quantity)
-      slate.value.items.push({
-        id: generateUUID(),
-        service: item.service,
-        quantity: item.quantity,
-        unit: item.unit || getServiceUnit(item.service),
-        monthlyEstimate: costs.monthly,
-        annualEstimate: costs.annual,
-        fromCalculator: item.fromCalculator || null,
-        calculatorInputs: item.calculatorInputs || null,
-        notes: null,
-        addedAt: new Date().toISOString()
-      })
+      slate.value.items.push(newItem(item))
     }
   }
 
@@ -190,19 +258,7 @@ export const useSlateStore = defineStore('slate', () => {
    * Add item without merging (always creates new entry)
    */
   function addItemSeparate(item) {
-    const costs = calculateItemCosts(item.service, item.quantity)
-    slate.value.items.push({
-      id: generateUUID(),
-      service: item.service,
-      quantity: item.quantity,
-      unit: item.unit || getServiceUnit(item.service),
-      monthlyEstimate: costs.monthly,
-      annualEstimate: costs.annual,
-      fromCalculator: item.fromCalculator || null,
-      calculatorInputs: item.calculatorInputs || null,
-      notes: null,
-      addedAt: new Date().toISOString()
-    })
+    slate.value.items.push(newItem(item))
   }
 
   /**
@@ -219,7 +275,7 @@ export const useSlateStore = defineStore('slate', () => {
     const item = slate.value.items.find(i => i.id === itemId)
     if (item) {
       item.quantity = quantity
-      const costs = calculateItemCosts(item.service, quantity)
+      const costs = calculateItemCosts(item.service, quantity, item.subsidy)
       item.monthlyEstimate = costs.monthly
       item.annualEstimate = costs.annual
     }
@@ -406,11 +462,17 @@ export const useSlateStore = defineStore('slate', () => {
     isSubmitted,
     totalAnnualCost,
     totalMonthlyCost,
+    grantItems,
+    archiveItems,
+    softwareAnnualTotal,
+    archiveTotalCost,
+    archiveYears,
     serviceSlugs,
     itemsByCategory,
 
     // Cost calculation
     calculateItemCosts,
+    computeSlateFanda,
 
     // Item management
     addItem,

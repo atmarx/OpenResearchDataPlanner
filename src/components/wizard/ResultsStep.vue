@@ -5,7 +5,7 @@ import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useWizard } from '@/composables/useWizard'
 import { useDMPGenerator } from '@/composables/useDMPGenerator'
-import { computeEstimate, sessionPricingContext } from '@/lib/pricing.js'
+import { computeBudget, sessionPricingContext, sessionSoftwareLines } from '@/lib/pricing.js'
 import { useCountUp } from '@/composables/useCountUp'
 import { Download, FileText, RefreshCw, ExternalLink, CheckCircle, FileCode, Copy, Check } from 'lucide-vue-next'
 import PageFeedback from '@/components/feedback/PageFeedback.vue'
@@ -26,13 +26,39 @@ const copied = ref(false)
 // on-screen budget, the exported DMP, and the slate all agree. The old inline
 // reimplementation here used flat-tier pricing and skipped free allocations on
 // tiered services, so it could disagree with the numbers the user just saw.
-const costBreakdown = computed(() => computeEstimate(
+//
+// computeBudget adds what the slate export already carried and Results didn't:
+// software licences over the grant and F&A (indirects) on everything that
+// isn't fa_exempt. Same F&A base as the slate export, so the two agree.
+const indirect = computed(() => configStore.config?.meta?.indirect_costs || null)
+const costBreakdown = computed(() => computeBudget(
   sessionStore.session.selected_services,
+  sessionSoftwareLines(
+    sessionStore.session.selected_software,
+    configStore.config?.software?.software || []
+  ),
   {
     servicesBySlug: configStore.servicesBySlug,
-    ...sessionPricingContext(sessionStore.session, configStore.config?.retention?.schedules)
+    ...sessionPricingContext(sessionStore.session, configStore.config?.retention?.schedules),
+    fandaRate: indirect.value?.default_rate ?? 0
   }
 ))
+
+// "54% MTDC" — rate label + basis, for the F&A rows.
+const fandaLabel = computed(() => {
+  const ic = indirect.value
+  if (!ic) return ''
+  return [ic.rate_label || `${Math.round((ic.default_rate || 0) * 100)}%`, ic.rate_basis].filter(Boolean).join(' ')
+})
+const hasFanda = computed(() => costBreakdown.value.fanda.rate > 0)
+
+// Software with a vendor-estimate range: listed, never summed.
+const softwareRanges = computed(() =>
+  costBreakdown.value.software.filter(sw => sw.annual === 0 && sw.costEstimate)
+)
+const softwareCosted = computed(() =>
+  costBreakdown.value.software.filter(sw => sw.annual > 0)
+)
 
 // Rendered DMP HTML for the v-html preview — not sanitized. Service sections
 // are Handlebars output (its {{ }} HTML-escapes session values); the header
@@ -55,9 +81,14 @@ function formatCurrency(value) {
 // Count-up figures — the estimate payoff ticks up when it lands. Each snaps to
 // the target when motion is off (opt-out or OS reduced-motion). The grand total
 // leads; the three summary cards animate alongside.
-const { display: grandDisplay } = useCountUp(() => costBreakdown.value.grandTotal)
-const { display: monthlyDisplay } = useCountUp(() => costBreakdown.value.monthlyTotal)
-const { display: grantDisplay } = useCountUp(() => costBreakdown.value.grantTotal)
+const { display: grandDisplay } = useCountUp(() => costBreakdown.value.totalWithFanda)
+// Cards match the table's "Direct costs" row: services + software licences.
+const monthlyDirect = computed(() =>
+  costBreakdown.value.monthlyTotal + costBreakdown.value.softwareTotal / costBreakdown.value.grantMonths
+)
+const grantDirect = computed(() => costBreakdown.value.grantTotal + costBreakdown.value.softwareTotal)
+const { display: monthlyDisplay } = useCountUp(() => monthlyDirect.value)
+const { display: grantDisplay } = useCountUp(() => grantDirect.value)
 const { display: archiveDisplay } = useCountUp(() => costBreakdown.value.archiveTotal)
 
 // Export session as JSON
@@ -94,13 +125,27 @@ function exportBudget() {
     '|---------|---------|--------------|---------|'
   ]
 
-  for (const service of costBreakdown.value.byService) {
+  const b = costBreakdown.value
+  for (const service of b.byService) {
     lines.push(`| ${service.name} | ${formatCurrency(service.monthly)} | ${formatCurrency(service.grant)} | ${service.archive > 0 ? formatCurrency(service.archive) : '—'} |`)
   }
+  for (const sw of softwareCosted.value) {
+    lines.push(`| ${sw.id} (software licence) | ${formatCurrency(sw.annual / 12)} | ${formatCurrency(sw.grant)} | — |`)
+  }
 
-  lines.push(`| **Total** | **${formatCurrency(costBreakdown.value.monthlyTotal)}** | **${formatCurrency(costBreakdown.value.grantTotal)}** | **${formatCurrency(costBreakdown.value.archiveTotal)}** |`)
+  lines.push(`| **Direct costs** | **${formatCurrency(monthlyDirect.value)}** | **${formatCurrency(grantDirect.value)}** | **${formatCurrency(b.archiveTotal)}** |`)
   lines.push('')
-  lines.push(`**Grand Total (Grant + Archive):** ${formatCurrency(costBreakdown.value.grandTotal)}`)
+  if (softwareRanges.value.length) {
+    lines.push('Software priced by vendor estimate (not totalled): ' +
+      softwareRanges.value.map(sw => `${sw.id} ${sw.costEstimate}/${sw.costPeriod || 'yr'}`).join('; '))
+    lines.push('')
+  }
+  lines.push(`**Direct costs (grant + archive${b.softwareTotal > 0 ? ' + software' : ''}):** ${formatCurrency(b.directTotal)}`)
+  if (hasFanda.value) {
+    lines.push(`**F&A (${fandaLabel.value}):** ${formatCurrency(b.fanda.amount)}` +
+      (b.fanda.exempt > 0 ? ` — not charged on ${formatCurrency(b.fanda.exempt)} of F&A-exempt services` : ''))
+    lines.push(`**Total with F&A:** ${formatCurrency(b.totalWithFanda)}`)
+  }
   lines.push('')
   lines.push('---')
   lines.push('*' + (configStore.config?.meta?.cost_disclaimer?.long || 'Planning estimate, not a quote. Prices are subject to change.') + ' Generated using Research Data Planner.*')
@@ -216,9 +261,15 @@ function startOver() {
       <div class="bg-canvas text-text rounded-lg p-6 mb-8">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-text-muted">Grand Total (Grant + Archive)</p>
+            <p class="text-text-muted">
+              {{ hasFanda ? 'Total with F&A' : 'Grand Total (Grant + Archive)' }}
+            </p>
             <p class="text-4xl sm:text-5xl font-bold text-primary tabular-nums">
               {{ formatCurrency(grandDisplay) }}
+            </p>
+            <p v-if="hasFanda" class="mt-1 text-sm text-text-muted tabular-nums">
+              {{ formatCurrency(costBreakdown.directTotal) }} direct
+              + {{ formatCurrency(costBreakdown.fanda.amount) }} F&amp;A ({{ fandaLabel }})
             </p>
           </div>
           <div class="text-right text-sm text-text-muted">
@@ -285,21 +336,35 @@ function startOver() {
                   {{ formatCurrency(service.grant + service.archive) }}
                 </td>
               </tr>
+              <!-- Software licences (numeric seat prices), over the grant -->
+              <tr
+                v-for="sw in softwareCosted"
+                :key="'sw-' + sw.id"
+                class="border-b border-border"
+              >
+                <td class="py-3 px-4 text-text">
+                  {{ sw.id }} <span class="text-xs text-text-muted">software licence</span>
+                </td>
+                <td class="py-3 px-4 text-right text-text-secondary">{{ formatCurrency(sw.annual / 12) }}</td>
+                <td class="py-3 px-4 text-right text-text-secondary">{{ formatCurrency(sw.grant) }}</td>
+                <td class="py-3 px-4 text-right text-text-secondary">—</td>
+                <td class="py-3 px-4 text-right font-medium text-text">{{ formatCurrency(sw.grant) }}</td>
+              </tr>
             </tbody>
             <tfoot>
               <tr class="bg-surface-alt">
                 <td
                   class="py-3 px-4 font-semibold text-text"
-                >Total</td>
+                >{{ hasFanda ? 'Direct costs' : 'Total' }}</td>
                 <td
                   class="py-3 px-4 text-right font-semibold text-text"
                 >
-                  {{ formatCurrency(costBreakdown.monthlyTotal) }}
+                  {{ formatCurrency(monthlyDirect) }}
                 </td>
                 <td
                   class="py-3 px-4 text-right font-semibold text-text"
                 >
-                  {{ formatCurrency(costBreakdown.grantTotal) }}
+                  {{ formatCurrency(grantDirect) }}
                 </td>
                 <td
                   class="py-3 px-4 text-right font-semibold text-text"
@@ -309,13 +374,37 @@ function startOver() {
                 <td
                   class="py-3 px-4 text-right font-semibold text-text"
                 >
-                  {{ formatCurrency(costBreakdown.grandTotal) }}
+                  {{ formatCurrency(costBreakdown.directTotal) }}
+                </td>
+              </tr>
+              <tr v-if="hasFanda" class="bg-surface-alt">
+                <td colspan="4" class="py-2 px-4 text-text-secondary">
+                  F&amp;A ({{ fandaLabel }})
+                  <span v-if="costBreakdown.fanda.exempt > 0" class="text-xs text-text-muted">
+                    — not charged on {{ formatCurrency(costBreakdown.fanda.exempt) }} of F&amp;A-exempt services
+                  </span>
+                </td>
+                <td class="py-2 px-4 text-right text-text-secondary">
+                  {{ formatCurrency(costBreakdown.fanda.amount) }}
+                </td>
+              </tr>
+              <tr v-if="hasFanda" class="bg-surface-alt">
+                <td colspan="4" class="py-3 px-4 font-semibold text-text">Total with F&amp;A</td>
+                <td class="py-3 px-4 text-right font-semibold text-text">
+                  {{ formatCurrency(costBreakdown.totalWithFanda) }}
                 </td>
               </tr>
             </tfoot>
           </table>
         </div>
       </div>
+
+      <p v-if="softwareRanges.length" class="-mt-4 mb-8 text-sm text-text-muted">
+        Software priced by vendor estimate, not included in the totals:
+        <span v-for="(sw, i) in softwareRanges" :key="'swr-' + sw.id">
+          {{ sw.id }} {{ sw.costEstimate }}/{{ sw.costPeriod || 'yr' }}<span v-if="i < softwareRanges.length - 1">; </span>
+        </span>
+      </p>
 
       <!-- Export buttons -->
       <div class="flex flex-wrap gap-4 mb-8">

@@ -5,28 +5,36 @@ import { useSessionStore } from '@/stores/sessionStore'
 import { computeFanda } from '@/lib/pricing'
 
 // Slate totals plus F&A ("fanda" = Facilities & Administrative, i.e. indirect
-// costs) at meta.indirect_costs.default_rate. F&A is charged only on services
-// without `fa_exempt: true` (see computeFanda); rate_basis (e.g. MTDC) is only
-// echoed as a label. sponsor_rates in meta.yaml are not read here.
+// costs) at meta.indirect_costs.default_rate. Per-year figures cover grant-
+// period services + software licences; the archive tail runs after the grant
+// and is totalled separately (archive*). F&A is charged on everything without
+// `fa_exempt: true` — the same base the Results budget uses (computeBudget),
+// so annual F&A x grant years + archive F&A matches it. rate_basis (e.g.
+// MTDC) is only echoed as a label; sponsor_rates in meta.yaml aren't read.
 function buildTotals(slateStore, configStore) {
   const ic = configStore.config?.meta?.indirect_costs
   const rate = ic?.default_rate ?? 0
   const direct = { monthly: slateStore.totalMonthlyCost, annual: slateStore.totalAnnualCost }
-  const fanda = computeFanda(slateStore.slate.items, configStore.servicesBySlug, rate)
+  const { perYear, archive } = slateStore.computeSlateFanda(rate)
   return {
     monthly: direct.monthly,
     annual: direct.annual,
+    softwareAnnual: slateStore.softwareAnnualTotal,
     fandaRate: rate,
     fandaRateLabel: ic?.rate_label ?? null,
     fandaRateBasis: ic?.rate_basis ?? null,
-    fandaBaseMonthly: fanda.baseMonthly,
-    fandaBaseAnnual: fanda.baseAnnual,
-    fandaExemptMonthly: fanda.exemptMonthly,
-    fandaExemptAnnual: fanda.exemptAnnual,
-    fandaMonthly: fanda.fandaMonthly,
-    fandaAnnual: fanda.fandaAnnual,
-    totalMonthlyWithFanda: direct.monthly + fanda.fandaMonthly,
-    totalAnnualWithFanda: direct.annual + fanda.fandaAnnual,
+    fandaBaseMonthly: perYear.baseMonthly,
+    fandaBaseAnnual: perYear.baseAnnual,
+    fandaExemptMonthly: perYear.exemptMonthly,
+    fandaExemptAnnual: perYear.exemptAnnual,
+    fandaMonthly: perYear.fandaMonthly,
+    fandaAnnual: perYear.fandaAnnual,
+    totalMonthlyWithFanda: direct.monthly + perYear.fandaMonthly,
+    totalAnnualWithFanda: direct.annual + perYear.fandaAnnual,
+    archiveYears: slateStore.archiveYears,
+    archive: slateStore.archiveTotalCost,
+    archiveFanda: archive.fandaAnnual,
+    archiveWithFanda: slateStore.archiveTotalCost + archive.fandaAnnual,
     fandaNote: ic?.note ?? null,
     fandaPolicyUrl: ic?.policy_url ?? null
   }
@@ -70,7 +78,8 @@ export function useExport() {
       tier,
       items: slateStore.slate.items.map(item => ({
         ...item,
-        serviceName: configStore.servicesBySlug[item.service]?.name || item.service
+        serviceName: configStore.servicesBySlug[item.service]?.name || item.service,
+        archiveTotal: item.archiveYears ? (item.annualEstimate || 0) * item.archiveYears : null
       })),
       software: slateStore.slate.software,
       totals: buildTotals(slateStore, configStore),
@@ -173,7 +182,11 @@ export function useExport() {
     for (const item of context.items) {
       md += `### ${item.serviceName}\n`
       md += `- Quantity: ${item.quantity} ${item.unit}\n`
-      md += `- Annual Cost: $${item.annualEstimate?.toLocaleString() || 0}\n`
+      if (item.archiveYears) {
+        md += `- Archive after the grant: $${item.archiveTotal?.toLocaleString() || 0} ($${item.annualEstimate?.toLocaleString() || 0}/yr x ${item.archiveYears} yr)\n`
+      } else {
+        md += `- Annual Cost: $${item.annualEstimate?.toLocaleString() || 0}\n`
+      }
       if (item.notes) {
         md += `- Notes: ${item.notes}\n`
       }
@@ -189,6 +202,10 @@ export function useExport() {
         md += `- F&A-exempt services (no F&A charged): $${context.totals.fandaExemptAnnual.toLocaleString()}/yr\n`
       }
       md += `- **Total with F&A (annual): $${context.totals.totalAnnualWithFanda?.toLocaleString() || 0}**\n`
+    }
+    if (context.totals.archive > 0) {
+      md += `- Archive after the grant (${context.totals.archiveYears} yr): $${context.totals.archive.toLocaleString()}`
+      md += context.totals.archiveFanda > 0 ? ` + F&A $${context.totals.archiveFanda.toLocaleString()}\n` : '\n'
     }
     md += '\n'
 

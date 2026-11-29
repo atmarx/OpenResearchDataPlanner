@@ -2,7 +2,7 @@ import { computed } from 'vue'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useSlateStore } from '@/stores/slateStore'
-import { softwareLicenseCost, effectiveArchiveEstimate, archiveYearsFor } from '@/lib/pricing'
+import { effectiveArchiveEstimate, sessionPricingContext, sessionSoftwareLines } from '@/lib/pricing'
 import { planTierChange, planRemovesSomething, resolveStep } from '@/lib/tierChange'
 
 /**
@@ -280,30 +280,34 @@ export function useWizard() {
    */
   function syncToSlate() {
     // Idempotent mirror of the wizard's selections into the slate, so the slate
-    // bar reflects what you've picked AS YOU GO — this is driven by a watcher on
-    // every selection change, not only at the estimate->results hop. addItem
-    // merges by service, so re-running without first dropping the wizard's prior
-    // contribution would balloon quantities. Explore/calculator items (other
-    // fromCalculator tags) are left untouched; slate software is wizard-only so
-    // it's rebuilt wholesale.
+    // bar reflects what you've picked AS YOU GO — driven by a watcher on every
+    // selection change. Drop the wizard's prior contribution, then re-add it as
+    // SEPARATE items: merging into an explore item for the same service would
+    // hand the wizard's quantity to an item tagged with the calculator's
+    // source, which the next sync can't remove — so it would balloon.
+    // Explore/calculator items are left untouched; slate software is
+    // wizard-only so it's rebuilt wholesale.
+    //
+    // The wizard session is the source of truth for wizard items. Editing one
+    // on the slate writes back to the session (SlateFooter), then lands here.
     slateStore.removeItemsBySource(['wizard', 'wizard-archive'])
     slateStore.clearSoftware()
 
-    const archiveYears = archiveYearsFor(
-      sessionStore.session.retention.schedules,
-      configStore.config?.retention?.schedules || [],
-      sessionStore.session.grant_period.months
+    const { archiveYears, archiveRatio } = sessionPricingContext(
+      sessionStore.session,
+      configStore.config?.retention?.schedules || []
     )
 
     for (const selection of sessionStore.session.selected_services) {
       const serviceConfig = configStore.servicesBySlug[selection.service_slug]
       if (!serviceConfig) continue
 
-      // Add main service estimate
-      slateStore.addItem({
+      // Main service, priced with the opt-in subsidy Results uses.
+      slateStore.addItemSeparate({
         service: selection.service_slug,
         quantity: selection.estimate || 0,
         unit: serviceConfig.cost_model?.unit_label || 'units',
+        subsidy: selection.use_subsidy || null,
         fromCalculator: 'wizard',
         calculatorInputs: {
           subsidy: selection.use_subsidy,
@@ -312,40 +316,51 @@ export function useWizard() {
         }
       })
 
-      // Add archive service if applicable — the typed size, or the suggestion
-      // a blank field shows (same rule Results prices by).
-      const archiveEstimate = effectiveArchiveEstimate(
-        selection, sessionStore.session.retention.archive_ratio
-      )
-      if (archiveYears > 0 && archiveEstimate > 0 && serviceConfig.archive_option?.service_slug) {
-        const archiveSlug = serviceConfig.archive_option?.service_slug
-        const archiveConfig = archiveSlug ? configStore.servicesBySlug[archiveSlug] : null
-        if (archiveConfig) {
-          slateStore.addItem({
-            service: archiveSlug,
-            quantity: archiveEstimate,
-            unit: archiveConfig.cost_model?.unit_label || 'units',
-            fromCalculator: 'wizard-archive',
-            calculatorInputs: {
-              parentService: selection.service_slug
-            }
-          })
-        }
+      // Archive tail — the typed size, or the suggestion a blank field shows
+      // (same rule Results prices by). Tagged with archiveYears so the slate
+      // keeps it out of the per-year total and sums it after the grant.
+      const archiveEstimate = effectiveArchiveEstimate(selection, archiveRatio)
+      const archiveSlug = serviceConfig.archive_option?.service_slug
+      const archiveConfig = archiveSlug ? configStore.servicesBySlug[archiveSlug] : null
+      if (archiveYears > 0 && archiveEstimate > 0 && archiveConfig) {
+        slateStore.addItemSeparate({
+          service: archiveSlug,
+          quantity: archiveEstimate,
+          unit: archiveConfig.cost_model?.unit_label || 'units',
+          archiveYears,
+          fromCalculator: 'wizard-archive',
+          calculatorInputs: {
+            parentService: selection.service_slug
+          }
+        })
       }
     }
 
-    // Software: mirror sessionStore.selected_software into the slate. BYOL
-    // licence cost comes from software.yaml license_info (softwareLicenseCost);
-    // campus-licensed titles carry no cost and render as "Included".
-    for (const sel of sessionStore.session.selected_software) {
-      const sw = configStore.config?.software?.software?.find(s => s.slug === sel.software_slug)
-      slateStore.addSoftware({
-        id: sw?.name || sel.software_slug,
-        licenseModel: sw?.license_model || 'campus',
-        ...softwareLicenseCost(sw),
-        note: sel.note || null
-      })
+    // Software: same mapping the Results budget uses (lib/pricing).
+    for (const line of sessionSoftwareLines(
+      sessionStore.session.selected_software,
+      configStore.config?.software?.software || []
+    )) {
+      slateStore.addSoftware(line)
     }
+  }
+
+  /**
+   * Edit a slate item's quantity. Wizard items mirror the wizard session, which
+   * is the source of truth, so the edit goes there first (the estimate, or the
+   * parent service's archive_estimate) and Results, the DMP and the next sync
+   * all see it. Before, the slate changed alone and the next sync put the old
+   * number back. Explore/calculator items just change on the slate.
+   */
+  function updateSlateQuantity(itemId, quantity) {
+    const item = slateStore.slate.items.find(i => i.id === itemId)
+    if (!item) return
+    if (item.fromCalculator === 'wizard') {
+      sessionStore.updateServiceEstimate(item.service, quantity)
+    } else if (item.fromCalculator === 'wizard-archive' && item.calculatorInputs?.parentService) {
+      sessionStore.updateServiceArchiveEstimate(item.calculatorInputs.parentService, quantity)
+    }
+    slateStore.updateQuantity(itemId, quantity)
   }
 
   /**
@@ -400,6 +415,7 @@ export function useWizard() {
     confirmTierChange,
     cancelTierChange,
     stepAfterTier,
-    syncToSlate
+    syncToSlate,
+    updateSlateQuantity
   }
 }

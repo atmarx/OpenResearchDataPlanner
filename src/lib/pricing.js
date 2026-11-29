@@ -384,3 +384,86 @@ export function softwareLicenseCost(software) {
 
   return { costToUser, costEstimate, costPeriod }
 }
+
+/**
+ * Per-year cost of one slate software entry ({ costToUser, costPeriod }, the
+ * shape softwareLicenseCost returns). Only a numeric seat price counts — one
+ * seat, since nothing asks how many. Range estimates ("$50,000–$150,000") are
+ * listed wherever software shows but never summed: there's no honest number.
+ */
+export function softwareAnnualCost(sw) {
+  const cost = Number(sw?.costToUser)
+  if (sw?.costToUser == null || !Number.isFinite(cost)) return 0
+  const period = sw.costPeriod || 'year'
+  if (period === 'month') return cost * 12
+  if (period === 'year') return cost
+  return 0
+}
+
+/**
+ * The wizard's software picks in the slate's shape: display name, licence
+ * model and licence cost from software.yaml. One mapping for the slate sync
+ * and the Results budget so they list the same titles at the same price.
+ *
+ * @param {Array} selected - session.selected_software ({ software_slug, note })
+ * @param {Array} catalog  - config.software.software
+ */
+export function sessionSoftwareLines(selected = [], catalog = []) {
+  return selected.map(sel => {
+    const sw = catalog.find(s => s.slug === sel.software_slug)
+    return {
+      id: sw?.name || sel.software_slug,
+      licenseModel: sw?.license_model || 'campus',
+      ...softwareLicenseCost(sw),
+      note: sel.note || null
+    }
+  })
+}
+
+/**
+ * The whole grant budget the Results step shows and exports: services over
+ * the grant, the archive tail after it, software licences over the grant, and
+ * F&A on everything that isn't fa_exempt.
+ *
+ * F&A base: a service's grant cost follows that service's fa_exempt; its
+ * archive follows the ARCHIVE service's (campus storage is an exempt service
+ * center, the cloud archive it hands off to isn't); software is never exempt.
+ * Same rule computeFanda applies to slate items, so the slate export's
+ * per-year F&A x grant years + its archive F&A adds up to this.
+ *
+ * @param {Array}  selections - session.selected_services
+ * @param {Array}  software   - sessionSoftwareLines(...) output
+ * @param {object} ctx        - servicesBySlug + sessionPricingContext(...) + fandaRate
+ */
+export function computeBudget(selections, software, { servicesBySlug, grantMonths, archiveYears, archiveRatio, fandaRate = 0 }) {
+  const est = computeEstimate(selections, { servicesBySlug, grantMonths, archiveYears, archiveRatio })
+
+  let base = 0
+  let exempt = 0
+  for (const row of est.byService) {
+    const service = servicesBySlug[row.service_slug]
+    const archiveService = servicesBySlug[service?.archive_option?.service_slug]
+    if (service?.fa_exempt) exempt += row.grant
+    else base += row.grant
+    if (archiveService?.fa_exempt) exempt += row.archive
+    else base += row.archive
+  }
+
+  const softwareRows = (software || []).map(sw => {
+    const annual = softwareAnnualCost(sw)
+    return { ...sw, annual, grant: annual * grantMonths / 12 }
+  })
+  const softwareTotal = softwareRows.reduce((sum, sw) => sum + sw.grant, 0)
+  base += softwareTotal
+
+  const fanda = base * fandaRate
+  const directTotal = est.grandTotal + softwareTotal
+  return {
+    ...est,
+    software: softwareRows,
+    softwareTotal,
+    fanda: { rate: fandaRate, base, exempt, amount: fanda },
+    directTotal,
+    totalWithFanda: directTotal + fanda
+  }
+}
