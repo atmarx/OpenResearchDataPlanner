@@ -76,3 +76,48 @@ explainers:
       # Resolved against the governance corpus base URL (set at deploy).
       corpus_path: "governance/overhead-and-direct-costs-explainer/"
       corpus_ref: "research-data-governance: docs/governance/overhead-and-direct-costs-explainer.md"
+
+  # Interruptible / deprioritized capacity — spot VMs, LLM Flex & Batch, the
+  # free HPC tier's preemptible GPUs.  ADVICE ONLY: the planner always prices
+  # at the standard rate.  Discounts on interruptible capacity move (spot
+  # prices change hourly) and evictions add runtime, so a grant budget built
+  # on them can run short.  We explain the trade; the researcher decides.
+  # Surfaces wherever a service sets `pricing_explainer: paying-less-to-wait`
+  # (services.yaml) and beside the model price in the LLM API calculator.
+  paying-less-to-wait:
+    title: "Could this cost less if it waited?"
+    audience: [researchers, pi, grants]
+
+    jit:
+      link_text: "Could this cost less if it waited? →"
+      anchors:
+        - service-pricing      #   EstimateStep, in a service's Pricing Details
+        - llm-model-price      #   LLM API calculator, beside the model's rates
+
+    short: >-
+      Often, yes.  Most providers sell the same hardware two ways: at the
+      standard rate, where your work runs when you ask, and at a discount,
+      where you agree to wait or to be bumped when someone paying full price
+      needs the capacity.  Cloud **spot VMs** can be reclaimed on short
+      notice.  LLM **Flex** and **Batch** processing runs at a lower priority
+      and comes back slower.  Our free HPC tier's GPUs can be preempted by
+      paid jobs.  Some providers also sell the reverse — **priority**
+      processing at a premium, for when someone is waiting on every response.
+
+    table:
+      caption: "The same trade in three places"
+      columns: ["", "What you give up", "What you save", "Good fit"]
+      rows:
+        - ["Cloud spot VMs", "Can be evicted with little warning", "Up to 90% off on-demand; varies hour to hour", "Checkpointed simulations, parameter sweeps, rendering"]
+        - ["LLM Flex / Batch", "Lower priority; results in minutes to hours", "About half the standard token price", "Bulk classification, summarizing a corpus, embeddings"]
+        - ["HPC free tier GPUs", "Paid jobs can preempt yours", "Free (monthly cap)", "Fault-tolerant training and testing"]
+      footnote: >-
+        Discounts are typical ranges, not quotes — check your provider's
+        current terms.  Interactive work, live demos, and anything with a
+        person waiting on it belongs at the standard rate.
+
+    bottom_line: >-
+      This planner budgets at the standard rate, because that's the number
+      you can defend.  If your work can restart or wait overnight, the
+      discount is yours to take when the grant runs — as savings, not as the
+      budget.

@@ -6,8 +6,8 @@ import ExplainerModal from './ExplainerModal.vue'
 // The just-in-time "→" nudge from config/explainers.yaml — one quiet link
 // dropped next to a confusing thing, opening the in-app explainer.  The
 // `anchor` prop names which spot this render fills (the YAML's jit.anchors
-// list: cost-column, direct-charge, tier-cost) so config and surface stay
-// traceable to each other.  Renders nothing if the explainer isn't configured.
+// list: cost-column, direct-charge, tier-cost, service-pricing, llm-model-price)
+// so config and surface stay traceable to each other.  Renders nothing if the explainer isn't configured.
 const props = defineProps({
   explainerId: { type: String, default: 'overhead-and-direct-costs' },
   anchor: { type: String, required: true }

@@ -193,6 +193,11 @@ export function validateConfig(config) {
       errors.push(`Service "${service.slug}" references unknown category: "${service.category}"`)
     }
 
+    // Validate pricing_explainer names an explainer in explainers.yaml
+    if (service.pricing_explainer && !config.explainers?.[service.pricing_explainer]) {
+      errors.push(`Service "${service.slug}" pricing_explainer references unknown explainer: "${service.pricing_explainer}"`)
+    }
+
     // Validate archive_option references valid service
     if (service.archive_option?.service_slug) {
       if (!serviceSlugs.has(service.archive_option.service_slug)) {

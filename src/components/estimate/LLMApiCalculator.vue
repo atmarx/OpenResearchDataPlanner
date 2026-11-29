@@ -2,6 +2,7 @@
 import { ref, computed, watch } from 'vue'
 import { useCalculator } from '@/composables/useCalculator'
 import BaseCalculator from './BaseCalculator.vue'
+import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
 import { MessageSquareText, Info, AlertTriangle } from 'lucide-vue-next'
 
 const emit = defineEmits(['added'])
@@ -206,6 +207,9 @@ function statusLabel(status) {
             <div class="flex gap-4 mt-1 text-text-muted">
               <span>Input: ${{ selectedModel.input_per_million }}/M tokens</span>
               <span>Output: ${{ selectedModel.output_per_million }}/M tokens</span>
+            </div>
+            <div class="mt-1">
+              <ExplainerJit explainer-id="paying-less-to-wait" anchor="llm-model-price" />
             </div>
           </div>
         </div>

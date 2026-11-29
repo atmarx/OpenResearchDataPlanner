@@ -10,6 +10,7 @@ services:
     fa_exempt: true  # Internal service center
     name: "HPC Free Tier"
     category: compute
+    pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - on-prem
     description: "Free access to HPC with limited CPU and GPU resources"
@@ -626,6 +627,7 @@ services:
   - slug: aws-compute-small
     name: "AWS Compute - Small"
     category: compute
+    pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
     pricing_url: "https://calculator.aws/"
@@ -711,6 +713,7 @@ services:
   - slug: aws-compute-medium
     name: "AWS Compute - Medium"
     category: compute
+    pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
     pricing_url: "https://calculator.aws/"
@@ -795,6 +798,7 @@ services:
   - slug: aws-compute-large
     name: "AWS Compute - Large"
     category: compute
+    pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
     pricing_url: "https://calculator.aws/"
@@ -1105,6 +1109,7 @@ services:
   - slug: azure-compute-small
     name: "Azure Compute - Small"
     category: compute
+    pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
     pricing_url: "https://azure.microsoft.com/pricing/calculator/"
@@ -1190,6 +1195,7 @@ services:
   - slug: azure-compute-medium
     name: "Azure Compute - Medium"
     category: compute
+    pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
     pricing_url: "https://azure.microsoft.com/pricing/calculator/"
@@ -1274,6 +1280,7 @@ services:
   - slug: azure-compute-large
     name: "Azure Compute - Large"
     category: compute
+    pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
     pricing_url: "https://azure.microsoft.com/pricing/calculator/"
@@ -1843,6 +1850,7 @@ services:
     fa_exempt: true  # Internal institutional service
     name: "Azure AI Foundry"
     category: api
+    pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
     pricing_url: "https://azure.microsoft.com/pricing/calculator/"

@@ -73,3 +73,26 @@ describe('compliance invariants (build-config validateConfig)', () => {
     expect(warnings.some((w) => w.includes('baa_reference'))).toBe(true)
   })
 })
+
+describe('pricing_explainer references (build-config validateConfig)', () => {
+  const base = (pricing_explainer, explainers = {}) => ({
+    tiers: [{ slug: 'low' }],
+    categories: [{ slug: 'compute' }],
+    services: [{ slug: 'svc', category: 'compute', pricing_explainer }],
+    dmpTemplates: {},
+    bundles: [],
+    retention: { schedules: [] },
+    mappings: [{ service: 'svc', tier: 'low' }],
+    explainers,
+  })
+
+  it('accepts a service whose pricing_explainer exists', () => {
+    const { errors } = validateConfig(base('paying-less-to-wait', { 'paying-less-to-wait': { title: 't' } }))
+    expect(errors).toEqual([])
+  })
+
+  it('rejects a pricing_explainer that names no explainer', () => {
+    const { errors } = validateConfig(base('paying-less-to-wiat', { 'paying-less-to-wait': { title: 't' } }))
+    expect(errors.some((e) => e.includes('unknown explainer'))).toBe(true)
+  })
+})

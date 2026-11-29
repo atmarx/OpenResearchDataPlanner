@@ -5,6 +5,7 @@ import { useSessionStore } from '@/stores/sessionStore'
 import { Info, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-vue-next'
 import { renderMarkdown } from '@/lib/markdown'
 import { archiveYearsFor } from '@/lib/pricing'
+import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
 
 const configStore = useConfigStore()
 const sessionStore = useSessionStore()
@@ -323,6 +324,14 @@ function toggleAcknowledgment(serviceSlug, acknowledged) {
                   <span v-if="tier.up_to">(up to {{ tier.up_to.toLocaleString() }})</span>
                 </span>
               </p>
+            </div>
+
+            <!-- Spot / Flex / preemptible advice — budget stays at standard -->
+            <div v-if="service.config?.pricing_explainer" class="mt-2">
+              <ExplainerJit
+                :explainer-id="service.config.pricing_explainer"
+                anchor="service-pricing"
+              />
             </div>
 
             <!-- Auto-applied subsidies -->
