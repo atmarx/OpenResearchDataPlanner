@@ -165,7 +165,7 @@ ai_disclosure:
     title: "About This Tool"
     message: |
       Research Data Planner was built with agentic coding assistance from {assistant}.
-      All code, content, and recommendations have been reviewed by Research IT staff.
+      A human reads, tests, and owns every change.
       We follow the same responsible AI practices we recommend to researchers: human oversight,
       transparent disclosure, and continuous verification.
     learn_more_label: "Learn more"
@@ -176,7 +176,7 @@ ai_disclosure:
   # the /about-ai page; feedback_label links to its feedback section so the
   # transparency note carries a "tell us what you think" CTA on every page.
   footer:
-    text: "Built with agentic coders — every change reviewed by Research IT."
+    text: "Built with agentic coders. A human reads, tests, and owns every change."
     learn_more_label: "Learn more"
     feedback_label: "Share your feedback"
 
@@ -186,7 +186,7 @@ ai_disclosure:
     intro: "How we used AI to build this tool, and why transparency matters."
     citation: |
       Research Data Planner. (2024-2026). Developed by {institution} with AI coding
-      assistance from {assistant}. All code and content reviewed by human staff.
+      assistance from {assistant}. A human reads, tests, and owns every change.
 
 # Feedback collection (optional)
 # Requires the feedback-api microservice to be running

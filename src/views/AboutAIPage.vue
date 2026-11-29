@@ -39,7 +39,7 @@ const pageIntro = computed(() =>
 
 const citationText = computed(() => {
   const template = aboutPage.value.citation ||
-    'Research Data Planner. (2024-2026). Developed by {institution} with AI coding assistance from {assistant}. All code and content reviewed by human staff.'
+    'Research Data Planner. (2024-2026). Developed by {institution} with AI coding assistance from {assistant}. A human reads, tests, and owns every change.'
   return fillDisclosureTokens(template, {
     institution: institutionName.value,
     assistant: assistantName.value
@@ -133,8 +133,8 @@ const legalSections = computed(() => {
                 </h3>
                 <p class="text-sm mt-1 text-text-muted">
                   Initial drafts of help text, guidance content, and technical documentation
-                  were AI-assisted. All content was reviewed, edited, and verified by
-                  {{ institutionName }} staff for accuracy and institutional fit.
+                  were AI-assisted. A human read, checked, and owns all of it before it
+                  shipped.
                 </p>
               </div>
             </div>
@@ -154,7 +154,7 @@ const legalSections = computed(() => {
               <Users class="w-5 h-5" />
             </div>
             <p class="text-sm text-text-secondary">
-              Every piece of AI-generated output was reviewed by human developers. This includes:
+              A human reads, tests, and owns every change. That means:
             </p>
           </div>
 
@@ -195,7 +195,7 @@ const legalSections = computed(() => {
         <!-- What AI Did NOT Do -->
         <section class="rounded-xl border p-6 bg-surface border-border">
           <h2 class="text-lg font-semibold mb-4 text-text">
-            What AI Did NOT Do
+            What AI Didn't Decide
           </h2>
 
           <ul class="space-y-2 text-text-secondary">
@@ -203,13 +203,13 @@ const legalSections = computed(() => {
               <AlertCircle
                 class="w-4 h-4 mt-0.5 flex-shrink-0 text-amber-500 dark:text-amber-400"
               />
-              <span>AI did not determine institutional policies or compliance requirements</span>
+              <span>AI drafted policy text, pricing, and tier descriptions. A human decided what ships, and owns it.</span>
             </li>
             <li class="flex items-start gap-2 text-sm">
               <AlertCircle
                 class="w-4 h-4 mt-0.5 flex-shrink-0 text-amber-500 dark:text-amber-400"
               />
-              <span>AI did not set pricing, tier classifications, or service availability</span>
+              <span>Our checks have missed things. An October 2026 sweep found AI-drafted errors in retention rules and compliance wording. We fixed them, and we're saying so here.</span>
             </li>
             <li class="flex items-start gap-2 text-sm">
               <AlertCircle
@@ -221,7 +221,7 @@ const legalSections = computed(() => {
               <AlertCircle
                 class="w-4 h-4 mt-0.5 flex-shrink-0 text-amber-500 dark:text-amber-400"
               />
-              <span>AI did not make final decisions about content accuracy or appropriateness</span>
+              <span>AI didn't make the final call on accuracy. A human did, and owns it.</span>
             </li>
           </ul>
         </section>
@@ -330,7 +330,7 @@ const legalSections = computed(() => {
             </div>
             <div class="flex items-center gap-2">
               <span class="font-semibold">2. Human Oversight</span>
-              <span class="opacity-75">- All outputs reviewed before use</span>
+              <span class="opacity-75">- A human owns every change</span>
             </div>
             <div class="flex items-center gap-2">
               <span class="font-semibold">3. Appropriate Use</span>
