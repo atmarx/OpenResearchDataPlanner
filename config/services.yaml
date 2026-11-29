@@ -1785,7 +1785,7 @@ services:
         detail: "4GB max; 1TB per notebook"
       high_tier_data:
         value: full
-        detail: "21 CFR Part 11 compliant"
+        detail: "Supports 21 CFR Part 11 controls (validation is the lab's)"
       free_allocation:
         value: full
         detail: "Institutional license"

@@ -86,7 +86,7 @@ bundles:
     services:
       - service: azure-compute-medium
         default_estimate: 1000
-        note: "HIPAA-compliant Azure compute environment"
+        note: "Azure compute environment configured for HIPAA-regulated data"
       - service: azure-storage-hot
         default_estimate: 10
         note: "PHI storage with encryption and audit logging"

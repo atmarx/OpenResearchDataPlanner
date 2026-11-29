@@ -13,8 +13,9 @@ Microsoft.
 **Data Handling (Regulated Data):**
 - All API calls are processed within the university's Azure tenant under the
   institutional BAA; data does not leave the institutional cloud boundary
-- Prompts and completions are not retained by the service after processing and
-  are not used to train or improve foundation models
+- Prompts and completions are not used to train or improve foundation models;
+  the service may retain them briefly for abuse monitoring unless the
+  institution has an approved exemption
 - Protected Health Information is permitted only after review and approval, and
   only for personnel authorized on the IRB-approved protocol
 - Access is logged and auditable; prompt/response logging is restricted to the

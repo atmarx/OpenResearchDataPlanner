@@ -2,7 +2,7 @@
 
 Research computations involving {{tier.name}} data will be performed using
 {{institution.name}}'s institutional cloud computing agreement with
-enhanced security controls meeting regulatory requirements.
+enhanced security controls configured for regulated data.
 
 **Resource Allocation:**
 - Estimated monthly spend: {{currency service.estimate}}

@@ -36,7 +36,7 @@ on dedicated managed research storage infrastructure.
 - Version history available for 30 days
 - Deleted files recoverable for 93 days
 - Encryption in transit and at rest
-- Covered under Microsoft BAA for HIPAA compliance
+- Covered by the institution's Business Associate Agreement with Microsoft
 
 **Access Control:**
 Access is restricted to authorized project personnel. Sharing

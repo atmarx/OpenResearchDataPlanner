@@ -352,7 +352,7 @@ outcomes:
       - Store expert report with your protocol and data governance documents
       - Review expert qualifications to ensure truly qualified
       - Update determination if dataset or anticipated recipients change
-      - Verify with IRB even though HIPAA-compliant
+      - Check with your IRB even though the data meets the de-identification standard
 
   not-compliant:
     status: not-compliant
@@ -365,7 +365,7 @@ outcomes:
       - A signed Business Associate Agreement (BAA) is required before any third-party AI tool may process this PHI (45 CFR § 164.502(e) and § 164.504(e))
       - Cannot share without patient authorization or a specific Privacy Rule exception (e.g., 45 CFR § 164.512(i) for research with an IRB/Privacy Board waiver)
       - Must be stored on HIPAA Security Rule-compliant infrastructure for ePHI (45 CFR §§ 164.302-164.318) — your L3 High tier minimum
-      - All AI tool vendors handling this data must be HIPAA-compliant with signed BAAs
+      - Every AI tool vendor handling this data must sign a BAA and meet the Security Rule's safeguards
     recommendations:
       - Complete de-identification using Safe Harbor method (remove all 18 identifiers)
       - OR obtain Expert Determination from a qualified professional

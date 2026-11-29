@@ -78,7 +78,7 @@ tiers:
       - "Student educational records"
       - "Identifiable human-subjects research data"
     requirements:
-      - "HIPAA-compliant infrastructure"
+      - "Infrastructure configured for HIPAA-regulated data"
       - "Business Associate Agreement (BAA)"
       - "IRB approval documentation"
       - "Audit logging enabled"

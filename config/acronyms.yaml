@@ -217,7 +217,7 @@ acronyms:
       lab results, billing information, and even appointment schedules
       when linked to an individual.
 
-      PHI requires HIPAA-compliant storage and handling. At Northwinds,
+      PHI requires storage and handling that meet HIPAA's safeguards. At Northwinds,
       this means using High-tier services with BAAs in place.
 
       **Note:** If you've replaced names with codes but kept a linking key,
@@ -238,7 +238,7 @@ acronyms:
     long_def: |
       HIPAA is a US federal law that establishes national standards for
       protecting sensitive patient health information. Research involving
-      PHI must use HIPAA-compliant systems and have appropriate agreements
+      PHI must use systems configured for HIPAA-regulated data and have appropriate agreements
       (BAAs) in place with service providers.
     related: ["PHI", "BAA", "IRB"]
     category: "compliance"
