@@ -744,7 +744,10 @@ acronyms:
       A Data Management Plan describes how research data will be
       collected, stored, protected, and shared. DMPs are required by
       most federal funding agencies (NSF, NIH, DoE) and help ensure
-      good data practices throughout a project.
+      good data practices throughout a project. NIH and NSF both call it
+      a Data Management and Sharing Plan (DMSP), and NSF now collects it
+      as a structured form in Research.gov rather than a PDF upload.
+      The planner's draft text is a starting point for either.
     related: ["NSF", "NIH", "data sharing"]
     category: "tools"
 
