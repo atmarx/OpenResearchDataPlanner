@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { useCalculator } from '@/composables/useCalculator'
 import BaseCalculator from './BaseCalculator.vue'
 import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
+import { tiersForModel, llmCost } from '@/lib/llmPricing'
 import { MessageSquareText, Info, AlertTriangle } from 'lucide-vue-next'
 
 const emit = defineEmits(['added'])
@@ -10,6 +11,8 @@ const emit = defineEmits(['added'])
 // $ = requests_per_day × days × (input_tokens × input_per_million +
 // output_tokens × output_per_million) / 1e6. Prices are per million tokens in
 // calculators.yaml → llm-api-costs.models; the global safety_multiplier applies too.
+// The estimate is always at the Standard rate; a processing option (Batch,
+// Flex, Fast, off-peak — llm-api-costs.processing_tiers) is shown beside it.
 const {
   config,
   inputs,
@@ -35,11 +38,41 @@ inputs.output_tokens = 500
 inputs.requests_per_day = 10
 inputs.time_period = 'Monthly'
 inputs.custom_days = 365
+inputs.processing_tier = 'standard'
 
 // Selected model details
 const selectedModel = computed(() => {
   if (!inputs.model || !config.value?.models) return null
   return config.value.models.find(m => m.label === inputs.model)
+})
+
+// Processing options this model's provider actually sells (Standard first)
+const processingOptions = computed(() =>
+  tiersForModel(selectedModel.value, config.value?.processing_tiers)
+)
+const selectedOption = computed(() =>
+  processingOptions.value.find(t => t.id === inputs.processing_tier) || processingOptions.value[0]
+)
+// Back to Standard when a new model doesn't offer the chosen option
+watch(processingOptions, (opts) => {
+  if (!opts.some(t => t.id === inputs.processing_tier)) inputs.processing_tier = 'standard'
+})
+
+// What the workload would cost with the chosen option, vs the Standard budget
+const optionComparison = computed(() => {
+  const model = selectedModel.value
+  const opt = selectedOption.value
+  if (!model || !opt || opt.id === 'standard') return null
+  const period = config.value?.time_periods?.find(p => p.label === inputs.time_period)
+  const days = period ? (period.multiplier === 0 ? (inputs.custom_days || 365) : period.multiplier) : 1
+  const load = {
+    inputTokens: inputs.input_tokens || 0,
+    outputTokens: inputs.output_tokens || 0,
+    requests: (inputs.requests_per_day || 1) * days
+  }
+  const standard = llmCost(model, load)
+  const alt = llmCost(model, load, opt)
+  return { standard: standard.total, alt: alt.total, rates: alt.rates }
 })
 
 // Selected use case
@@ -114,6 +147,7 @@ function handleReset() {
   inputs.requests_per_day = 10
   inputs.time_period = 'Monthly'
   inputs.custom_days = 365
+  inputs.processing_tier = 'standard'
   justAdded.value = false
 }
 
@@ -140,14 +174,20 @@ function formatCurrency(amount) {
   return `$${Math.round(amount).toLocaleString()}`
 }
 
-// Short badge for models that aren't selectable (preview / embargoed / export-controlled)
-function statusLabel(status) {
-  const labels = {
-    preview: 'Preview',
-    embargoed: 'Embargoed',
-    'export-controlled': 'Export controlled',
+// Suffix in the model list: why a model is grayed out, or what to know about
+// one that's still selectable (preview, deprecated with its shutdown date).
+function statusLabel(model) {
+  switch (model.status) {
+    case 'limited': return 'Verified organisations only'
+    case 'preview': return 'Preview'
+    case 'deprecated': return model.shutdown ? `Deprecated, shuts down ${model.shutdown}` : 'Deprecated'
+    case 'embargoed': return 'Embargoed'
+    default: return model.disabled ? 'Unavailable' : ''
   }
-  return labels[status] || 'Coming soon'
+}
+
+function formatRate(n) {
+  return Number(n).toFixed(2).replace(/\.00$/, '')
 }
 </script>
 
@@ -198,7 +238,7 @@ function statusLabel(status) {
                 :value="model.label"
                 :disabled="model.disabled"
               >
-                {{ model.label }}{{ model.disabled ? ` — ${statusLabel(model.status)}` : '' }}
+                {{ model.label }}{{ statusLabel(model) ? ` — ${statusLabel(model)}` : '' }}
               </option>
             </optgroup>
           </select>
@@ -208,9 +248,49 @@ function statusLabel(status) {
               <span>Input: ${{ selectedModel.input_per_million }}/M tokens</span>
               <span>Output: ${{ selectedModel.output_per_million }}/M tokens</span>
             </div>
-            <div class="mt-1">
-              <ExplainerJit explainer-id="paying-less-to-wait" anchor="llm-model-price" />
-            </div>
+            <p v-if="selectedModel.status === 'deprecated' && selectedModel.shutdown" class="mt-1 text-amber-700 dark:text-amber-300">
+              Deprecated: shuts down {{ selectedModel.shutdown }}. Budget a replacement if your grant runs past that date.
+            </p>
+            <p v-if="selectedModel.price_note" class="mt-1 text-amber-700 dark:text-amber-300">
+              {{ selectedModel.price_note }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Processing option. Standard is the default and the budget figure;
+             the others show what the same workload would cost another way.
+             Only options the model's provider sells are listed. -->
+        <div v-if="selectedModel">
+          <label class="block text-sm font-medium text-text-secondary mb-1">
+            Processing
+          </label>
+          <select
+            v-model="inputs.processing_tier"
+            class="w-full px-3 py-2 border border-border-strong rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+          >
+            <option v-for="opt in processingOptions" :key="opt.id" :value="opt.id">
+              {{ opt.label }}{{ opt.id === 'standard' ? ' (budget figure)' : '' }}
+            </option>
+          </select>
+          <p v-if="selectedOption?.note" class="mt-1 text-xs text-text-muted">
+            {{ selectedOption.note }}
+          </p>
+          <p
+            v-if="optionComparison"
+            class="mt-1 text-xs text-text-secondary"
+          >
+            With {{ selectedOption.label }}: ${{ formatRate(optionComparison.rates.input) }} / ${{ formatRate(optionComparison.rates.output) }} per M tokens,
+            about ${{ optionComparison.alt.toFixed(2) }} for this workload vs ${{ optionComparison.standard.toFixed(2) }} at Standard.
+            The estimate stays at Standard.
+          </p>
+          <p
+            v-if="processingOptions.some(o => o.waits)"
+            class="mt-1 text-xs text-text-muted"
+          >
+            Batch, Flex and off-peak suit work where nobody's waiting on the answer.
+          </p>
+          <div class="mt-1">
+            <ExplainerJit explainer-id="paying-less-to-wait" anchor="llm-model-price" />
           </div>
         </div>
 
@@ -323,8 +403,8 @@ function statusLabel(status) {
             <AlertTriangle class="w-4 h-4 text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
             <p class="text-yellow-700 dark:text-yellow-300 text-xs">
               <strong>Note:</strong> API pricing changes frequently. Verify current prices
-              with providers before finalizing grant budgets. Prices shown are estimates
-              as of June 2026.
+              with providers before finalizing grant budgets. Prices were checked
+              on 29 November 2026.
             </p>
           </div>
         </div>

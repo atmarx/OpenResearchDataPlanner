@@ -20,141 +20,220 @@ const aiStore = useAiGuidanceStore()
 
 const APPLET_ID = 'model-selection-guide'
 
-// Model families (as of February 2026)
+// Open-weight model families, checked 2026-11-29 against each vendor's Hugging
+// Face model card / license (Marvin's sheet, ordp-llm-sheet-2026-11-29.md).
+// Only what those sources state goes here — no benchmark claims. VRAM figures
+// marked "≈ … @4-bit" are estimates: parameters × 0.5 bytes, weights only;
+// add 10–30% for KV cache and runtime. "Checkpoint" = on-disk size of the
+// official weights, the realistic floor for models shipped in FP4/FP8.
+// `cautions` render as license / availability warnings.
+const CHECKED = '29 November 2026'
+
 const modelFamilies = [
+  {
+    id: 'gemma4',
+    name: 'Gemma 4',
+    provider: 'Google',
+    strengths: 'Small to mid-size dense and MoE models, text + image (smaller ones also audio), 256K context (E-models 128K)',
+    sizes: ['E2B', 'E4B', '12B', '26B-A4B (3.8B active)', '31B'],
+    license: 'Apache 2.0',
+    vram: '31B ≈ 16 GB, 26B-A4B ≈ 13 GB, 12B ≈ 6 GB @4-bit (estimates). Google publishes official 4-bit (QAT) checkpoints.',
+    cautions: [],
+    notes: 'Replaces Gemma 3, and moved from the custom Gemma terms to plain Apache 2.0.'
+  },
+  {
+    id: 'qwen',
+    name: 'Qwen 3.8',
+    provider: 'Alibaba',
+    strengths: 'The widest size range here, from 0.8B (Qwen 3.5) to 2.4T; 262K native context, extensible to ~1M',
+    sizes: ['3.8-27B dense (vision + video)', '3.8 Flash-Next 125B (6B active)', '3.8 2.4T (95B active)', '3.5: 0.8B–397B', '3.6: 27B, 35B-A3B'],
+    license: '3.8-27B, all of 3.5 and 3.6: Apache 2.0',
+    vram: '3.8-27B ≈ 14 GB, 3.5-35B-A3B ≈ 18 GB, 3.5-122B-A10B ≈ 63 GB, Flash-Next ≈ 90 GB @4-bit (estimates). 2.4T: ≈ 2.5 TB FP8 checkpoint.',
+    cautions: [
+      'The big Qwen 3.8 models carry conditions.  2.4T (Qwen3.8-Max License): a separate license for model-as-a-service or "AI work assistant" businesses over $50M revenue, and the model name shown above 100M MAU or $20M monthly revenue.  Flash-Next (Qwen Community License 1.0): the same name-display and service terms, and downloads are gated.'
+    ],
+    notes: 'Supersedes Qwen 3, 3.5 and 3.6. The new licenses only apply at the top end.'
+  },
+  {
+    id: 'mistral',
+    name: 'Mistral Small 4 / Medium 3.5 / Large 4',
+    provider: 'Mistral AI',
+    strengths: 'Small 4: 119B MoE with 6.5B active, text + image, 256K.  Medium 3.5: 128B dense, 256K.  Large 4: ~1T MoE, text + image, 1M context',
+    sizes: ['Small 4: 119B (6.5B active)', 'Medium 3.5: 128B', 'Large 4: ~1T (~49B active)'],
+    license: 'Small 4: Apache 2.0.  Large 4: Mistral Ecosystem Open-Weight License',
+    vram: 'Small 4 ≈ 60 GB, Medium 3.5 ≈ 64 GB @4-bit (estimates). Large 4: 610 GB NVFP4 checkpoint.',
+    cautions: [
+      'Mistral Medium 3.5 (Modified MIT) grants no rights at all if your company\'s global monthly revenue is over $20M.',
+      'Large 4: model-as-a-service businesses need a separate commercial license.',
+      'Devstral 2 and Devstral Small 2 are retired from Mistral\'s API (Mistral points to Medium 3.5).  The weights are still on Hugging Face.'
+    ],
+    notes: 'Supersedes Mistral 3. Mistral\'s API deprecates Large 3 in favour of Large 4.'
+  },
+  {
+    id: 'deepseek',
+    name: 'DeepSeek V4-Pro / V4.1-Flash',
+    provider: 'DeepSeek',
+    strengths: 'Very large MoE models with a built-in thinking mode, 1M context; V4.1-Flash takes image input',
+    sizes: ['V4-Pro: 1.6T (49B active)', 'V4.1-Flash: 552B backbone (8B active at prefill, 16B at decode)', 'V4-Flash: 284B (13B active)'],
+    license: 'MIT',
+    vram: 'Shipped in FP4 + FP8. Checkpoints: V4-Pro ≈ 893 GB, V4.1-Flash ≈ 510 GB, V4-Flash ≈ 160 GB. Data-centre hardware.',
+    cautions: [],
+    notes: 'Supersedes V3.2 and R1.'
+  },
   {
     id: 'llama4',
     name: 'Llama 4',
     provider: 'Meta',
-    strengths: 'Multimodal, massive context, strong general performance',
-    sizes: ['Scout 109B (17B active)', 'Maverick 400B (17B active)'],
-    license: 'Llama license (check commercial terms)',
-    bestFor: ['general-purpose', 'multimodal', 'long-context'],
-    notes: 'Scout: 10M context, fits single H100. Maverick: 128 experts, 1M context. MoE architecture.'
+    strengths: 'Multimodal MoE models; still the newest Llama release',
+    sizes: ['Scout 109B (17B active)', 'Maverick ~400B (17B active)'],
+    license: 'Llama 4 Community License',
+    vram: 'Scout: fits one H100 with on-the-fly int4 (Meta), ≈ 54 GB @4-bit. Maverick ≈ 200 GB @4-bit (estimates).',
+    cautions: [
+      'Needs a separate license from Meta above 700M monthly active users, incorporates Meta\'s Acceptable Use Policy, and downloads are gated.'
+    ],
+    notes: 'No Llama 5 has been published. Meta\'s newer open weights ship as Muse (below).'
   },
   {
-    id: 'deepseek',
-    name: 'DeepSeek V3.2 / R1',
-    provider: 'DeepSeek',
-    strengths: 'Strong reasoning, code, math',
-    sizes: ['V3.2: 685B (37B active)', 'R1: 671B (37B active)'],
-    license: 'MIT License',
-    bestFor: ['reasoning', 'code', 'math', 'agentic'],
-    notes: 'R1 is an open-weights reasoning model. V3.2 uses sparse attention for 128K context.'
+    id: 'muse',
+    name: 'Meta Muse',
+    provider: 'Meta',
+    strengths: 'Glimmer 30B: dense with a vision encoder, ~131K context.  Spark Open: 816B MoE, 1M context',
+    sizes: ['Glimmer 30B', 'Spark Open 816B (42B active)'],
+    license: 'Glimmer: Apache 2.0, plus a usage-policy file.  Spark Open: Muse Model License',
+    vram: 'Glimmer: under 20 GB at ~4-bit (Meta). Spark Open: NVFP4 needs ≥ 700 GB.',
+    cautions: [
+      'Spark Open: you must display "Built with Muse Spark Open"; model-as-a-service operators over $20M revenue need a separate agreement with Meta; an acceptable-use policy applies; downloads ask for your legal name, date of birth and organisation.'
+    ],
+    notes: 'Published by Meta\'s verified meta-models org on Hugging Face.'
   },
   {
-    id: 'qwen3',
-    name: 'Qwen 3',
-    provider: 'Alibaba',
-    strengths: 'Multilingual (119 languages), excellent coding, long context',
-    sizes: ['Various dense models', '235B-A22B MoE', 'Qwen3-Coder 80B (3B active)'],
-    license: 'Apache 2.0 / Qwen license (check version)',
-    bestFor: ['multilingual', 'code', 'long-context', 'general-purpose'],
-    notes: 'Separate coder and reasoning variants. Check the license per model.'
-  },
-  {
-    id: 'mistral3',
-    name: 'Mistral 3 / Devstral',
-    provider: 'Mistral AI',
-    strengths: 'Efficient, strong code, runs on low-end hardware',
-    sizes: ['Ministral 3B/7B/14B', 'Large 3: 675B (41B active)', 'Devstral Small 2: 24B'],
+    id: 'gptoss',
+    name: 'gpt-oss',
+    provider: 'OpenAI',
+    strengths: 'OpenAI\'s open-weight MoE models',
+    sizes: ['gpt-oss-120b: 117B (5.1B active)', 'gpt-oss-20b'],
     license: 'Apache 2.0',
-    bestFor: ['code', 'efficiency', 'edge-deployment', 'low-resource'],
-    notes: 'Ministral runs on 4GB VRAM. Devstral 2 optimized for software engineering. European company.'
+    vram: '120b: fits a single 80 GB GPU (65 GB MXFP4 checkpoint). 20b: runs within 16 GB.',
+    cautions: ['Must be used with OpenAI\'s harmony response format.'],
+    notes: 'Still OpenAI\'s newest general open-weight model.'
   },
   {
-    id: 'gemma3',
-    name: 'Gemma 3',
-    provider: 'Google',
-    strengths: 'Lightweight multimodal, 128K context, 140+ languages',
-    sizes: ['270M', '1B', '4B', '12B', '27B'],
-    license: 'Gemma Terms of Use (permissive for research)',
-    bestFor: ['research', 'lightweight', 'experimentation', 'multimodal'],
-    notes: '4B+ models support image input. Excellent for constrained environments and research.'
+    id: 'nemotron',
+    name: 'Nemotron 3.5',
+    provider: 'NVIDIA',
+    strengths: 'Hybrid Mamba/Transformer MoE, 1M context (Bolt 256K); Super-VL takes images and short video',
+    sizes: ['Lightning 30B (3B active)', 'Bolt 74B (9B active)', 'Super-VL 120B (12B active)'],
+    license: 'OpenMDW-1.1 (permissive: no use policy or user thresholds, but suing over patents or copyright ends your rights)',
+    vram: 'Lightning: one 80 GB GPU in BF16 at ~256K context; 21.6 GB NVFP4 checkpoint. Bolt: a native 2-bit "24 GB" build. Super-VL: 75 GB NVFP4 checkpoint; BF16 on 4× H100.',
+    cautions: [],
+    notes: ''
   },
   {
     id: 'phi4',
     name: 'Phi-4',
     provider: 'Microsoft',
-    strengths: 'Exceptional reasoning for size, math specialist',
-    sizes: ['Phi-4: 14B', 'Phi-4-mini', 'Phi-4-multimodal', 'Phi-4-reasoning'],
-    license: 'MIT License',
-    bestFor: ['reasoning', 'math', 'edge-deployment', 'research'],
-    notes: 'Outperforms much larger models on math. Phi-4-reasoning for chain-of-thought.'
+    strengths: 'Small dense model with image input; the smallest family on this list',
+    sizes: ['Phi-4-reasoning-vision-15B', 'Phi-4 14.7B'],
+    license: 'MIT',
+    vram: '≈ 8 GB @4-bit (estimate). Microsoft recommends BF16 on vLLM (~30 GB).',
+    cautions: [],
+    notes: '16K context. No Phi-5 has been published.'
+  },
+  {
+    id: 'glm',
+    name: 'GLM-5.3',
+    provider: 'Z.AI',
+    strengths: 'Large MoE models from Z.AI',
+    sizes: ['GLM-5.3-Flash: 320B (18B active)', 'GLM-5.3: 753B'],
+    license: 'Flash: MIT.  GLM-5.3: GLM-5.3 License',
+    vram: 'Flash ≈ 160 GB @4-bit (estimate); 328 GB FP8 checkpoint. GLM-5.3: 756 GB FP8 checkpoint.',
+    cautions: ['GLM-5.3 License: model-as-a-service operators over $10B revenue must pass Z.AI\'s security review.'],
+    notes: ''
+  },
+  {
+    id: 'kimi',
+    name: 'Kimi K3.1 Pro',
+    provider: 'Moonshot AI',
+    strengths: 'Very large MoE, text + image, 1M context',
+    sizes: ['2.8T (104B active)'],
+    license: 'Kimi K3.1-Pro License (MIT-style)',
+    vram: '1.56 TB MXFP4 checkpoint. Data-centre only.',
+    cautions: ['Model-as-a-service operators over $20M revenue need a separate agreement; products over 100M MAU or $20M monthly revenue must show the model name.'],
+    notes: ''
   }
 ]
 
 // Task type recommendations. `recommended` lists modelFamilies ids; cards
 // render in modelFamilies order (recommendedModels filters, doesn't sort), and
-// an id with no matching family is silently dropped.
+// an id with no matching family is silently dropped. Picks lean on what fits
+// on hardware a lab can get, not on benchmarks.
 const taskRecommendations = {
   'general-purpose': {
     label: 'General Purpose',
     icon: MessageSquare,
-    recommended: ['llama4', 'qwen3', 'deepseek'],
-    notes: 'Llama 4 Scout or DeepSeek V3.2 for most general tasks'
+    recommended: ['gemma4', 'qwen', 'gptoss', 'llama4'],
+    notes: 'Start with what fits your GPU: Gemma 4 31B (≈ 16 GB) or Qwen3.8-27B (≈ 14 GB) at 4-bit fit one card (estimates).'
   },
   'code': {
     label: 'Code Generation',
     icon: Code,
-    recommended: ['qwen3', 'deepseek', 'mistral3'],
-    notes: 'Qwen3-Coder leads benchmarks. Devstral 2 excellent for software engineering.'
+    recommended: ['qwen', 'mistral', 'deepseek', 'gptoss'],
+    notes: 'Mistral\'s coding line, Devstral, is retired from its API; the weights remain on Hugging Face. Check licenses before using any of these in a product.'
   },
   'reasoning': {
     label: 'Reasoning & Math',
     icon: Scale,
-    recommended: ['deepseek', 'phi4', 'qwen3'],
-    notes: 'Reasoning variants show their working, which you still have to check step by step.'
+    recommended: ['deepseek', 'qwen', 'phi4'],
+    notes: 'Reasoning variants show their working, which you still have to check step by step. DeepSeek V4 has a thinking mode built in.'
   },
   'writing': {
     label: 'Writing & Text',
     icon: FileText,
-    recommended: ['llama4', 'qwen3', 'deepseek'],
+    recommended: ['llama4', 'qwen', 'mistral'],
     notes: 'Larger models write more fluently, which makes their mistakes easier to miss. You still rewrite it.'
   },
   'multilingual': {
     label: 'Multilingual',
     icon: Globe,
-    recommended: ['qwen3', 'llama4', 'gemma3'],
-    notes: 'Qwen 3 supports 119 languages. Gemma 3 covers 140+.'
+    recommended: ['qwen', 'gemma4', 'llama4'],
+    notes: 'Language coverage varies by family and size. Check the model card for the languages it was trained on.'
   },
   'research': {
     label: 'Research / Experimentation',
     icon: Info,
-    recommended: ['gemma3', 'phi4', 'mistral3'],
-    notes: 'Gemma 3 270M-4B and Phi-4-mini ideal for rapid iteration'
+    recommended: ['gemma4', 'phi4', 'nemotron'],
+    notes: 'Small models iterate fastest: Gemma 4 E2B/E4B, Phi-4-reasoning-vision-15B (≈ 8 GB @4-bit) or Nemotron 3.5 Lightning (3B active).'
   }
 }
 
-// Resource requirements (2026 hardware)
+// Rough VRAM by parameter count. Weights only: FP16 = params × 2 bytes,
+// 4-bit = params × 0.5 bytes (the convention the family figures use). Add
+// 10–30% for KV cache and runtime. For MoE models, TOTAL parameters set the
+// memory; active parameters set the speed.
 const resourceRequirements = [
   {
     size: '1-4B',
-    vramFp16: '~4-8GB',
-    vramQuantized: '~2-4GB (4-bit)',
-    hardware: 'Any GPU, even integrated (Ministral, Gemma 3, Phi-4-mini)',
-    speed: 'Very fast'
+    vramFp16: '~2-8GB',
+    vramQuantized: '~0.5-2GB',
+    hardware: 'Any recent GPU, even integrated'
   },
   {
-    size: '7-14B',
-    vramFp16: '~14-28GB',
-    vramQuantized: '~4-8GB (4-bit)',
-    hardware: 'RTX 3090/4090/5080 (16-24GB)',
-    speed: 'Fast (~120-200 tok/s on 5080/5090)'
+    size: '7-15B',
+    vramFp16: '~14-30GB',
+    vramQuantized: '~4-8GB',
+    hardware: 'One 16-24GB consumer GPU at 4-bit (Gemma 4 12B, Phi-4)'
   },
   {
-    size: '27-40B',
-    vramFp16: '~54-80GB',
-    vramQuantized: '~16-24GB (4-bit)',
-    hardware: 'RTX 5090 32GB, RTX 4090 24GB, or multi-GPU',
-    speed: 'Moderate (~60 tok/s on 5090)'
+    size: '27-35B',
+    vramFp16: '~54-70GB',
+    vramQuantized: '~14-18GB',
+    hardware: 'One 24-32GB GPU at 4-bit (Gemma 4 31B, Qwen3.8-27B, Nemotron 3.5 Lightning)'
   },
   {
-    size: '70B+',
-    vramFp16: '~140GB+',
-    vramQuantized: '~40GB+ (4-bit)',
-    hardware: 'Multi-GPU, A100/H100, or HPC cluster',
-    speed: 'Slower, use MoE models for efficiency'
+    size: '100B+',
+    vramFp16: '~200GB+',
+    vramQuantized: '~50GB+',
+    hardware: 'One 80GB data-centre GPU (gpt-oss-120b) up to multi-GPU nodes or HPC'
   }
 ]
 
@@ -329,6 +408,18 @@ function getNextApplet() {
                 <Scale class="w-3 h-3 inline mr-1" />
                 {{ model.license }}
               </p>
+              <p v-if="model.vram" class="text-xs mt-1 text-text-muted">
+                <HardDrive class="w-3 h-3 inline mr-1" />
+                {{ model.vram }}
+              </p>
+              <p
+                v-for="c in model.cautions"
+                :key="c"
+                class="text-xs mt-1 text-amber-700 dark:text-amber-300"
+              >
+                <AlertTriangle class="w-3 h-3 inline mr-1" />
+                {{ c }}
+              </p>
             </div>
             <CheckCircle
               v-if="selectedModel === model.id"
@@ -342,7 +433,7 @@ function getNextApplet() {
     <!-- All Model Families -->
     <div v-if="!selectedTask" class="mb-6">
       <h3 class="font-semibold mb-3 text-text">
-        Common Model Families (February 2026)
+        Common Model Families (checked {{ CHECKED }})
       </h3>
       <p class="text-sm mb-3 text-text-muted">
         Models turn over fast. Treat this as a starting list and check the current release and
@@ -373,6 +464,20 @@ function getNextApplet() {
           <p class="text-xs mt-2 text-yellow-700 dark:text-yellow-400">
             {{ model.license }}
           </p>
+          <p v-if="model.vram" class="text-xs mt-1 text-text-muted">
+            <strong>VRAM:</strong> {{ model.vram }}
+          </p>
+          <p
+            v-for="c in model.cautions"
+            :key="c"
+            class="text-xs mt-1 text-amber-700 dark:text-amber-300"
+          >
+            <AlertTriangle class="w-3 h-3 inline mr-1" />
+            {{ c }}
+          </p>
+          <p v-if="model.notes" class="text-xs mt-1 text-text-muted">
+            {{ model.notes }}
+          </p>
         </div>
       </div>
     </div>
@@ -395,8 +500,8 @@ function getNextApplet() {
           <thead>
             <tr class="border-border">
               <th class="text-left p-2 border-b text-text-secondary">Model Size</th>
-              <th class="text-left p-2 border-b text-text-secondary">VRAM (FP16)</th>
-              <th class="text-left p-2 border-b text-text-secondary">VRAM (Quantized)</th>
+              <th class="text-left p-2 border-b text-text-secondary">VRAM, FP16 (estimate)</th>
+              <th class="text-left p-2 border-b text-text-secondary">VRAM, 4-bit (estimate)</th>
               <th class="text-left p-2 border-b text-text-secondary">Hardware</th>
             </tr>
           </thead>
@@ -413,6 +518,11 @@ function getNextApplet() {
             </tr>
           </tbody>
         </table>
+        <p class="text-xs mt-2 text-text-muted">
+          Estimates for the weights alone (parameters × 2 bytes at FP16, × 0.5 at 4-bit).
+          Add 10–30% for context and runtime. For mixture-of-experts models, total parameters
+          set the memory and active parameters set the speed.
+        </p>
       </div>
     </div>
 

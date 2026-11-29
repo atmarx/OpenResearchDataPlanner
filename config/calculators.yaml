@@ -365,116 +365,378 @@ calculator_config:
       and approval before use. Other endpoints — DeepSeek especially (foreign-hosted,
       not BAA-eligible) — must never receive PHI.
 
-    # Pricing as of June 2026 - update periodically
-    # Prices are per million tokens (direct API pricing)
-    # Azure AI Foundry uses same per-token rates as OpenAI direct
-    # No academic discount on per-token pricing; check institutional agreements
-    # Models flagged `disabled: true` with a `status` (preview / embargoed /
-    # export-controlled) are shown grayed out and are not selectable.
+    # Prices checked 2026-11-29 against each provider's own pricing page
+    # (OpenAI, Anthropic, Google AI Studio, DeepSeek), standard pay-as-you-go
+    # tier, USD per million tokens. Update periodically — and keep the date in
+    # LLMApiCalculator.vue's pricing note in step with this one.
+    # Azure Global Standard = OpenAI direct; Data Zone +10% (+20% GPT-6.x in EU).
+    # No academic discount on per-token pricing; check institutional agreements.
+    #
+    # Model fields: label (the select value), api_id (the provider's model ID;
+    # processing_tiers below key on it), provider, input/output_per_million,
+    # context_window (only where the provider states it), description.
+    # Optional: status — deprecated (selectable, shows `shutdown`), preview,
+    # limited (with disabled: true: shown grayed out, not selectable);
+    # price_note — a price that is about to change or isn't settled.
     models:
-      # OpenAI (also available via Azure AI Foundry at the same per-token rates)
-      - label: "GPT-5.5"
+      # OpenAI (also via Azure AI Foundry; Global Standard bills the same rates)
+      - label: "GPT-6.2 Astra"
+        api_id: "gpt-6.2-astra"
+        provider: "OpenAI"
+        input_per_million: 8.00
+        output_per_million: 40.00
+        context_window: 1050000
+        description: "Current flagship. Requests with over 272K input tokens bill at $16 / $60 for the whole request"
+      - label: "GPT-6.2 Sol"
+        api_id: "gpt-6.2-sol"
+        provider: "OpenAI"
+        input_per_million: 2.00
+        output_per_million: 10.00
+        context_window: 1050000
+        description: "Over 272K input tokens: $4 / $15 for the whole request"
+      - label: "GPT-6.1 Terra"
+        api_id: "gpt-6.1-terra"
+        provider: "OpenAI"
+        input_per_million: 1.00
+        output_per_million: 5.00
+        context_window: 1050000
+        description: "Over 272K input tokens: $2 / $7.50 for the whole request"
+      - label: "GPT-6 Luna"
+        api_id: "gpt-6-luna"
+        provider: "OpenAI"
+        input_per_million: 0.10
+        output_per_million: 0.50
+        context_window: 1050000
+        description: "Cheapest GPT-6 model. Over 272K input tokens: $0.20 / $0.75"
+      - label: "GPT-6 Astra"
+        api_id: "gpt-6-astra"
+        provider: "OpenAI"
+        input_per_million: 10.00
+        output_per_million: 50.00
+        description: "Earlier Astra, still sold; GPT-6.2 Astra costs less. Over 272K input tokens: $20 / $75"
+      - label: "GPT-6.1 Sol"
+        api_id: "gpt-6.1-sol"
+        provider: "OpenAI"
+        input_per_million: 2.00
+        output_per_million: 10.00
+        description: "Earlier Sol, still sold. Over 272K input tokens: $4 / $15"
+      - label: "GPT-6 Sol"
+        api_id: "gpt-6-sol"
+        provider: "OpenAI"
+        input_per_million: 2.00
+        output_per_million: 10.00
+        description: "Earlier Sol, still sold. Over 272K input tokens: $4 / $15"
+      - label: "GPT-5.6 Sol"
+        api_id: "gpt-5.6-sol"
         provider: "OpenAI"
         input_per_million: 5.00
         output_per_million: 30.00
         context_window: 1050000
-        description: "Latest flagship (June 2026), unified reasoning. Prompts over 272K tokens bill at 2x input / 1.5x output"
+        description: "Over 272K input tokens bills higher for the whole request"
+        price_note: "Budgeted at the $5 / $30 launch price. A $4 / $20 promotional rate ends 2026-11-30, and OpenAI hasn't published the price after it — re-check after 2026-12-01."
+      - label: "GPT-5.6 Terra"
+        api_id: "gpt-5.6-terra"
+        provider: "OpenAI"
+        input_per_million: 2.00
+        output_per_million: 12.00
+        description: "Over 272K input tokens: $4 / $18 for the whole request"
+      - label: "GPT-5.6 Luna"
+        api_id: "gpt-5.6-luna"
+        provider: "OpenAI"
+        input_per_million: 0.20
+        output_per_million: 1.20
+        description: "Over 272K input tokens: $0.40 / $1.80 for the whole request"
+      - label: "GPT-5.5"
+        api_id: "gpt-5.5"
+        provider: "OpenAI"
+        input_per_million: 5.00
+        output_per_million: 30.00
+        context_window: 1050000
+        description: "Over 272K input tokens: $10 / $45 for the whole request"
       - label: "GPT-5.5 Pro"
+        api_id: "gpt-5.5-pro"
         provider: "OpenAI"
         input_per_million: 30.00
         output_per_million: 180.00
         context_window: 1050000
-        description: "Highest-stakes reasoning tier, premium pricing"
+        description: "Premium reasoning tier. No cached-input discount"
       - label: "GPT-5.4 Mini"
+        api_id: "gpt-5.4-mini"
         provider: "OpenAI"
         input_per_million: 0.75
         output_per_million: 4.50
         context_window: 400000
-        description: "Balanced cost and capability for most tasks"
+        description: "272K max input"
       - label: "GPT-5.4 Nano"
+        api_id: "gpt-5.4-nano"
         provider: "OpenAI"
         input_per_million: 0.20
         output_per_million: 1.25
         context_window: 400000
-        description: "Cheapest tier, ideal for high-volume workloads"
-      - label: "GPT-5.6"
-        provider: "OpenAI"
-        input_per_million: 5.00
-        output_per_million: 30.00
-        context_window: 1500000
-        description: "Next flagship, 1.5M context — federally export-controlled; not available for use. Pricing not finalized."
-        disabled: true
-        status: "export-controlled"
+        description: "OpenAI names GPT-6 Luna as its replacement"
+        status: "deprecated"
+        shutdown: "2027-04-01"
 
       # Anthropic
-      - label: "Claude Opus 4.8"
+      - label: "Claude Fable 5.2"
+        api_id: "claude-fable-5-2"
         provider: "Anthropic"
-        input_per_million: 5.00
-        output_per_million: 25.00
+        input_per_million: 8.00
+        output_per_million: 40.00
         context_window: 1000000
-        description: "Most capable Claude (June 2026), state-of-the-art for complex and agentic work"
-      - label: "Claude Sonnet 4.6"
+        description: "Anthropic's most capable widely released model. No long-context surcharge"
+      - label: "Claude Mythos 5.2"
+        api_id: "claude-mythos-5-2"
         provider: "Anthropic"
-        input_per_million: 3.00
-        output_per_million: 15.00
+        input_per_million: 8.00
+        output_per_million: 40.00
         context_window: 1000000
-        description: "Best balance of intelligence and speed"
-      - label: "Claude Haiku 4.5"
-        provider: "Anthropic"
-        input_per_million: 1.00
-        output_per_million: 5.00
-        context_window: 200000
-        description: "Fast and affordable"
-      - label: "Claude Fable 5"
+        description: "Only for organisations verified through Anthropic's verification programs (e.g. the Cyber Verification Program)"
+        disabled: true
+        status: "limited"
+      - label: "Claude Fable 5.1"
+        api_id: "claude-fable-5-1"
         provider: "Anthropic"
         input_per_million: 10.00
         output_per_million: 50.00
         context_window: 1000000
-        description: "Anthropic's most capable model — federally export-controlled; access was withdrawn and it is currently unavailable."
-        disabled: true
-        status: "export-controlled"
+        description: "Earlier Fable, still sold"
+      - label: "Claude Fable 5"
+        api_id: "claude-fable-5"
+        provider: "Anthropic"
+        input_per_million: 10.00
+        output_per_million: 50.00
+        context_window: 1000000
+        description: "Earlier Fable, still sold"
+      - label: "Claude Opus 5.5"
+        api_id: "claude-opus-5-5"
+        provider: "Anthropic"
+        input_per_million: 4.00
+        output_per_million: 20.00
+        context_window: 1000000
+        description: "No long-context surcharge"
+      - label: "Claude Opus 5"
+        api_id: "claude-opus-5"
+        provider: "Anthropic"
+        input_per_million: 5.00
+        output_per_million: 25.00
+        context_window: 1000000
+        description: "Earlier Opus, still sold"
+      - label: "Claude Opus 4.8"
+        api_id: "claude-opus-4-8"
+        provider: "Anthropic"
+        input_per_million: 5.00
+        output_per_million: 25.00
+        context_window: 1000000
+        description: "Earlier Opus, still sold"
+      # Opus 4.7 / 4.6: active, but no API ID was confirmed at source, so no
+      # api_id (they only get provider-wide processing options).
+      - label: "Claude Opus 4.7"
+        provider: "Anthropic"
+        input_per_million: 5.00
+        output_per_million: 25.00
+        context_window: 1000000
+        description: "Earlier Opus, still sold"
+      - label: "Claude Opus 4.6"
+        provider: "Anthropic"
+        input_per_million: 5.00
+        output_per_million: 25.00
+        context_window: 1000000
+        description: "Earlier Opus, still sold"
+      - label: "Claude Opus 4.5"
+        api_id: "claude-opus-4-5-20251101"
+        provider: "Anthropic"
+        input_per_million: 5.00
+        output_per_million: 25.00
+        context_window: 200000
+        description: "Deprecated 2026-11-23"
+        status: "deprecated"
+        shutdown: "2027-01-22"
+      - label: "Claude Sonnet 5.5"
+        api_id: "claude-sonnet-5-5"
+        provider: "Anthropic"
+        input_per_million: 2.00
+        output_per_million: 10.00
+        context_window: 1000000
+        description: "No long-context surcharge"
+      - label: "Claude Sonnet 5"
+        api_id: "claude-sonnet-5"
+        provider: "Anthropic"
+        input_per_million: 2.00
+        output_per_million: 10.00
+        context_window: 1000000
+        description: "Earlier Sonnet, still sold"
+      - label: "Claude Sonnet 4.6"
+        api_id: "claude-sonnet-4-6"
+        provider: "Anthropic"
+        input_per_million: 3.00
+        output_per_million: 15.00
+        context_window: 1000000
+        description: "Earlier Sonnet, still sold"
+      - label: "Claude Haiku 5.5"
+        api_id: "claude-haiku-5-5"
+        provider: "Anthropic"
+        input_per_million: 0.10
+        output_per_million: 0.50
+        context_window: 1000000
+        description: "Prompts over 100K tokens bill at $0.50 / $2.50 for the whole request"
+      - label: "Claude Haiku 4.5"
+        api_id: "claude-haiku-4-5-20251001"
+        provider: "Anthropic"
+        input_per_million: 1.00
+        output_per_million: 5.00
+        context_window: 200000
+        description: "Earlier Haiku, still sold"
 
-      # Google
-      - label: "Gemini 3.1 Pro"
+      # Google (Gemini API)
+      - label: "Gemini 4 Carbon"
+        api_id: "gemini-4-carbon"
+        provider: "Google"
+        input_per_million: 4.00
+        output_per_million: 20.00
+        context_window: 1048576
+        description: "No free tier"
+        price_note: "Price from 2026-12-01 (was $2 / $10)."
+      - label: "Gemini 4 Argon"
+        api_id: "gemini-4-argon"
+        provider: "Google"
+        input_per_million: 4.00
+        output_per_million: 20.00
+        context_window: 1048576
+        description: "No free tier. An invite-only Contributor tier ($1 / $5) may use your data"
+        price_note: "Price from 2026-12-01 (was $2 / $10)."
+      - label: "Gemini 4 Neon"
+        api_id: "gemini-4-neon"
+        provider: "Google"
+        input_per_million: 3.00
+        output_per_million: 15.00
+        context_window: 1048576
+        description: "No free tier"
+      - label: "Gemini 4 Hydrogen"
+        api_id: "gemini-4-hydrogen"
+        provider: "Google"
+        input_per_million: 1.50
+        output_per_million: 7.50
+        context_window: 1048576
+        description: "Has a free tier, which may use your data to improve Google's products"
+      - label: "Gemini 3.8 Flash"
+        api_id: "gemini-3.8-flash"
+        provider: "Google"
+        input_per_million: 1.50
+        output_per_million: 7.50
+        context_window: 1048576
+        description: "Previous-generation Flash"
+        price_note: "Price from 2027-01-01 (until then $0.75 / $3.75)."
+      - label: "Gemini 3.6 Flash"
+        api_id: "gemini-3.6-flash"
+        provider: "Google"
+        input_per_million: 1.50
+        output_per_million: 7.50
+        context_window: 1048576
+        description: "Previous generation"
+        price_note: "Price from 2027-01-01 (until then $0.75 / $3.75)."
+      - label: "Gemini 3.5 Flash-Lite"
+        api_id: "gemini-3.5-flash-lite"
+        provider: "Google"
+        input_per_million: 0.30
+        output_per_million: 2.50
+        description: "Low-cost option"
+      - label: "Gemini 3.1 Pro Preview"
+        api_id: "gemini-3.1-pro-preview"
         provider: "Google"
         input_per_million: 2.00
         output_per_million: 12.00
-        context_window: 2000000
-        description: "Flagship model, 2M context, strong multimodal (prompts over 200K bill higher)"
-      - label: "Gemini 3.5 Flash"
-        provider: "Google"
-        input_per_million: 1.50
-        output_per_million: 9.00
-        context_window: 1000000
-        description: "Latest fast model (May 2026), strong on coding and agentic tasks"
-      - label: "Gemini 3 Flash"
+        context_window: 1048576
+        description: "Preview, no shutdown date announced. Prompts over 200K tokens bill at $4 / $18"
+        status: "preview"
+      - label: "Gemini 3 Flash Preview"
+        api_id: "gemini-3-flash-preview"
         provider: "Google"
         input_per_million: 0.50
         output_per_million: 3.00
-        context_window: 1000000
-        description: "Budget option, good for high-volume, free tier available"
-      - label: "Gemini 3.5 Pro"
-        provider: "Google"
-        input_per_million: 15.00
-        output_per_million: 60.00
-        context_window: 2000000
-        description: "Next-gen flagship with Deep Think — limited preview, expected pricing"
-        disabled: true
+        context_window: 1048576
+        description: "Preview, labelled legacy; Google recommends Gemini 3.6 Flash instead. Audio input is $1.00"
         status: "preview"
 
-      # DeepSeek
-      - label: "DeepSeek R1"
+      # DeepSeek (standard = peak rate; off-peak is a processing option)
+      - label: "DeepSeek V4-Pro"
+        api_id: "deepseek-v4-pro"
         provider: "DeepSeek"
-        input_per_million: 0.55
-        output_per_million: 2.19
-        context_window: 128000
-        description: "Reasoning model rivaling o1 at ~95% lower cost"
-      - label: "DeepSeek V3"
+        input_per_million: 1.32
+        output_per_million: 3.96
+        context_window: 1000000
+        description: "Input price is for cache misses; cache hits cost about 3% of it"
+      - label: "DeepSeek V4.1-Flash"
+        api_id: "deepseek-flash"
         provider: "DeepSeek"
-        input_per_million: 0.27
-        output_per_million: 1.10
-        context_window: 128000
-        description: "GPT-4 class performance, extremely affordable"
+        input_per_million: 0.30
+        output_per_million: 1.20
+        context_window: 1000000
+        description: "Input price is for cache misses; cache hits cost about 2% of it"
+
+    # Processing options per provider (see src/lib/llmPricing.js). Standard is
+    # always offered, always the default, and always the budget figure; these
+    # show what the same workload would cost another way. A provider only
+    # lists the options it actually sells. OpenAI Flex is being wound down, so
+    # it isn't offered here.
+    processing_tiers:
+      OpenAI:
+        - id: batch
+          label: "Batch"
+          multiplier: 0.5
+          waits: true
+          note: "About half price; results come back later"
+        - id: background-2h
+          label: "Background (2-hour window)"
+          multiplier: 0.7
+          waits: true
+          models: ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"]
+          note: "30% off; the work runs within a 2-hour window"
+        - id: background-8h
+          label: "Background (8-hour window)"
+          multiplier: 0.6
+          waits: true
+          models: ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"]
+          note: "40% off; the work runs within an 8-hour window"
+        - id: fast
+          label: "Fast"
+          multiplier: 2.0
+          model_multipliers:
+            "gpt-5.5": 2.5
+          note: "About 2x (2.5x on GPT-5.5) for faster responses"
+      Anthropic:
+        - id: batch
+          label: "Batch"
+          multiplier: 0.5
+          waits: true
+          note: "Half price; results come back later"
+        - id: fast
+          label: "Fast mode"
+          prices:
+            "claude-opus-5-5": { input: 8.00, output: 40.00 }
+            "claude-fable-5-2": { input: 16.00, output: 80.00 }
+          note: "Priced per model"
+      Google:
+        - id: batch
+          label: "Batch"
+          multiplier: 0.5
+          waits: true
+          note: "Half price; results come back later"
+        - id: flex
+          label: "Flex"
+          multiplier: 0.5
+          waits: true
+          note: "Half price; runs at lower priority"
+        - id: priority
+          label: "Priority"
+          multiplier: 1.8
+          note: "1.8x for priority processing"
+      DeepSeek:
+        - id: off-peak
+          label: "Off-peak"
+          multiplier: 0.5
+          waits: true
+          note: "Half price outside peak hours (peak: 01:00–04:00 and 06:00–10:00 UTC, Mon–Fri)"
 
     # Use case presets with typical token estimates
     use_cases:
@@ -529,10 +791,10 @@ calculator_config:
       - "Token count ≈ words × 1.3 for English text"
       - "Code typically uses more tokens than prose"
       - "Input tokens are usually cheaper than output"
-      - "Batch API (50% off) available from all major providers for non-urgent workloads"
+      - "Batch processing (about half price) suits work where nobody is waiting on the answer"
       - "Prompt caching saves 50-90% on repeated content (e.g., system prompts, few-shot examples)"
-      - "Reasoning models (GPT-5.5, DeepSeek R1) use hidden 'thinking tokens' billed as output—actual costs may be 2-5× visible tokens"
-      - "DeepSeek offers 50-75% off-peak discounts (16:30-00:30 GMT)"
+      - "Reasoning models use hidden 'thinking tokens' billed as output—actual costs may be 2-5× visible tokens"
+      - "DeepSeek charges half price off-peak; peak is 01:00–04:00 and 06:00–10:00 UTC, Mon–Fri"
       - "Azure AI Foundry: check your institution's enterprise agreement for negotiated rates"
       - "Prices change frequently - verify with IT before finalizing grants"
 

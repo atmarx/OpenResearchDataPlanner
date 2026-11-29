@@ -2,6 +2,7 @@ import { ref, computed, reactive, watch } from 'vue'
 import { useConfigStore } from '@/stores/configStore'
 import { useSlateStore } from '@/stores/slateStore'
 import { resolveCalculatorTarget } from '@/lib/calculatorTargets'
+import { llmCost, tiersForModel } from '@/lib/llmPricing'
 
 /**
  * Simple debounce function
@@ -549,15 +550,17 @@ export function useCalculator(calculatorId) {
           days = inputs.custom_days || 365
         }
 
-        // Calculate total tokens
+        // Standard rate is the budget figure, always (lib/llmPricing). A
+        // chosen processing option is reported beside it, never budgeted.
         const totalRequests = requestsPerDay * days
-        const totalInputTokens = inputTokens * totalRequests
-        const totalOutputTokens = outputTokens * totalRequests
+        const load = { inputTokens, outputTokens, requests: totalRequests }
+        const standard = llmCost(model, load)
+        const inputCost = standard.input
+        const outputCost = standard.output
+        totalCost = standard.total
 
-        // Calculate costs (prices are per million tokens)
-        const inputCost = (totalInputTokens / 1000000) * model.input_per_million
-        const outputCost = (totalOutputTokens / 1000000) * model.output_per_million
-        totalCost = inputCost + outputCost
+        const option = tiersForModel(model, cfg.processing_tiers)
+          .find(t => t.id === inputs.processing_tier && t.id !== 'standard')
 
         breakdown.value = [
           { label: 'Model', value: `${model.label} (${model.provider})` },
@@ -569,6 +572,13 @@ export function useCalculator(calculatorId) {
           { label: 'Input cost', value: `$${inputCost.toFixed(2)}` },
           { label: 'Output cost', value: `$${outputCost.toFixed(2)}` }
         ]
+        if (option) {
+          const alt = llmCost(model, load, option)
+          breakdown.value.push({
+            label: `With ${option.label}`,
+            value: `$${alt.total.toFixed(2)} (not budgeted — Standard is the budget figure)`
+          })
+        }
         break
       }
 
