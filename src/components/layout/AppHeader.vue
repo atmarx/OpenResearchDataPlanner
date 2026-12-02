@@ -151,7 +151,7 @@ const spacingLevels = [
        under .dark and under any institution skin. No darkMode ternaries.
        The bar (bg + borders) is full-bleed like the footer; the content is
        capped at max-w-7xl mx-auto so it lines up with the footer column. -->
-  <header class="sticky top-[var(--xram-bar-height,0px)] z-50 transition-all duration-200 bg-surface">
+  <header class="sticky top-[var(--site-bar-height,0px)] z-50 transition-all duration-200 bg-surface">
     <!-- Top row: Logo, Title, Controls -->
     <div class="border-b border-border px-4 sm:px-6">
       <div class="max-w-7xl mx-auto flex items-center justify-between">

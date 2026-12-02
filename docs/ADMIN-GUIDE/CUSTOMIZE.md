@@ -225,6 +225,28 @@ schema_version: "1.0"            # Config schema version (informational; not che
 last_updated: "2026-06-25"       # Informational only — not read by the app
 ```
 
+#### Campus header bar
+
+Plenty of schools pin a shared header bar (university logo, global nav, search) above every site they host.  If yours is **fixed or sticky**, the app's sticky header and side drawers would slide under it.  Tell the app how tall the bar is with the `--site-bar-height` CSS variable, and they'll sit below it:
+
+```yaml
+branding:
+  custom_css: |
+    :root { --site-bar-height: 48px; }
+```
+
+If the bar's own script publishes its height as a CSS variable, pass that through instead, so the app keeps up when the bar hides or changes size:
+
+```yaml
+branding:
+  custom_css: |
+    :root { --site-bar-height: var(--campus-bar-height, 0px); }
+```
+
+The shipped demo config does exactly this for the xram.net bar (`--xram-bar-height`).  On a page with no bar, the fallback is `0px` and nothing moves.  A bar that scrolls away with the page needs none of this, and neither does a page with no bar at all, since unset means `0px`.
+
+The app only reads the variable.  Putting the bar on the page (a script tag, a reverse-proxy include, a CMS wrapper) is up to your deployment, and so is padding `body` so the bar doesn't cover the top of the page.  Most campus bar scripts handle that padding themselves.
+
 ---
 
 ### tiers.yaml

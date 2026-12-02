@@ -44,7 +44,17 @@ branding:
   #       --color-primary-hover: #1e3a8a;
   #     }
   #     .btn-primary { background-color: var(--color-primary); }
-  custom_css: null
+  #
+  # Campus header bar: if a shared bar is pinned above the app (fixed or
+  # sticky), set --site-bar-height to its height and the app's sticky header
+  # and side drawers sit below it instead of under it.  A bar that scrolls
+  # away with the page doesn't need this.  Fixed height:
+  #     :root { --site-bar-height: 48px; }
+  # Or pass through a variable the bar's own script sets.  The public demo
+  # does this for the xram.net bar, which publishes --xram-bar-height; with
+  # no bar on the page it falls back to 0 and does nothing.
+  custom_css: |
+    :root { --site-bar-height: var(--xram-bar-height, 0px); }
 
   # External stylesheet URL (loaded after main styles)
   # Example: "/custom/northwinds-theme.css"
