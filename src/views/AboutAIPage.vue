@@ -26,6 +26,10 @@ const institutionName = computed(() =>
 const aiDisclosure = computed(() => configStore.config?.meta?.ai_disclosure)
 const aboutPage = computed(() => aiDisclosure.value?.about_page || {})
 
+// Same issue tracker the welcome banner links to (meta.ai_disclosure.banner.report_issue_url).
+// Unset => no GitHub button; the feedback form below the fold still works.
+const reportIssueUrl = computed(() => aiDisclosure.value?.banner?.report_issue_url || '')
+
 // AI vendor name — single config knob (meta.ai_disclosure.assistant). Absent =>
 // the upstream default; "" => no vendor named anywhere. See src/lib/aiDisclosure.js.
 const assistantName = computed(() => {
@@ -259,7 +263,8 @@ const legalSections = computed(() => {
           </p>
           <div class="flex flex-wrap gap-3">
             <a
-              href="https://github.com/your-org/opendataplanner/issues"
+              v-if="reportIssueUrl"
+              :href="reportIssueUrl"
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors bg-surface-alt text-text-secondary hover:bg-border-strong"
