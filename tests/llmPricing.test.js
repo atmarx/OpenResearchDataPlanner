@@ -24,8 +24,8 @@ describe('processing options are filtered by provider (and model)', () => {
     expect(tiersForModel(null, cfg.processing_tiers)).toEqual([STANDARD_TIER])
   })
 
-  it('OpenAI 6.x gets Batch, both background windows, Fast and Ultrafast; no Flex', () => {
-    expect(ids(byId['gpt-6.2-astra'])).toEqual(['standard', 'batch', 'background-2h', 'background-8h', 'fast', 'ultrafast'])
+  it('OpenAI 6.x gets Batch, both background windows and Fast; no Flex or Ultrafast', () => {
+    expect(ids(byId['gpt-6.2-astra'])).toEqual(['standard', 'batch', 'background-2h', 'background-8h', 'fast'])
   })
 
   it('background windows stay on the four models OpenAI lists them for', () => {
@@ -163,14 +163,8 @@ describe('model list hygiene (2026-11-29 refresh)', () => {
     expect(tiersForModel(byId['gpt-6.2-astra'], cfg.processing_tiers).length).toBeGreaterThan(1)
   })
 
-  it('Ultrafast: 6x, only on the four models OpenAI lists', () => {
-    const uf = m => tiersForModel(m, cfg.processing_tiers).find(t => t.id === 'ultrafast')
-    for (const id of ['gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6-astra', 'gpt-6.1-sol']) {
-      const m = byId[id]
-      expect(ratesFor(m, uf(m)).input, id).toBeCloseTo(m.input_per_million * 6, 9)
-    }
-    expect(uf(byId['gpt-6-luna'])).toBeUndefined()
-    expect(uf(byId['gpt-5.5'])).toBeUndefined()
+  it('no Ultrafast: it is never recommended, so it is never offered', () => {
+    for (const m of cfg.models) expect(ids(m), m.label).not.toContain('ultrafast')
   })
 
   it('labels and api_ids are unique', () => {

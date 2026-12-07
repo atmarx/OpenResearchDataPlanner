@@ -746,7 +746,8 @@ calculator_config:
     # always offered, always the default, and always the budget figure; these
     # show what the same workload would cost another way. A provider only
     # lists the options it actually sells. OpenAI Flex is being wound down, so
-    # it isn't offered here.
+    # it isn't offered here. OpenAI Ultrafast (3-6x) is left out on purpose:
+    # it's a money faucet, and nobody should budget a grant on it.
     processing_tiers:
       OpenAI:
         - id: batch
@@ -772,13 +773,6 @@ calculator_config:
           model_multipliers:
             "gpt-5.5": 2.5
           note: "About 2x (2.5x on GPT-5.5) for faster responses"
-        # 6.2 Astra / 6.2 Sol are 3x through 2027-02-28, then 6x. A grant
-        # runs past March 2027, so the 6x rate is the one shown.
-        - id: ultrafast
-          label: "Ultrafast"
-          multiplier: 6.0
-          models: ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol"]
-          note: "6x Standard (3x on GPT-6.2 Astra and Sol until 2027-02-28)"
       Anthropic:
         - id: batch
           label: "Batch"
