@@ -18,6 +18,9 @@
  *                          of that provider
  *     waits              — true for options where the work waits (Batch, Flex,
  *                          off-peak); drives the "nobody's waiting" hint
+ *   A model with standard_only: true gets Standard and nothing else — for
+ *   models whose processing options no source covers (OpenAI's specialized
+ *   Healthcare / Law / Rosalind / Cyber models).
  */
 
 export const STANDARD_TIER = Object.freeze({
@@ -39,7 +42,7 @@ function offeredFor(tier, model) {
  * provider offers for it. A provider with no entry offers Standard only.
  */
 export function tiersForModel(model, processingTiers = {}) {
-  if (!model) return [STANDARD_TIER]
+  if (!model || model.standard_only) return [STANDARD_TIER]
   const offered = (processingTiers?.[model.provider] || []).filter(t => offeredFor(t, model))
   return [STANDARD_TIER, ...offered]
 }

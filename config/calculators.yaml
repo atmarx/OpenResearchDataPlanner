@@ -365,7 +365,7 @@ calculator_config:
       and approval before use. Other endpoints — DeepSeek especially (foreign-hosted,
       not BAA-eligible) — must never receive PHI.
 
-    # Prices checked 2026-11-29 against each provider's own pricing page
+    # Prices checked 2026-12-04 against each provider's own pricing page
     # (OpenAI, Anthropic, Google AI Studio, DeepSeek), standard pay-as-you-go
     # tier, USD per million tokens. Update periodically — and keep the date in
     # LLMApiCalculator.vue's pricing note in step with this one.
@@ -377,7 +377,8 @@ calculator_config:
     # context_window (only where the provider states it), description.
     # Optional: status — deprecated (selectable, shows `shutdown`), preview,
     # limited (with disabled: true: shown grayed out, not selectable);
-    # price_note — a price that is about to change or isn't settled.
+    # price_note — a price that is about to change or isn't settled;
+    # standard_only — offer no processing options (none are sourced for it).
     models:
       # OpenAI (also via Azure AI Foundry; Global Standard bills the same rates)
       - label: "GPT-6.2 Astra"
@@ -432,8 +433,7 @@ calculator_config:
         input_per_million: 5.00
         output_per_million: 30.00
         context_window: 1050000
-        description: "Over 272K input tokens bills higher for the whole request"
-        price_note: "Budgeted at the $5 / $30 launch price. A $4 / $20 promotional rate ends 2026-11-30, and OpenAI hasn't published the price after it — re-check after 2026-12-01."
+        description: "Over 272K input tokens: $10 / $45 for the whole request"
       - label: "GPT-5.6 Terra"
         api_id: "gpt-5.6-terra"
         provider: "OpenAI"
@@ -476,6 +476,74 @@ calculator_config:
         description: "OpenAI names GPT-6 Luna as its replacement"
         status: "deprecated"
         shutdown: "2027-04-01"
+
+      # OpenAI specialized models (pricing page "Specialized models" table)
+      - label: "GPT-6.2 Astra Healthcare"
+        api_id: "gpt-6.2-astra-healthcare"
+        provider: "OpenAI"
+        input_per_million: 8.00
+        output_per_million: 40.00
+        description: "GPT-6.2 Astra with OpenAI's clinical harness (web search over a dedicated index of medical sources). Responses API only. It doesn't change where PHI can go: see the PHI notice above"
+        price_note: "Promotional price, available at least through 2026-12-31. OpenAI hasn't published the price after that."
+        standard_only: true
+      - label: "GPT-6.2 Sol Healthcare"
+        api_id: "gpt-6.2-sol-healthcare"
+        provider: "OpenAI"
+        input_per_million: 2.00
+        output_per_million: 10.00
+        description: "GPT-6.2 Sol with OpenAI's clinical harness (web search over a dedicated index of medical sources). Responses API only. It doesn't change where PHI can go: see the PHI notice above"
+        price_note: "Promotional price, available at least through 2026-12-31. OpenAI hasn't published the price after that."
+        standard_only: true
+      - label: "GPT-6 Astra Healthcare"
+        api_id: "gpt-6-astra-healthcare"
+        provider: "OpenAI"
+        input_per_million: 10.00
+        output_per_million: 50.00
+        description: "GPT-6 Astra with OpenAI's clinical harness (web search over a dedicated index of medical sources). Responses API only. It doesn't change where PHI can go: see the PHI notice above"
+        price_note: "Promotional price, available at least through 2026-12-31. OpenAI hasn't published the price after that."
+        standard_only: true
+      - label: "GPT-6.1 Sol Healthcare"
+        api_id: "gpt-6.1-sol-healthcare"
+        provider: "OpenAI"
+        input_per_million: 2.00
+        output_per_million: 10.00
+        description: "GPT-6.1 Sol with OpenAI's clinical harness (web search over a dedicated index of medical sources). Responses API only. It doesn't change where PHI can go: see the PHI notice above"
+        price_note: "Promotional price, available at least through 2026-12-31. OpenAI hasn't published the price after that."
+        standard_only: true
+      - label: "GPT-6.2 Astra Law"
+        api_id: "gpt-6.2-astra-law"
+        provider: "OpenAI"
+        input_per_million: 8.00
+        output_per_million: 40.00
+        description: "GPT-6.2 Astra configured for legal work. Responses API only"
+        price_note: "Promotional price, available at least through 2026-12-31. OpenAI hasn't published the price after that."
+        standard_only: true
+      - label: "GPT-6 Astra Law"
+        api_id: "gpt-6-astra-law"
+        provider: "OpenAI"
+        input_per_million: 10.00
+        output_per_million: 50.00
+        description: "GPT-6 Astra configured for legal work. Responses API only"
+        price_note: "Promotional price, available at least through 2026-12-31. OpenAI hasn't published the price after that."
+        standard_only: true
+      - label: "GPT-6 Rosalind"
+        api_id: "gpt-6-rosalind"
+        provider: "OpenAI"
+        input_per_million: 10.00
+        output_per_million: 50.00
+        description: "Built for life-sciences research. Trusted access only: organisations approved for Rosalind Research"
+        disabled: true
+        status: "limited"
+        standard_only: true
+      - label: "GPT-6 Cyber"
+        api_id: "gpt-6-cyber"
+        provider: "OpenAI"
+        input_per_million: 20.00
+        output_per_million: 100.00
+        description: "Trusted access only (OpenAI's Daybreak program). Over 272K input tokens: $40 / $150 for the whole request"
+        disabled: true
+        status: "limited"
+        standard_only: true
 
       # Anthropic
       - label: "Claude Fable 5.2"
@@ -596,15 +664,15 @@ calculator_config:
         output_per_million: 20.00
         context_window: 1048576
         description: "No free tier"
-        price_note: "Price from 2026-12-01 (was $2 / $10)."
       - label: "Gemini 4 Argon"
         api_id: "gemini-4-argon"
         provider: "Google"
         input_per_million: 4.00
         output_per_million: 20.00
         context_window: 1048576
-        description: "No free tier. An invite-only Contributor tier ($1 / $5) may use your data"
-        price_note: "Price from 2026-12-01 (was $2 / $10)."
+        description: "From 2026-12-15, calls to Argon are routed to Gemini 4 Carbon and billed at Carbon's rate (the same $4 / $20). Budget Carbon"
+        status: "deprecated"
+        shutdown: "2026-12-15"
       - label: "Gemini 4 Neon"
         api_id: "gemini-4-neon"
         provider: "Google"
@@ -704,6 +772,13 @@ calculator_config:
           model_multipliers:
             "gpt-5.5": 2.5
           note: "About 2x (2.5x on GPT-5.5) for faster responses"
+        # 6.2 Astra / 6.2 Sol are 3x through 2027-02-28, then 6x. A grant
+        # runs past March 2027, so the 6x rate is the one shown.
+        - id: ultrafast
+          label: "Ultrafast"
+          multiplier: 6.0
+          models: ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6-astra", "gpt-6.1-sol"]
+          note: "6x Standard (3x on GPT-6.2 Astra and Sol until 2027-02-28)"
       Anthropic:
         - id: batch
           label: "Batch"

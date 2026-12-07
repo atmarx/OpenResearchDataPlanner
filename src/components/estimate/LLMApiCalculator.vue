@@ -404,7 +404,7 @@ function formatRate(n) {
             <p class="text-yellow-700 dark:text-yellow-300 text-xs">
               <strong>Note:</strong> API pricing changes frequently. Verify current prices
               with providers before finalizing grant budgets. Prices were checked
-              on 29 November 2026.
+              on 4 December 2026.
             </p>
           </div>
         </div>

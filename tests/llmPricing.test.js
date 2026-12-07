@@ -24,8 +24,8 @@ describe('processing options are filtered by provider (and model)', () => {
     expect(tiersForModel(null, cfg.processing_tiers)).toEqual([STANDARD_TIER])
   })
 
-  it('OpenAI 6.x gets Batch, both background windows and Fast; no Flex', () => {
-    expect(ids(byId['gpt-6.2-astra'])).toEqual(['standard', 'batch', 'background-2h', 'background-8h', 'fast'])
+  it('OpenAI 6.x gets Batch, both background windows, Fast and Ultrafast; no Flex', () => {
+    expect(ids(byId['gpt-6.2-astra'])).toEqual(['standard', 'batch', 'background-2h', 'background-8h', 'fast', 'ultrafast'])
   })
 
   it('background windows stay on the four models OpenAI lists them for', () => {
@@ -124,6 +124,53 @@ describe('model list hygiene (2026-11-29 refresh)', () => {
     }
     expect(byId['claude-mythos-5-2'].disabled).toBe(true)
     expect(byId['claude-mythos-5-2'].status).toBe('limited')
+  })
+
+  it('12-04 addendum: Sol settled, Argon deprecated 2026-12-15, Carbon unchanged', () => {
+    expect(byId['gpt-5.6-sol'].price_note).toBeUndefined()
+    expect(byId['gemini-4-carbon'].price_note).toBeUndefined()
+    expect(byId['gemini-4-argon'].status).toBe('deprecated')
+    expect(byId['gemini-4-argon'].shutdown).toBe('2026-12-15')
+    expect(byId['gemini-4-argon'].input_per_million).toBe(byId['gemini-4-carbon'].input_per_million)
+    expect(byId['gemini-4-argon'].output_per_million).toBe(byId['gemini-4-carbon'].output_per_million)
+  })
+
+  it('OpenAI specialized models: Healthcare and Law selectable at base price, Rosalind and Cyber disabled', () => {
+    for (const [cfgId, base] of [
+      ['gpt-6.2-astra-healthcare', 'gpt-6.2-astra'], ['gpt-6.2-sol-healthcare', 'gpt-6.2-sol'],
+      ['gpt-6-astra-healthcare', 'gpt-6-astra'], ['gpt-6.1-sol-healthcare', 'gpt-6.1-sol'],
+      ['gpt-6.2-astra-law', 'gpt-6.2-astra'], ['gpt-6-astra-law', 'gpt-6-astra']
+    ]) {
+      const m = byId[cfgId]
+      expect(m.disabled, cfgId).toBeFalsy()
+      expect(m.input_per_million, cfgId).toBe(byId[base].input_per_million)
+      expect(m.output_per_million, cfgId).toBe(byId[base].output_per_million)
+      expect(m.price_note, cfgId).toMatch(/2026-12-31/)
+    }
+    for (const id of ['gpt-6-rosalind', 'gpt-6-cyber']) {
+      expect(byId[id].disabled, id).toBe(true)
+      expect(byId[id].status, id).toBe('limited')
+    }
+  })
+
+  it('standard_only models get Standard and nothing else', () => {
+    const only = cfg.models.filter(m => m.standard_only)
+    expect(only.length).toBeGreaterThan(0)
+    for (const m of only) {
+      expect(tiersForModel(m, cfg.processing_tiers).map(t => t.id), m.label).toEqual(['standard'])
+    }
+    // the base model still gets its options
+    expect(tiersForModel(byId['gpt-6.2-astra'], cfg.processing_tiers).length).toBeGreaterThan(1)
+  })
+
+  it('Ultrafast: 6x, only on the four models OpenAI lists', () => {
+    const uf = m => tiersForModel(m, cfg.processing_tiers).find(t => t.id === 'ultrafast')
+    for (const id of ['gpt-6.2-astra', 'gpt-6.2-sol', 'gpt-6-astra', 'gpt-6.1-sol']) {
+      const m = byId[id]
+      expect(ratesFor(m, uf(m)).input, id).toBeCloseTo(m.input_per_million * 6, 9)
+    }
+    expect(uf(byId['gpt-6-luna'])).toBeUndefined()
+    expect(uf(byId['gpt-5.5'])).toBeUndefined()
   })
 
   it('labels and api_ids are unique', () => {
