@@ -21,7 +21,8 @@ const aiStore = useAiGuidanceStore()
 const APPLET_ID = 'model-selection-guide'
 
 // Open-weight model families, checked 2026-11-29 against each vendor's Hugging
-// Face model card / license (Marvin's sheet, ordp-llm-sheet-2026-11-29.md).
+// Face model card / license (Marvin's sheet, ordp-llm-sheet-2026-11-29.md;
+// Qwen4 from its 2026-12-04 addendum — no wider sweep was done then).
 // Only what those sources state goes here — no benchmark claims. VRAM figures
 // marked "≈ … @4-bit" are estimates: parameters × 0.5 bytes, weights only;
 // add 10–30% for KV cache and runtime. "Checkpoint" = on-disk size of the
@@ -43,16 +44,16 @@ const modelFamilies = [
   },
   {
     id: 'qwen',
-    name: 'Qwen 3.8',
+    name: 'Qwen4 / Qwen 3.8',
     provider: 'Alibaba',
-    strengths: 'The widest size range here, from 0.8B (Qwen 3.5) to 2.4T; 262K native context, extensible to ~1M',
-    sizes: ['3.8-27B dense (vision + video)', '3.8 Flash-Next 125B (6B active)', '3.8 2.4T (95B active)', '3.5: 0.8B–397B', '3.6: 27B, 35B-A3B'],
-    license: '3.8-27B, all of 3.5 and 3.6: Apache 2.0',
-    vram: '3.8-27B ≈ 14 GB, 3.5-35B-A3B ≈ 18 GB, 3.5-122B-A10B ≈ 63 GB, Flash-Next ≈ 90 GB @4-bit (estimates). 2.4T: ≈ 2.5 TB FP8 checkpoint.',
+    strengths: 'The widest size range here, from 0.8B (Qwen 3.5) to 2.4T; 262K native context, extensible to ~1M (Qwen4: 1M native)',
+    sizes: ['Qwen4-35B-A3B (3B active; image + video)', '3.8-27B dense (vision + video)', '3.8 Flash-Next 125B (6B active)', '3.8 2.4T (95B active)', '3.5: 0.8B–397B', '3.6: 27B, 35B-A3B'],
+    license: 'Qwen4-35B-A3B, 3.8-27B, all of 3.5 and 3.6: Apache 2.0',
+    vram: 'Qwen4-35B-A3B ≈ 18 GB (≈ 28 GB counting its 20B n-gram table, which runtimes can keep off the GPU), 3.8-27B ≈ 14 GB, 3.5-35B-A3B ≈ 18 GB, 3.5-122B-A10B ≈ 63 GB, Flash-Next ≈ 90 GB @4-bit (estimates). 2.4T: ≈ 2.5 TB FP8 checkpoint.',
     cautions: [
       'The big Qwen 3.8 models carry conditions.  2.4T (Qwen3.8-Max License): a separate license for model-as-a-service or "AI work assistant" businesses over $50M revenue, and the model name shown above 100M MAU or $20M monthly revenue.  Flash-Next (Qwen Community License 1.0): the same name-display and service terms, and downloads are gated.'
     ],
-    notes: 'Supersedes Qwen 3, 3.5 and 3.6. The new licenses only apply at the top end.'
+    notes: 'Qwen4-35B-A3B (released 2026-12-03) is the first Qwen4 model, and runtime support is brand new: llama.cpp (master) and Ollama 0.40.21 run it, vLLM only through a special image so far. Qwen 3.8 supersedes Qwen 3, 3.5 and 3.6. The new licenses only apply at the top end.'
   },
   {
     id: 'mistral',
