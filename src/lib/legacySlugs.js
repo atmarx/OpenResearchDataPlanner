@@ -1,8 +1,10 @@
-// Service slugs that were renamed when Northwinds moved its cloud from AWS/Azure
-// to StratusQuo (fictional; see the StratusQuo block in config/services.yaml),
-// Globus to Fauxbus, and OneDrive to ownCloud.  A session saved in this browser,
-// or a plan file exported before the rename, still carries the old slugs; without
-// this map those services would silently drop out of the wizard on load.
+// Service slugs that were renamed when Northwinds moved to open-source,
+// self-hosted services with StratusQuo (fictional; see the StratusQuo block in
+// config/services.yaml) as its cloud: AWS/Azure to StratusQuo, Globus to
+// Fauxbus, OneDrive to ownCloud, LabArchives to eLabFTW.  A session saved in
+// this browser, or a plan file exported before the rename, still carries the
+// old slugs; without this map those services would silently drop out of the
+// wizard on load.
 //
 // Forks: add a line here whenever you rename a service slug.
 
@@ -21,6 +23,7 @@ export const LEGACY_SERVICE_SLUGS = {
   'azure-storage-archive': 'stratusquo-storage-archive',
   'azure-openai': 'stratusquo-ai',
   'onedrive': 'owncloud',
+  'labarchives': 'elabftw',
   'globus-transfer': 'fauxbus-transfer',
   'globus-storage': 'northstar'
 }

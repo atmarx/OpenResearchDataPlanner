@@ -1,13 +1,13 @@
-## Electronic Lab Notebook (LabArchives)
+## Electronic Lab Notebook (eLabFTW)
 
 Research procedures, protocols, and experimental documentation involving
-{{tier.name}} data will be maintained in LabArchives, an electronic lab
-notebook platform provided through {{institution.name}}'s institutional
-license with appropriate security controls.
+{{tier.name}} data will be maintained in eLabFTW, an open-source electronic lab
+notebook that {{institution.name}} runs on campus, with appropriate
+security controls.
 
 **Notebook Allocation:**
-- Number of notebooks: {{number service.estimate}}
-- Cost: {{currency service.total_cost}} (included with institutional license)
+- Lab team spaces: {{number service.estimate}}
+- Cost: {{currency service.total_cost}} (campus service, no charge)
 
 **Security Controls:**
 Given the {{tier.name}} classification of this data:
@@ -17,16 +17,15 @@ Given the {{tier.name}} classification of this data:
 - PI approval required for any permission changes
 
 **Appropriate Use:**
-LabArchives is used for:
+eLabFTW is used for:
 - Experimental protocols and procedures
 - Daily lab notes and observations
 - Small supporting files and images
 - Documentation of methodologies
 
 **Storage Limitations:**
-LabArchives has fixed storage constraints that cannot be exceeded:
-- Maximum file size: 4 GB (250 MB via auto-uploader)
-- Maximum storage per notebook: 1 TB
+The campus eLabFTW instance is a notebook, not a data store:
+- Maximum upload size: 4 GB per file
 - Not suitable for large datasets
 
 Large datasets, raw instrument output, and bulk data files containing
@@ -40,10 +39,10 @@ infrastructure, with references maintained in the lab notebook.
 
 **Data Integrity:**
 - Complete version history and audit trail
-- Timestamped entries for research integrity
-- Witness and signature functionality available
+- Trusted timestamping and entry locking for research integrity
+- Entries can be signed off by the PI or a designated witness
 - All modifications logged with user attribution
-- Supports the electronic record and signature controls FDA 21 CFR Part 11 expects; validating the system for Part 11 use is the lab's responsibility
+- Labs subject to FDA 21 CFR Part 11 must validate the system for that use themselves
 
 **Access Control:**
 Notebook access is strictly limited to authorized project personnel.

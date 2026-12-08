@@ -725,18 +725,17 @@ acronyms:
   # TOOLS & SOFTWARE
   # ============================================================
 
-  - term: "LabArchives"
+  - term: "eLabFTW"
     expansion: null
-    short_def: "Electronic lab notebook (ELN) for research documentation"
+    short_def: "Open-source electronic lab notebook (ELN), run on campus"
     long_def: |
-      LabArchives is a cloud-based electronic lab notebook used to
-      document research activities, experiments, and protocols. It's
-      commonly used for compliance with data management requirements.
+      eLabFTW is an open-source electronic lab notebook used to document
+      experiments, protocols, and lab resources. Northwinds runs it on
+      campus, so notebooks stay on university servers.
 
-      Note: LabArchives has file size limits (typically 4GB per file)
-      and storage quotas (typically 1TB per user). For large datasets,
-      use dedicated research storage and link to files from your
-      LabArchives entries.
+      Note: it's a notebook, not a data store. Uploads are capped at 4GB
+      per file on the Northwinds instance. For large datasets, use research
+      storage and link to the files from your entries.
     examples:
       - "Documenting wet lab protocols and observations"
       - "Recording computational experiment parameters"
@@ -744,7 +743,19 @@ acronyms:
     category: "tools"
     limits:
       max_file_size: "4GB"
-      default_quota: "1TB"
+
+  - term: "Overleaf"
+    expansion: null
+    short_def: "Collaborative LaTeX editor for papers and proposals"
+    long_def: |
+      Overleaf is an open-source, browser-based editor for writing LaTeX
+      documents with co-authors in real time. Northwinds runs it on campus
+      for papers, grant proposals, and theses.
+    examples:
+      - "Co-writing a journal article with a collaborator at another university"
+      - "Drafting a dissertation from the university thesis template"
+    related: ["DMP"]
+    category: "tools"
 
   - term: "ELN"
     expansion: "Electronic Lab Notebook"
@@ -753,7 +764,7 @@ acronyms:
       An electronic lab notebook is software used to document research
       activities digitally. ELNs provide searchability, collaboration
       features, and audit trails that paper notebooks cannot.
-    related: ["LabArchives", "data management"]
+    related: ["eLabFTW", "data management"]
     category: "tools"
 
   - term: "DMP"

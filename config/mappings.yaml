@@ -415,37 +415,51 @@ mappings:
       audit_logging: true
       encryption: both
 
-  # LabArchives
-  - service: labarchives
+  # eLabFTW (campus-run ELN)
+  - service: elabftw
     tier: low
     approval: automatic
     notes: null
-    dmp_template: "labarchives/default"
+    dmp_template: "elabftw/default"
 
-  - service: labarchives
+  - service: elabftw
     tier: medium
     approval: automatic
     notes: |
       Suitable for lab documentation with medium-tier data.
       Do not store large datasets - use appropriate storage for bulk data.
-    dmp_template: "labarchives/default"
+    dmp_template: "elabftw/default"
 
-  - service: labarchives
+  - service: elabftw
     tier: high
     approval: automatic
     notes: |
-      LabArchives is approved for high-tier lab documentation.
-      Ensure notebook permissions are restricted to authorized personnel.
-    dmp_template: "labarchives/high"
+      eLabFTW runs on campus and is approved for high-tier lab documentation.
+      Ensure team permissions are restricted to authorized personnel.
+    dmp_template: "elabftw/high"
     compliance:
       frameworks: [hipaa]
-      baa_status: in_place
-      baa_reference: "LabArchives HIPAA BAA (institutional agreement)"
+      baa_status: not_applicable
       training_required:
         - "HIPAA Security Awareness (annual)"
       timeline: "Immediate (already provisioned)"
       audit_logging: true
       encryption: both
+
+  # Overleaf (campus-run) - Low/Medium only: manuscripts, not regulated data
+  - service: overleaf
+    tier: low
+    approval: automatic
+    notes: null
+    dmp_template: "overleaf/default"
+
+  - service: overleaf
+    tier: medium
+    approval: automatic
+    notes: |
+      Keep manuscripts free of identifiable or regulated data; cite and
+      summarize results, and keep the data itself on research storage.
+    dmp_template: "overleaf/default"
 
   # StratusQuo AI / Thought Bubble (fictional) - Low/Medium/High
   - service: stratusquo-ai

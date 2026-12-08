@@ -134,3 +134,9 @@ categories:
       - key: beginner_friendly
         label: "Beginner Friendly"
         description: "Lower tiers easy to obtain"
+
+  - slug: research-tools
+    name: "Research Tools"
+    description: "Lab notebooks and collaborative writing, run on campus"
+    icon: "box"
+    sort_order: 8

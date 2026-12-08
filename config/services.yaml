@@ -1304,96 +1304,6 @@ services:
           value: 2
           description: "Requires paid storage"
 
-  - slug: labarchives
-    fa_exempt: true  # Institutional license
-    name: "LabArchives ELN"
-    category: storage
-    deployment:
-      - cloud
-    description: "Electronic lab notebook with institutional license"
-    long_description: |
-      Electronic lab notebook for documenting research processes,
-      protocols, and data. Institutional license provides free access
-      with storage quotas per notebook.
-
-      Also suitable for archiving small datasets (<1TB) for retention.
-    documentation_url: "https://docs.northwinds.edu/labarchives"
-
-    comparison_features:
-      hpc_mounted:
-        value: none
-        detail: "Web-based ELN"
-      high_throughput:
-        value: none
-        detail: "4GB max file size"
-      snapshots:
-        value: full
-        detail: "Full version history"
-      collaboration:
-        value: full
-        detail: "Notebook sharing and comments"
-      external_sharing:
-        value: full
-        detail: "External collaborator access"
-      large_files:
-        value: none
-        detail: "4GB max; 1TB per notebook"
-      high_tier_data:
-        value: full
-        detail: "Supports 21 CFR Part 11 controls (validation is the lab's)"
-      free_allocation:
-        value: full
-        detail: "Institutional license"
-
-    cost_model:
-      type: unit
-      unit: "notebook"
-      unit_label: "Notebook"
-      price: 0.00
-      billing_period: month
-      note: "Included with institutional license; storage limits apply"
-
-    subsidies:
-      - slug: institutional-license
-        name: "Institutional License"
-        description: "Free access via university site license"
-        condition: null
-        discount_type: percent
-        discount_value: 100
-        auto_apply: true
-
-    acknowledgment:
-      required: true
-      title: "LabArchives Storage Limitations"
-      message: |
-        LabArchives is excellent for lab documentation and small dataset
-        archival but has hard storage limits.
-      items:
-        - "Maximum file size: 4GB (250MB if using auto-uploader)"
-        - "Maximum storage per notebook: 1TB"
-        - "Not suitable for large datasets (genomics, imaging, etc.)"
-        - "Good option for archiving small datasets for retention"
-
-    archive_option: null
-
-    estimation:
-      prompt: "How many LabArchives notebooks do you need?"
-      default_value: 1
-      min_value: 1
-      max_value: 10
-      step: 1
-      unit_display: "notebooks"
-      presets:
-        - label: "Single lab notebook"
-          value: 1
-          description: "One notebook for the project"
-        - label: "Per-aim notebooks"
-          value: 3
-          description: "Separate notebook per specific aim"
-        - label: "Team notebooks"
-          value: 5
-          description: "Individual notebooks per team member"
-
   - slug: stratusquo-ai
     fa_exempt: true  # Internal institutional service
     name: "StratusQuo AI (Thought Bubble)"
@@ -2461,3 +2371,131 @@ services:
         - label: "Massive scale"
           value: 25000000
           description: "Exceptional resource requirements"
+
+  # =============================================================================
+  # RESEARCH TOOLS (All Tiers; Overleaf Low/Medium) - open source, run on campus
+  # =============================================================================
+
+  - slug: elabftw
+    fa_exempt: true  # Campus service, no per-user cost
+    name: "eLabFTW Lab Notebook"
+    category: research-tools
+    deployment:
+      - on-prem
+    tech:
+      - "eLabFTW"
+    description: "Open-source electronic lab notebook, run on campus"
+    long_description: |
+      eLabFTW is an open-source electronic lab notebook for documenting
+      experiments, protocols, and lab resources. Northwinds runs it on campus,
+      so your notebooks stay on university servers, and you sign in with your
+      Northwinds account. Each lab gets its own team space; the PI manages who
+      can read and who can edit.
+
+      Entries keep a full revision history and can be timestamped and locked
+      for research integrity. Export to PDF or ZIP at any time.
+
+      Also suitable for archiving small supporting files for retention.
+    documentation_url: "https://docs.northwinds.edu/elabftw"
+
+    cost_model:
+      type: unit
+      unit: "team"
+      unit_label: "Lab Team"
+      price: 0.00
+      billing_period: month
+      note: "Included for every Northwinds lab; storage limits apply"
+
+    subsidies:
+      - slug: campus-service
+        name: "Campus Service"
+        description: "Free for Northwinds labs"
+        condition: null
+        discount_type: percent
+        discount_value: 100
+        auto_apply: true
+
+    acknowledgment:
+      required: true
+      title: "eLabFTW Storage Limitations"
+      message: |
+        eLabFTW is excellent for lab documentation and small supporting
+        files, but it is a notebook, not a data store.
+      items:
+        - "Maximum upload size on the Northwinds instance: 4GB per file"
+        - "Not suitable for large datasets (genomics, imaging, etc.)"
+        - "Keep bulk data on research storage and link to it from your entries"
+        - "Good option for archiving small datasets for retention"
+
+    archive_option: null
+
+    estimation:
+      prompt: "How many lab teams need a notebook space?"
+      default_value: 1
+      min_value: 1
+      max_value: 10
+      step: 1
+      unit_display: "teams"
+      presets:
+        - label: "Single lab"
+          value: 1
+          description: "One team space for the project"
+        - label: "Collaborating labs"
+          value: 3
+          description: "A team space per participating lab"
+
+  - slug: overleaf
+    fa_exempt: true  # Campus service, no per-user cost
+    name: "Overleaf"
+    category: research-tools
+    deployment:
+      - on-prem
+    tech:
+      - "Overleaf"
+    description: "Collaborative LaTeX writing for papers, proposals, and theses, run on campus"
+    long_description: |
+      Overleaf is a browser-based LaTeX editor for writing papers, grant
+      proposals, and theses together. Northwinds runs it on campus: sign in
+      with your Northwinds account, start from a journal or thesis template,
+      and edit alongside your co-authors with the compiled PDF beside you.
+
+      Your drafts stay on university servers. Invite outside co-authors by
+      email; Research IT can sponsor guest accounts for long collaborations.
+    documentation_url: "https://docs.northwinds.edu/overleaf"
+
+    cost_model:
+      type: unit
+      unit: "project"
+      unit_label: "Writing Project"
+      price: 0.00
+      billing_period: month
+      note: "Included with your university account"
+
+    subsidies:
+      - slug: campus-service
+        name: "Campus Service"
+        description: "Free for Northwinds researchers"
+        condition: null
+        discount_type: percent
+        discount_value: 100
+        auto_apply: true
+
+    archive_option: null
+
+    estimation:
+      prompt: "How many writing projects will this grant produce?"
+      default_value: 3
+      min_value: 1
+      max_value: 25
+      step: 1
+      unit_display: "projects"
+      presets:
+        - label: "A paper or two"
+          value: 2
+          description: "Manuscripts from a single aim"
+        - label: "Typical grant"
+          value: 5
+          description: "Papers, reports, and a renewal proposal"
+        - label: "Training grant"
+          value: 12
+          description: "Theses and dissertations as well"
