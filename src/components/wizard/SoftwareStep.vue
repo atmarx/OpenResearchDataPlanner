@@ -34,9 +34,9 @@ const licenseStatuses = computed(() => softwareConfig.value.license_statuses || 
 
 // Infer software platforms (the software.yaml `availability` keys: hpc / cloud /
 // vdi) from the user's selected services. services.yaml has no platform field,
-// so this keys off category + slug substrings — renaming a service slug (or
-// adding a non-matching one, e.g. secure-enclave) silently drops it from the
-// mapping. The result also rides along into the session via toggleSoftware.
+// so this keys off category, deployment, and slug substrings — renaming an HPC
+// or VDI slug (or adding a non-matching one, e.g. secure-enclave) silently drops
+// it from the mapping. Cloud compute is any compute service deployed to `cloud`. The result also rides along into the session via toggleSoftware.
 const selectedPlatforms = computed(() => {
   const platforms = new Set()
   for (const selection of sessionStore.session.selected_services) {
@@ -46,7 +46,7 @@ const selectedPlatforms = computed(() => {
     if (service.category === 'compute') {
       if (service.slug.includes('hpc') || service.slug.includes('k8s')) {
         platforms.add('hpc')
-      } else if (service.slug.includes('aws') || service.slug.includes('azure')) {
+      } else if ((service.deployment || []).includes('cloud')) {
         platforms.add('cloud')
       }
     } else if (service.category === 'environment') {

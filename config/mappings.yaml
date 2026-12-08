@@ -14,7 +14,7 @@
 #   compliance:
 #     frameworks: []         # hipaa, fda_21_cfr_11, ferpa, fedramp, etc.
 #     baa_status: string     # in_place, available, not_available
-#     baa_reference: string  # e.g., "Microsoft Cloud Terms"
+#     baa_reference: string  # e.g., "StratusQuo DPA, BAA terms"
 #     training_required: []  # List of required training
 #     timeline: string       # Expected provisioning time
 #     audit_logging: bool    # Whether audit logging is enabled
@@ -108,29 +108,29 @@ mappings:
     dmp_template: "k8s-cluster/default"
 
   # =============================================================================
-  # GLOBUS & iRODS - Low/Medium only
+  # FAUXBUS & iRODS - Low/Medium only
   # =============================================================================
 
-  - service: globus-transfer
+  - service: fauxbus-transfer
     tier: low
     approval: automatic
     notes: null
-    dmp_template: "globus-transfer/default"
+    dmp_template: "fauxbus-transfer/default"
 
-  - service: globus-transfer
+  - service: fauxbus-transfer
     tier: medium
     approval: automatic
     notes: |
-      Use Globus encryption for transfers containing proprietary data.
-    dmp_template: "globus-transfer/default"
+      Encrypt proprietary data before transfer.
+    dmp_template: "fauxbus-transfer/default"
 
-  - service: globus-storage
+  - service: northstar
     tier: low
     approval: automatic
     notes: null
     dmp_template: "northstar/default"
 
-  - service: globus-storage
+  - service: northstar
     tier: medium
     approval: automatic
     notes: |
@@ -139,235 +139,39 @@ mappings:
     dmp_template: "northstar/default"
 
   # =============================================================================
-  # AWS CLOUD - Low through High
+  # STRATUSQUO CLOUD (fictional) - Low through High
+  # BAA terms come with the StratusQuo DPA (Northwinds canon: architecture/clouds.md).
   # =============================================================================
 
-  # AWS Compute - Small
-  - service: aws-compute-small
+  # StratusQuo Compute - Small
+  - service: stratusquo-compute-small
     tier: low
     approval: automatic
     notes: null
     dmp_template: "cloud-compute/default"
 
-  - service: aws-compute-small
+  - service: stratusquo-compute-small
     tier: medium
     approval: automatic
     notes: |
-      Use private VPCs. Enable CloudTrail logging for audit compliance.
+      Use private networks with restrictive firewall rules. Enable StratusQuo audit logging.
     dmp_template: "cloud-compute/default"
 
-  - service: aws-compute-small
+  - service: stratusquo-compute-small
     tier: high
     approval: review
     approval_contact: "cloud-team@northwinds.edu"
     notes: |
       **Additional requirements:**
-      - Dedicated VPC with restricted access
-      - All data encrypted with customer-managed KMS keys
-      - Requires completed cloud security assessment
-      - No HIPAA BAA with AWS — not approved for PHI; use Azure for PHI/HIPAA workloads
-    dmp_template: "cloud-compute/high"
-    compliance:
-      frameworks: [ferpa]
-      baa_status: not_available
-      training_required:
-        - "Cloud Security Fundamentals"
-      timeline: "3-5 business days after security assessment"
-      audit_logging: true
-      encryption: both
-
-  # AWS Compute - Medium
-  - service: aws-compute-medium
-    tier: low
-    approval: automatic
-    notes: null
-    dmp_template: "cloud-compute/default"
-
-  - service: aws-compute-medium
-    tier: medium
-    approval: automatic
-    notes: |
-      Use private VPCs. Enable CloudTrail logging for audit compliance.
-    dmp_template: "cloud-compute/default"
-
-  - service: aws-compute-medium
-    tier: high
-    approval: review
-    approval_contact: "cloud-team@northwinds.edu"
-    notes: |
-      **Additional requirements:**
-      - Dedicated VPC with restricted access
-      - All data encrypted with customer-managed KMS keys
-      - Requires completed cloud security assessment
-      - No HIPAA BAA with AWS — not approved for PHI; use Azure for PHI/HIPAA workloads
-    dmp_template: "cloud-compute/high"
-    compliance:
-      frameworks: [ferpa]
-      baa_status: not_available
-      training_required:
-        - "Cloud Security Fundamentals"
-      timeline: "3-5 business days after security assessment"
-      audit_logging: true
-      encryption: both
-
-  # AWS Compute - Large
-  - service: aws-compute-large
-    tier: low
-    approval: automatic
-    notes: null
-    dmp_template: "cloud-compute/default"
-
-  - service: aws-compute-large
-    tier: medium
-    approval: automatic
-    notes: |
-      Use private VPCs. Enable CloudTrail logging for audit compliance.
-    dmp_template: "cloud-compute/default"
-
-  - service: aws-compute-large
-    tier: high
-    approval: review
-    approval_contact: "cloud-team@northwinds.edu"
-    notes: |
-      **Additional requirements:**
-      - Dedicated VPC with restricted access
-      - All data encrypted with customer-managed KMS keys
-      - Requires completed cloud security assessment
-      - No HIPAA BAA with AWS — not approved for PHI; use Azure for PHI/HIPAA workloads
-    dmp_template: "cloud-compute/high"
-    compliance:
-      frameworks: [ferpa]
-      baa_status: not_available
-      training_required:
-        - "Cloud Security Fundamentals"
-      timeline: "3-5 business days after security assessment"
-      audit_logging: true
-      encryption: both
-
-  # AWS Storage - Hot
-  - service: aws-storage-hot
-    tier: low
-    approval: automatic
-    notes: null
-    dmp_template: "cloud-storage/default"
-
-  - service: aws-storage-hot
-    tier: medium
-    approval: automatic
-    notes: |
-      Enable bucket versioning and access logging.
-    dmp_template: "cloud-storage/default"
-
-  - service: aws-storage-hot
-    tier: high
-    approval: review
-    approval_contact: "cloud-team@northwinds.edu"
-    notes: |
-      **Additional requirements:**
-      - Block public access
-      - Server-side encryption with KMS
-      - Access logging required
-      - No HIPAA BAA with AWS — not approved for PHI; use Azure for PHI/HIPAA workloads
-    dmp_template: "cloud-storage/high"
-    compliance:
-      frameworks: [ferpa]
-      baa_status: not_available
-      training_required:
-        - "Cloud Security Fundamentals"
-      timeline: "Same day after security assessment"
-      audit_logging: true
-      encryption: both
-
-  # AWS Storage - Cold
-  - service: aws-storage-cold
-    tier: low
-    approval: automatic
-    notes: null
-    dmp_template: "cloud-storage/default"
-
-  - service: aws-storage-cold
-    tier: medium
-    approval: automatic
-    notes: null
-    dmp_template: "cloud-storage/default"
-
-  - service: aws-storage-cold
-    tier: high
-    approval: review
-    approval_contact: "cloud-team@northwinds.edu"
-    notes: |
-      Same security requirements as hot storage.
-    dmp_template: "cloud-storage/high"
-    compliance:
-      frameworks: [ferpa]
-      baa_status: not_available
-      training_required:
-        - "Cloud Security Fundamentals"
-      timeline: "Same day after security assessment"
-      audit_logging: true
-      encryption: both
-
-  # AWS Storage - Archive
-  - service: aws-storage-archive
-    tier: low
-    approval: automatic
-    notes: null
-    dmp_template: "cloud-storage/archive"
-
-  - service: aws-storage-archive
-    tier: medium
-    approval: automatic
-    notes: null
-    dmp_template: "cloud-storage/archive"
-
-  - service: aws-storage-archive
-    tier: high
-    approval: automatic
-    notes: |
-      Archive tier maintains same security controls as source storage.
-    dmp_template: "cloud-storage/archive"
-    compliance:
-      frameworks: [ferpa]
-      baa_status: not_available
-      training_required:
-        - "Cloud Security Fundamentals"
-      timeline: "Immediate (archive from existing storage)"
-      audit_logging: true
-      encryption: both
-
-  # =============================================================================
-  # AZURE CLOUD - Low through High
-  # =============================================================================
-
-  # Azure Compute - Small
-  - service: azure-compute-small
-    tier: low
-    approval: automatic
-    notes: null
-    dmp_template: "cloud-compute/default"
-
-  - service: azure-compute-small
-    tier: medium
-    approval: automatic
-    notes: |
-      Use virtual networks with appropriate NSGs. Enable Azure Monitor logging.
-    dmp_template: "cloud-compute/default"
-
-  - service: azure-compute-small
-    tier: high
-    approval: review
-    approval_contact: "cloud-team@northwinds.edu"
-    notes: |
-      **Additional requirements:**
-      - Dedicated resource group
-      - Azure Policy enforcement
+      - Dedicated StratusQuo project
+      - StratusQuo Policy guardrails enforced
       - All data encrypted with customer-managed keys
       - Requires completed cloud security assessment
     dmp_template: "cloud-compute/high"
     compliance:
       frameworks: [hipaa, ferpa]
       baa_status: in_place
-      baa_reference: "Microsoft Cloud Terms (signed annually)"
+      baa_reference: "StratusQuo DPA, BAA terms (signed annually)"
       training_required:
         - "HIPAA Security Awareness (annual)"
         - "Cloud Security Fundamentals"
@@ -375,35 +179,35 @@ mappings:
       audit_logging: true
       encryption: both
 
-  # Azure Compute - Medium
-  - service: azure-compute-medium
+  # StratusQuo Compute - Medium
+  - service: stratusquo-compute-medium
     tier: low
     approval: automatic
     notes: null
     dmp_template: "cloud-compute/default"
 
-  - service: azure-compute-medium
+  - service: stratusquo-compute-medium
     tier: medium
     approval: automatic
     notes: |
-      Use virtual networks with appropriate NSGs. Enable Azure Monitor logging.
+      Use private networks with restrictive firewall rules. Enable StratusQuo audit logging.
     dmp_template: "cloud-compute/default"
 
-  - service: azure-compute-medium
+  - service: stratusquo-compute-medium
     tier: high
     approval: review
     approval_contact: "cloud-team@northwinds.edu"
     notes: |
       **Additional requirements:**
-      - Dedicated resource group
-      - Azure Policy enforcement
+      - Dedicated StratusQuo project
+      - StratusQuo Policy guardrails enforced
       - All data encrypted with customer-managed keys
       - Requires completed cloud security assessment
     dmp_template: "cloud-compute/high"
     compliance:
       frameworks: [hipaa, ferpa]
       baa_status: in_place
-      baa_reference: "Microsoft Cloud Terms (signed annually)"
+      baa_reference: "StratusQuo DPA, BAA terms (signed annually)"
       training_required:
         - "HIPAA Security Awareness (annual)"
         - "Cloud Security Fundamentals"
@@ -411,35 +215,35 @@ mappings:
       audit_logging: true
       encryption: both
 
-  # Azure Compute - Large
-  - service: azure-compute-large
+  # StratusQuo Compute - Large
+  - service: stratusquo-compute-large
     tier: low
     approval: automatic
     notes: null
     dmp_template: "cloud-compute/default"
 
-  - service: azure-compute-large
+  - service: stratusquo-compute-large
     tier: medium
     approval: automatic
     notes: |
-      Use virtual networks with appropriate NSGs. Enable Azure Monitor logging.
+      Use private networks with restrictive firewall rules. Enable StratusQuo audit logging.
     dmp_template: "cloud-compute/default"
 
-  - service: azure-compute-large
+  - service: stratusquo-compute-large
     tier: high
     approval: review
     approval_contact: "cloud-team@northwinds.edu"
     notes: |
       **Additional requirements:**
-      - Dedicated resource group
-      - Azure Policy enforcement
+      - Dedicated StratusQuo project
+      - StratusQuo Policy guardrails enforced
       - All data encrypted with customer-managed keys
       - Requires completed cloud security assessment
     dmp_template: "cloud-compute/high"
     compliance:
       frameworks: [hipaa, ferpa]
       baa_status: in_place
-      baa_reference: "Microsoft Cloud Terms (signed annually)"
+      baa_reference: "StratusQuo DPA, BAA terms (signed annually)"
       training_required:
         - "HIPAA Security Awareness (annual)"
         - "Cloud Security Fundamentals"
@@ -447,21 +251,21 @@ mappings:
       audit_logging: true
       encryption: both
 
-  # Azure Storage - Hot
-  - service: azure-storage-hot
+  # StratusQuo Storage - Hot
+  - service: stratusquo-storage-hot
     tier: low
     approval: automatic
     notes: null
     dmp_template: "cloud-storage/default"
 
-  - service: azure-storage-hot
+  - service: stratusquo-storage-hot
     tier: medium
     approval: automatic
     notes: |
       Enable soft delete and access logging.
     dmp_template: "cloud-storage/default"
 
-  - service: azure-storage-hot
+  - service: stratusquo-storage-hot
     tier: high
     approval: review
     approval_contact: "cloud-team@northwinds.edu"
@@ -474,27 +278,27 @@ mappings:
     compliance:
       frameworks: [hipaa, ferpa]
       baa_status: in_place
-      baa_reference: "Microsoft Cloud Terms (signed annually)"
+      baa_reference: "StratusQuo DPA, BAA terms (signed annually)"
       training_required:
         - "HIPAA Security Awareness (annual)"
       timeline: "Same day after security assessment"
       audit_logging: true
       encryption: both
 
-  # Azure Storage - Cold
-  - service: azure-storage-cold
+  # StratusQuo Storage - Cool
+  - service: stratusquo-storage-cool
     tier: low
     approval: automatic
     notes: null
     dmp_template: "cloud-storage/default"
 
-  - service: azure-storage-cold
+  - service: stratusquo-storage-cool
     tier: medium
     approval: automatic
     notes: null
     dmp_template: "cloud-storage/default"
 
-  - service: azure-storage-cold
+  - service: stratusquo-storage-cool
     tier: high
     approval: review
     approval_contact: "cloud-team@northwinds.edu"
@@ -504,27 +308,27 @@ mappings:
     compliance:
       frameworks: [hipaa, ferpa]
       baa_status: in_place
-      baa_reference: "Microsoft Cloud Terms (signed annually)"
+      baa_reference: "StratusQuo DPA, BAA terms (signed annually)"
       training_required:
         - "HIPAA Security Awareness (annual)"
       timeline: "Same day after security assessment"
       audit_logging: true
       encryption: both
 
-  # Azure Storage - Archive
-  - service: azure-storage-archive
+  # StratusQuo Storage - Archive
+  - service: stratusquo-storage-archive
     tier: low
     approval: automatic
     notes: null
     dmp_template: "cloud-storage/archive"
 
-  - service: azure-storage-archive
+  - service: stratusquo-storage-archive
     tier: medium
     approval: automatic
     notes: null
     dmp_template: "cloud-storage/archive"
 
-  - service: azure-storage-archive
+  - service: stratusquo-storage-archive
     tier: high
     approval: automatic
     notes: |
@@ -533,7 +337,7 @@ mappings:
     compliance:
       frameworks: [hipaa, ferpa]
       baa_status: in_place
-      baa_reference: "Microsoft Cloud Terms (signed annually)"
+      baa_reference: "StratusQuo DPA, BAA terms (signed annually)"
       training_required:
         - "HIPAA Security Awareness (annual)"
       timeline: "Immediate (archive from existing storage)"
@@ -555,8 +359,8 @@ mappings:
     tier: medium
     approval: automatic
     notes: |
-      Encryption at rest via self-encrypting drives + BitLocker on storage and
-      system volumes, with recovery keys escrowed in Active Directory. Use
+      Encryption at rest via self-encrypting drives + full-disk encryption on
+      storage and system volumes, with recovery keys escrowed by Research IT. Use
       departmental share for collaboration.
     dmp_template: "nwfiles/default"
 
@@ -580,32 +384,31 @@ mappings:
       audit_logging: true
       encryption: both
 
-  # OneDrive
-  - service: onedrive
+  # ownCloud
+  - service: owncloud
     tier: low
     approval: automatic
     notes: null
-    dmp_template: "onedrive/default"
+    dmp_template: "owncloud/default"
 
-  - service: onedrive
+  - service: owncloud
     tier: medium
     approval: automatic
     notes: |
       Ensure sharing is restricted to authorized collaborators only.
-    dmp_template: "onedrive/default"
+    dmp_template: "owncloud/default"
 
-  - service: onedrive
+  - service: owncloud
     tier: high
     approval: automatic
     notes: |
-      OneDrive is covered under Microsoft BAA for high-tier data.
+      ownCloud runs on campus, so no outside business associate holds the data.
       Ensure sharing is disabled or restricted to authorized personnel.
-      Use sensitivity labels where appropriate.
-    dmp_template: "onedrive/high"
+      Keep high-tier data in a dedicated, restricted folder.
+    dmp_template: "owncloud/high"
     compliance:
       frameworks: [hipaa, ferpa]
-      baa_status: in_place
-      baa_reference: "Microsoft Cloud Terms (signed annually)"
+      baa_status: not_applicable
       training_required:
         - "HIPAA Security Awareness (annual)"
       timeline: "Immediate (already provisioned)"
@@ -644,14 +447,14 @@ mappings:
       audit_logging: true
       encryption: both
 
-  # Azure AI Foundry (slug: azure-openai) - Low/Medium/High
-  - service: azure-openai
+  # StratusQuo AI / Thought Bubble (fictional) - Low/Medium/High
+  - service: stratusquo-ai
     tier: low
     approval: automatic
     notes: null
-    dmp_template: "azure-openai/default"
+    dmp_template: "stratusquo-ai/default"
 
-  - service: azure-openai
+  - service: stratusquo-ai
     tier: medium
     approval: automatic
     notes: |
@@ -660,19 +463,19 @@ mappings:
       For LLMs in coursework or non-regulated research, the self-hosted LibreChat
       platform (this tier) isolates each course and project with per-context virtual
       API keys.
-    dmp_template: "azure-openai/default"
+    dmp_template: "stratusquo-ai/default"
 
-  - service: azure-openai
+  - service: stratusquo-ai
     tier: high
     approval: review
     approval_contact: "cloud-team@northwinds.edu"
     notes: |
       **Additional requirements:**
-      - PHI permitted only within the institutional Azure tenant under the BAA
+      - PHI permitted only within the university StratusQuo project under the DPA (BAA terms)
       - Prompts and completions are not used to train or improve models
       - Access limited to approved study personnel; prompt/response logging restricted
       - Requires completed cloud security assessment
-    dmp_template: "azure-openai/high"
+    dmp_template: "stratusquo-ai/high"
 
   # =============================================================================
   # LIBRECHAT - Low/Medium only (instructional + non-regulated research)
@@ -699,7 +502,7 @@ mappings:
     compliance:
       frameworks: [hipaa, ferpa]
       baa_status: in_place
-      baa_reference: "Microsoft Cloud Terms (Azure AI Foundry)"
+      baa_reference: "StratusQuo DPA, BAA terms (Thought Bubble models)"
       training_required:
         - "HIPAA Security Awareness (annual)"
         - "Responsible AI / GenAI Use (annual)"
@@ -730,12 +533,11 @@ mappings:
     approval: automatic
     notes: |
       VDI includes encryption at rest and daily backups.
-      Ensure Azure AD MFA is enabled. Do not transfer data to personal devices.
+      Campus sign-in with MFA is required. Do not transfer data to personal devices.
     dmp_template: "research-vdi/high"
     compliance:
       frameworks: [hipaa, ferpa]
-      baa_status: in_place
-      baa_reference: "Microsoft Cloud Terms (Azure Virtual Desktop)"
+      baa_status: not_applicable
       training_required:
         - "HIPAA Security Awareness (annual)"
         - "VDI Security Best Practices"
@@ -762,12 +564,11 @@ mappings:
     approval: automatic
     notes: |
       VDI includes encryption at rest and daily backups.
-      Ensure Azure AD MFA is enabled. Do not transfer data to personal devices.
+      Campus sign-in with MFA is required. Do not transfer data to personal devices.
     dmp_template: "research-vdi/high"
     compliance:
       frameworks: [hipaa, ferpa]
-      baa_status: in_place
-      baa_reference: "Microsoft Cloud Terms (Azure Virtual Desktop)"
+      baa_status: not_applicable
       training_required:
         - "HIPAA Security Awareness (annual)"
         - "VDI Security Best Practices"
@@ -794,12 +595,11 @@ mappings:
     approval: automatic
     notes: |
       VDI includes encryption at rest and daily backups.
-      Ensure Azure AD MFA is enabled. Do not transfer data to personal devices.
+      Campus sign-in with MFA is required. Do not transfer data to personal devices.
     dmp_template: "research-vdi/high"
     compliance:
       frameworks: [hipaa, ferpa]
-      baa_status: in_place
-      baa_reference: "Microsoft Cloud Terms (Azure Virtual Desktop)"
+      baa_status: not_applicable
       training_required:
         - "HIPAA Security Awareness (annual)"
         - "VDI Security Best Practices"
@@ -829,12 +629,11 @@ mappings:
     notes: |
       Dedicated JupyterHub runs on isolated VDI infrastructure.
       Includes daily backups and encryption at rest.
-      Ensure Azure AD MFA is enabled.
+      Campus sign-in with MFA is required.
     dmp_template: "jupyterhub/dedicated"
     compliance:
       frameworks: [hipaa, ferpa]
-      baa_status: in_place
-      baa_reference: "Microsoft Cloud Terms (Azure Virtual Desktop)"
+      baa_status: not_applicable
       training_required:
         - "HIPAA Security Awareness (annual)"
       timeline: "1-2 business days"
@@ -852,7 +651,7 @@ mappings:
     tier: medium
     approval: automatic
     notes: |
-      Use Azure AD authentication for access control.
+      Use campus sign-in for access control.
       Enable application logging and monitoring.
     dmp_template: "web-hosting/default"
 
@@ -869,7 +668,7 @@ mappings:
     compliance:
       frameworks: [hipaa]
       baa_status: in_place
-      baa_reference: "Microsoft Cloud Terms (Azure App Service)"
+      baa_reference: "StratusQuo DPA, BAA terms (signed annually)"
       training_required:
         - "HIPAA Security Awareness (annual)"
         - "Secure Web Development Practices"

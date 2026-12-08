@@ -71,16 +71,16 @@ describe('1. one archive figure: the slate keeps it out of the grant years', () 
 })
 
 describe('2. the opt-in subsidy reaches the slate and its F&A', () => {
-  it('aws-credits halves the slate line, and F&A is charged on the halved figure', () => {
+  it('stratusquo-credits halves the slate line, and F&A is charged on the halved figure', () => {
     session.setClassification('medium', [])
     session.setGrantMonths(12)
-    session.addService('aws-compute-small', 100)
-    session.updateServiceSubsidy('aws-compute-small', 'aws-credits')
+    session.addService('stratusquo-compute-small', 100)
+    session.updateServiceSubsidy('stratusquo-compute-small', 'stratusquo-credits')
     wizard.syncToSlate()
 
-    const item = slate.slate.items.find(i => i.service === 'aws-compute-small')
+    const item = slate.slate.items.find(i => i.service === 'stratusquo-compute-small')
     const b = resultsBudget()
-    expect(item.subsidy).toBe('aws-credits')
+    expect(item.subsidy).toBe('stratusquo-credits')
     expect(item.monthlyEstimate).toBeCloseTo(b.monthlyTotal, 6) // 50, not 100
     const { perYear } = slate.computeSlateFanda(config.meta.indirect_costs.default_rate)
     expect(perYear.fandaAnnual).toBeCloseTo(b.fanda.amount, 6) // 12-month grant: one year
@@ -88,10 +88,10 @@ describe('2. the opt-in subsidy reaches the slate and its F&A', () => {
 
   it('editing a subsidised slate quantity keeps the subsidy', () => {
     session.setClassification('medium', [])
-    session.addService('aws-compute-small', 100)
-    session.updateServiceSubsidy('aws-compute-small', 'aws-credits')
+    session.addService('stratusquo-compute-small', 100)
+    session.updateServiceSubsidy('stratusquo-compute-small', 'stratusquo-credits')
     wizard.syncToSlate()
-    const item = slate.slate.items.find(i => i.service === 'aws-compute-small')
+    const item = slate.slate.items.find(i => i.service === 'stratusquo-compute-small')
     slate.updateQuantity(item.id, 200)
     expect(item.monthlyEstimate).toBeCloseTo(100, 6) // 200 x $1 x 50%
   })
@@ -132,7 +132,7 @@ describe('4. Results carries F&A and software, on the slate export base', () => 
   it('F&A: exempt campus storage carries none, the cloud archive it hands off to does', () => {
     storageOnlyCampus()
     const b = resultsBudget()
-    // nwfiles is fa_exempt; aws-storage-archive is not.
+    // nwfiles is fa_exempt; stratusquo-storage-archive is not.
     expect(b.fanda.amount).toBeCloseTo(b.archiveTotal * 0.54, 6)
     expect(Math.round(b.totalWithFanda)).toBe(1457) // $1,321 + $136
   })
@@ -154,7 +154,7 @@ describe('4. Results carries F&A and software, on the slate export base', () => 
     session.setClassification('medium', [])
     session.setGrantMonths(36)
     session.addService('nwfiles', 10)
-    session.addService('aws-compute-small', 100)
+    session.addService('stratusquo-compute-small', 100)
     session.addSoftware('ls-dyna')
     wizard.syncToSlate()
     const b = resultsBudget()
@@ -167,7 +167,7 @@ describe('video fixed point, locked 2026-11-29 for the IVaC re-capture', () => {
   it('Storage Only (Campus): archive is the F&A-bearing share; total with F&A $1,457', () => {
     storageOnlyCampus()
     const b = resultsBudget()
-    // NWFiles is fa_exempt; the Glacier archive it hands off to is not, so the
+    // NWFiles is fa_exempt; the Permafrost archive it hands off to is not, so the
     // whole $252 archive is F&A base and Results labels it "carries F&A".
     expect(Math.round(b.fanda.archiveBase)).toBe(252)
     expect(Math.round(b.fanda.amount)).toBe(136)

@@ -10,7 +10,7 @@ with enhanced security controls for sensitive data.
 
 **Security Controls:**
 - Encryption at rest for all VM disks
-- Azure AD MFA required for all access
+- Campus sign-in with MFA required for all access
 - Daily automated backups with 30-day retention
 - Session timeout policies enforced
 - No data transfer to personal devices

@@ -369,7 +369,7 @@ calculator_config:
   my-custom:
     target_services:
       default: hpc-storage             # Service slug from services.yaml
-      alternatives: [aws-storage-archive]  # Optional; exposed as alternativeServices but not yet shown in any UI
+      alternatives: [stratusquo-storage-archive]  # Optional; exposed as alternativeServices but not yet shown in any UI
 ```
 
 The `api` category has **no** default mapping — see the note below.

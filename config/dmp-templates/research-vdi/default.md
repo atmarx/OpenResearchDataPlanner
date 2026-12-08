@@ -1,7 +1,7 @@
 ## Research Virtual Desktop
 
 Research activities will utilize {{institution.name}}'s Research VDI service,
-providing dedicated virtual desktops on the Azure Local cluster.
+providing dedicated virtual desktops on the campus Proxmox cluster.
 
 **Resource Allocation:**
 - Virtual desktops: {{number service.estimate}}
@@ -11,7 +11,7 @@ providing dedicated virtual desktops on the Azure Local cluster.
 **Features:**
 - Dedicated Windows or Linux VM per user
 - Daily automated backups with 30-day retention
-- Azure AD authentication with MFA
+- Campus sign-in with MFA
 - Optional domain join for managed environments
 - Accessible from campus and VPN
 
@@ -28,8 +28,8 @@ providing dedicated virtual desktops on the Azure Local cluster.
 **Data Storage:**
 VDI local storage is backed up daily but has limited capacity. For research
 data requiring additional space or collaboration, use network storage options
-(NWFiles, Globus, or cloud storage) accessible from the VDI.
+(NWFiles, NorthStar, or cloud storage) accessible from the VDI.
 
 **Access Control:**
 Each VM is isolated per user. PIs authorize team member access to project VDIs.
-All access is authenticated through Azure AD with institutional credentials.
+All access is authenticated through campus single sign-on with institutional credentials.

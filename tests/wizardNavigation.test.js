@@ -35,12 +35,12 @@ function session(overrides = {}) {
 }
 
 describe('planTierChange — only what the new tier does not offer', () => {
-  it('L2 → L3 drops HPC services L3 has no mapping for, keeps the AWS ones', () => {
+  it('L2 → L3 drops HPC services L3 has no mapping for, keeps the StratusQuo ones', () => {
     const s = session({
       selected_services: [
         { service_slug: 'hpc-compute', estimate: 1000 },
         { service_slug: 'hpc-storage', estimate: 10 },
-        { service_slug: 'aws-compute-small', estimate: 100 }
+        { service_slug: 'stratusquo-compute-small', estimate: 100 }
       ]
     })
     const plan = planTierChange(s, 'high', mappings, schedules)
@@ -49,7 +49,7 @@ describe('planTierChange — only what the new tier does not offer', () => {
   })
 
   it('a switch that keeps every service removes nothing', () => {
-    const s = session({ selected_services: [{ service_slug: 'aws-compute-small', estimate: 100 }] })
+    const s = session({ selected_services: [{ service_slug: 'stratusquo-compute-small', estimate: 100 }] })
     const plan = planTierChange(s, 'high', mappings, schedules)
     expect(plan.services).toEqual([])
     expect(planRemovesSomething(plan)).toBe(false)
@@ -91,7 +91,7 @@ describe('sessionStore — navigation keeps selections, tier change prunes only 
   function seeded(store) {
     store.setClassification('medium', [])
     store.addService('hpc-compute', 1000)
-    store.addService('aws-compute-small', 100)
+    store.addService('stratusquo-compute-small', 100)
     store.addSoftware('matlab')
     store.setGrantMonths(24)
     for (const s of ['welcome', 'tier-select', 'grant-period', 'service-select', 'software', 'estimate']) {
@@ -128,7 +128,7 @@ describe('sessionStore — navigation keeps selections, tier change prunes only 
 
     expect(store.session.tier).toBe('high')
     expect(store.session.classification_flags).toEqual(['hipaa'])
-    expect(store.session.selected_services.map(s => s.service_slug)).toEqual(['aws-compute-small'])
+    expect(store.session.selected_services.map(s => s.service_slug)).toEqual(['stratusquo-compute-small'])
     expect(store.session.selected_services[0].estimate).toBe(100) // estimate survives
     expect(store.session.selected_software).toHaveLength(1)
     expect(store.session.grant_period.months).toBe(24)

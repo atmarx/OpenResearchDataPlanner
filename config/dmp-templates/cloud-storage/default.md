@@ -28,8 +28,8 @@ long-term retention after the active project period.
 {{/if}}
 
 **Data Transfer:**
-Data can be transferred via standard cloud tools (aws s3, azcopy) or through
-Globus for large-scale transfers. Contact Research Computing for assistance
+Data can be transferred via standard object-storage tools (S3-compatible
+clients) or through Fauxbus for large-scale transfers. Contact Research Computing for assistance
 with bulk data migration.
 
 **Access Control:**

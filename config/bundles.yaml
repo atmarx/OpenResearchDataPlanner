@@ -4,7 +4,7 @@ bundles:
     description: |
       Standard setup for genomics and bioinformatics workflows:
       HPC compute for alignment/analysis, high-capacity storage
-      for sequence data, and Globus for data transfer from cores.
+      for sequence data, and Fauxbus for data transfer from cores.
     icon: "dna"
     recommended_tiers:
       - low
@@ -16,7 +16,7 @@ bundles:
       - service: hpc-storage
         default_estimate: 100
         note: "~1TB raw data per WGS sample; plan for intermediates"
-      - service: globus-transfer
+      - service: fauxbus-transfer
         default_estimate: 20
         note: "Transfer sequencing data from core facilities"
 
@@ -51,10 +51,10 @@ bundles:
       - medium
       - high
     services:
-      - service: aws-compute-large
+      - service: stratusquo-compute-large
         default_estimate: 3000
-        note: "GPU instances (p3/p4) for training; ~$3-30/hr per GPU"
-      - service: aws-storage-hot
+        note: "GPU nodes for training; ~$3-30/hr per GPU"
+      - service: stratusquo-storage-hot
         default_estimate: 10
         note: "Training data and model artifacts"
 
@@ -62,13 +62,13 @@ bundles:
     name: "LLM/Chatbot Application"
     description: |
       Build a chatbot, RAG system, or other LLM-powered application
-      using Azure AI Foundry with document storage.
+      using StratusQuo AI (Thought Bubble) with document storage.
     icon: "message-square"
     recommended_tiers:
       - low
       - medium
     services:
-      - service: azure-openai
+      - service: stratusquo-ai
         default_estimate: 10
         note: "Varies heavily with user volume and context size"
       - service: nwfiles
@@ -84,10 +84,10 @@ bundles:
     recommended_tiers:
       - high
     services:
-      - service: azure-compute-medium
+      - service: stratusquo-compute-medium
         default_estimate: 1000
-        note: "Azure compute environment configured for HIPAA-regulated data"
-      - service: azure-storage-hot
+        note: "StratusQuo compute configured for HIPAA-regulated data"
+      - service: stratusquo-storage-hot
         default_estimate: 10
         note: "PHI storage with encryption and audit logging"
       - service: research-vdi-gold
@@ -98,7 +98,7 @@ bundles:
     name: "Collaborative Research Project"
     description: |
       Simple setup for multi-institution collaboration with
-      shared file storage and Globus for external data sharing.
+      shared file storage and Fauxbus for external data sharing.
     icon: "users"
     recommended_tiers:
       - low
@@ -107,7 +107,7 @@ bundles:
       - service: nwfiles
         default_estimate: 5
         note: "Shared project files accessible across campus"
-      - service: globus-transfer
+      - service: fauxbus-transfer
         default_estimate: 10
         note: "Share data with external collaborators"
 
@@ -150,7 +150,7 @@ bundles:
     name: "Research Web Application"
     description: |
       Deploy and host research web applications, APIs, and databases
-      on managed Azure infrastructure with CI/CD pipelines.
+      on managed StratusQuo infrastructure with GitLab CI/CD pipelines.
     icon: "globe"
     recommended_tiers:
       - low
@@ -158,7 +158,7 @@ bundles:
     services:
       - service: web-hosting
         default_estimate: 150
-        note: "Container Apps + PostgreSQL baseline"
+        note: "Containers + PostgreSQL baseline"
       - service: nwfiles
         default_estimate: 1
         note: "Optional file storage for uploads/assets"
@@ -170,18 +170,18 @@ bundles:
     name: "Large Data Transfer & Collaboration"
     description: |
       High-speed data movement for multi-institutional collaborations,
-      large instrument data, or bulk data migration using Globus.
+      large instrument data, or bulk data migration using Fauxbus.
     icon: "upload-cloud"
     recommended_tiers:
       - low
       - medium
     services:
-      - service: globus-transfer
+      - service: fauxbus-transfer
         default_estimate: 50
-        note: "Free Globus transfer service"
-      - service: globus-storage
+        note: "Free Fauxbus transfer service"
+      - service: northstar
         default_estimate: 100
-        note: "5PB iRODS storage with Globus connectivity"
+        note: "5PB iRODS storage with a Fauxbus endpoint"
 
   - slug: secure-desktop
     name: "Secure Research Desktop"
@@ -213,7 +213,7 @@ bundles:
       - service: k8s-cluster
         default_estimate: 1
         note: "Dedicated namespace with custom CRDs (beta, requires approval)"
-      - service: globus-storage
+      - service: northstar
         default_estimate: 50
         note: "High-capacity storage for training data"
       - service: rc-consultation
@@ -251,13 +251,13 @@ bundles:
       - medium
       - high
     services:
-      - service: azure-compute-medium
+      - service: stratusquo-compute-medium
         default_estimate: 300
         note: "Medium VM for analysis workloads"
-      - service: azure-storage-hot
+      - service: stratusquo-storage-hot
         default_estimate: 5
         note: "Active dataset storage"
-      - service: azure-storage-archive
+      - service: stratusquo-storage-archive
         default_estimate: 20
         note: "Long-term retention for completed analysis"
 

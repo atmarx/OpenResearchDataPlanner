@@ -203,7 +203,7 @@ software:
         status: byol
       cloud:
         status: full
-        notes: "AWS/Azure marketplace images available"
+        notes: "StratusQuo marketplace images available"
 
     tags:
       - chemistry
@@ -1127,7 +1127,7 @@ platforms:
     typical_use: "Interactive GUI applications"
 
   cloud:
-    name: "Cloud (AWS/Azure)"
+    name: "Cloud (StratusQuo)"
     description: "Cloud computing platforms"
     typical_use: "Flexible, scalable workloads"
 

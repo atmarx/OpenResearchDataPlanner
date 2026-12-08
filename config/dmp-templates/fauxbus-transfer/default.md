@@ -1,6 +1,7 @@
 ## Data Transfer
 
-Research data transfers will utilize {{institution.name}}'s Globus endpoint,
+Research data transfers will utilize {{institution.name}}'s Fauxbus endpoint
+(a Globus-compatible transfer service),
 providing reliable high-speed data movement backed by a 5PB iRODS-managed
 storage array.
 
@@ -21,12 +22,12 @@ storage array.
 {{/if}}
 
 **Data Handling:**
-Globus transfers data between endpoints without persistent storage. For
+Fauxbus transfers data between endpoints without persistent storage. For
 long-term retention, data should be transferred to research storage.
 The iRODS backend provides metadata management and policy-based data
 organization for transferred datasets.
 
 **Access Control:**
-Globus access is controlled through institutional identity federation.
+Fauxbus access is controlled through institutional identity federation.
 Endpoint sharing permissions are managed by the data owner. Transfer
 logs are maintained for audit purposes.

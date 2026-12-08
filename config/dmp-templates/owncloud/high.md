@@ -1,29 +1,29 @@
-## Personal Cloud Storage (OneDrive)
+## File Sync and Share (ownCloud)
 
 Some project files containing {{tier.name}} data will be stored using
-OneDrive for Business through {{institution.name}}'s Microsoft 365
-subscription, which is covered under an institutional Business Associate
-Agreement (BAA) with Microsoft.
+ownCloud, the file sync and share service {{institution.name}} runs on
+campus. Because the service is operated by the institution itself, no
+outside business associate holds the data.
 
 **Storage Allocation:**
 - Estimated usage: {{number service.estimate}} TB
-- Cost: {{currency service.total_cost}} ({{#if (eq service.total_cost 0)}}included with institutional license{{else}}overage charges apply{{/if}})
+- Cost: {{currency service.total_cost}} ({{#if (eq service.total_cost 0)}}included with university account{{else}}overage charges apply{{/if}})
 
 **Security Controls:**
 Given the {{tier.name}} classification of this data:
 - Sharing disabled or restricted to authorized personnel only
-- Microsoft sensitivity labels applied where appropriate
+- High-tier files kept in a dedicated, restricted folder
 - External sharing prohibited
-- Data remains within institutional Microsoft tenant
+- Data remains on institutional servers
 
 **Appropriate Use:**
-OneDrive is used for:
+ownCloud is used for:
 - Working documents requiring easy access
 - Files shared among authorized team members
 - Documents not requiring high-throughput access
 
 **Limitations:**
-OneDrive is supplementary storage and not the primary repository for
+ownCloud is supplementary storage and not the primary repository for
 research data. Large datasets, raw data, and archival copies are stored
 on dedicated managed research storage infrastructure.
 
@@ -34,9 +34,9 @@ on dedicated managed research storage infrastructure.
 
 **Data Protection:**
 - Version history available for 30 days
-- Deleted files recoverable for 93 days
+- Deleted files recoverable from the trash bin for 30 days
 - Encryption in transit and at rest
-- Covered by the institution's Business Associate Agreement with Microsoft
+- Operated on campus under institutional security controls
 
 **Access Control:**
 Access is restricted to authorized project personnel. Sharing

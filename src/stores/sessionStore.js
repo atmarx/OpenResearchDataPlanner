@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
+import { migrateLegacySlugs } from '../lib/legacySlugs.js'
 
 // localStorage key. The stored value is the raw session object below — there
 // is no schema version; loadFromLocalStorage shallow-merges it over
@@ -398,7 +399,7 @@ export const useSessionStore = defineStore('session', () => {
         // Merge with defaults to handle schema changes. Shallow: a saved
         // grant_period/retention object replaces the default wholesale, so a
         // key added inside one of those stays undefined for old sessions.
-        session.value = { ...createEmptySession(), ...parsed }
+        session.value = migrateLegacySlugs({ ...createEmptySession(), ...parsed })
         return true
       }
     } catch (e) {
@@ -428,7 +429,7 @@ export const useSessionStore = defineStore('session', () => {
     try {
       const data = JSON.parse(jsonString)
       if (data.session) {
-        session.value = { ...createEmptySession(), ...data.session }
+        session.value = migrateLegacySlugs({ ...createEmptySession(), ...data.session })
         saveToLocalStorage()
         return true
       }

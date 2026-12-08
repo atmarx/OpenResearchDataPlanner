@@ -12,8 +12,8 @@ enhanced security controls configured for regulated data.
 Given the {{tier.name}} classification of this data:
 - Dedicated virtual network/VPC with no public internet access
 - All data encrypted with customer-managed encryption keys
-- Comprehensive logging via CloudTrail/Azure Monitor
-- Policy enforcement via AWS Config/Azure Policy
+- Comprehensive audit and activity logging
+- Policy guardrails enforced at the cloud account level
 - Security assessment required before deployment
 
 **Compliance:**

@@ -1,7 +1,7 @@
 ## Data Transfer
 
-Research data transfers will utilize {{institution.name}}'s Globus endpoint
-with enhanced security controls appropriate for {{tier.name}} data, backed
+Research data transfers will utilize {{institution.name}}'s Fauxbus endpoint
+(a Globus-compatible transfer service) with enhanced security controls appropriate for {{tier.name}} data, backed
 by a 5PB iRODS-managed storage array.
 
 **Transfer Capacity:**
@@ -34,6 +34,6 @@ endpoints are verified for appropriate security controls before
 sharing is enabled.
 
 **Access Control:**
-Globus access is controlled through institutional identity federation
+Fauxbus access is controlled through institutional identity federation
 with MFA required. Endpoint sharing requires PI approval and verification
 of recipient security posture. All transfers are logged and auditable.

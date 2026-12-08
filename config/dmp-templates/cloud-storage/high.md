@@ -41,7 +41,7 @@ the Export Control Officer before placing any export-controlled inputs here.
 **Data Transfer:**
 Data transfer must occur through approved channels:
 - Cloud-native tools over private network connections
-- Approved Globus endpoints with encryption
+- Approved Fauxbus endpoints with encryption
 - No direct internet transfer permitted
 
 **Access Control:**

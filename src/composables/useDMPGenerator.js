@@ -46,7 +46,7 @@ export function useDMPGenerator() {
         description: serviceConfig?.description,
         estimate: service.estimate,
         // Monthly usage x grant months — the "grant period total" the token
-        // templates (azure-openai, librechat) print.
+        // templates (stratusquo-ai, librechat) print.
         total_estimate: (Number(service.estimate) || 0) * sessionStore.grantMonths,
         unit: serviceConfig?.cost_model?.unit,
         unit_label: serviceConfig?.cost_model?.unit_label,

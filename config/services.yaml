@@ -4,7 +4,7 @@ services:
   # =============================================================================
   # Note: HPC services are internal cost centers and typically F&A-exempt.
   # Set fa_exempt: true for services where indirect costs don't apply.
-  # Cloud services (AWS, Azure) are external purchases and F&A applies by default.
+  # Cloud services (StratusQuo) are external purchases and F&A applies by default.
 
   - slug: hpc-free
     fa_exempt: true  # Internal service center
@@ -322,7 +322,7 @@ services:
         auto_apply: true
 
     archive_option:
-      service_slug: aws-storage-archive
+      service_slug: stratusquo-storage-archive
       description: |
         At grant end, data can be migrated to cloud archive storage
         for long-term retention at reduced cost.
@@ -430,7 +430,7 @@ services:
         - "Beta services may have downtime for maintenance"
 
     recommended_with:
-      - service: globus-storage
+      - service: northstar
         reason: "5PB iRODS storage launching alongside K8s cluster"
 
     archive_option: null
@@ -450,43 +450,45 @@ services:
           description: "Separate namespaces for development and production"
 
   # =============================================================================
-  # GLOBUS & iRODS STORAGE - Low/Medium only
+  # FAUXBUS & iRODS STORAGE - Low/Medium only
   # =============================================================================
 
-  - slug: globus-transfer
+  - slug: fauxbus-transfer
     fa_exempt: true  # Free service
-    name: "Globus Data Transfer"
+    name: "Fauxbus Data Transfer"
     category: data-transfer
     deployment:
       - on-prem
     tech:
-      - "Globus"
-    description: "High-speed data transfer service via Globus"
+      - "Fauxbus"
+    description: "Globus-compatible data transfer endpoint, run on campus"
     long_description: |
-      Globus provides reliable, high-performance data transfer for research data.
-      Transfer data between collaborating institutions, cloud providers, and
-      local storage systems. Includes automated transfer scheduling, integrity
-      verification, and detailed transfer logging.
+      A fictional university can't hold a Globus subscription, so Northwinds
+      runs Fauxbus: an open-source, wire-level implementation of the Globus
+      API. Group rosters, sign-in through your Northwinds account, and
+      transfer-task monitoring all answer the way Globus does, and scripts
+      written with globus-sdk talk to it unmodified.
 
-      Transfers are free - this service is for tracking transfer volume estimates.
-    documentation_url: "https://docs.northwinds.edu/globus"
+      At a real institution, this line is Globus. Transfers are free — this
+      service is for tracking transfer volume estimates.
+    documentation_url: "https://docs.northwinds.edu/fauxbus"
 
     comparison_features:
       hpc_mounted:
         value: none
-        detail: "Transfer service only; see Globus Storage"
+        detail: "Transfer service only; see NorthStar"
       high_throughput:
         value: full
-        detail: "GridFTP protocol; parallel transfers"
+        detail: "Globus API; parallel transfers"
       snapshots:
         value: none
         detail: "Transfer service only; no storage"
       collaboration:
         value: full
-        detail: "Share with any Globus user"
+        detail: "Group-based sharing, Globus-style"
       external_sharing:
         value: full
-        detail: "Transfer to/from any Globus endpoint"
+        detail: "Globus-compatible endpoints"
       large_files:
         value: full
         detail: "No file size limits; auto-retry"
@@ -503,7 +505,7 @@ services:
       unit_label: "Terabyte Transferred"
       price: 0.00
       billing_period: month
-      note: "Globus transfers are provided at no cost."
+      note: "Fauxbus transfers are provided at no cost."
 
     subsidies: []
     archive_option: null
@@ -526,30 +528,30 @@ services:
           value: 100
           description: "Instrument data, bulk migration"
 
-  - slug: globus-storage
+  - slug: northstar
     fa_exempt: true  # Internal service center
     name: "NorthStar"
     category: storage
     deployment:
       - on-prem
     tech:
-      - "Globus"
-    description: "NorthStar — 5PB iRODS-managed research storage with native Globus connectivity"
+      - "Fauxbus"
+    description: "NorthStar — 5PB iRODS-managed research storage with a Fauxbus (Globus-compatible) endpoint"
     long_description: |
       High-capacity research storage on our 5PB iRODS-managed array with
-      native Globus connectivity. Ideal for large-scale data sharing,
+      a Fauxbus endpoint. Ideal for large-scale data sharing,
       multi-institutional collaborations, and data-intensive research.
 
       **Features:**
       - 5PB total capacity
-      - Accessed two ways: Globus (high-speed transfers and external sharing)
+      - Accessed two ways: Fauxbus (Globus-compatible transfers and sharing)
         and iRODS (i-commands, metadata, and policy engine)
       - Accessible from the K8s cluster
       - Data integrity verification via iRODS checksums
       - Encrypted at rest in two layers: S3 buckets (access key required) over erasure-coded, self-encrypting-drive storage
 
       Launching alongside the K8s cluster for integrated ML/AI workflows.
-    documentation_url: "https://docs.northwinds.edu/globus-storage"
+    documentation_url: "https://docs.northwinds.edu/northstar"
 
     comparison_features:
       hpc_mounted:
@@ -557,16 +559,16 @@ services:
         detail: "Accessible from K8s cluster"
       high_throughput:
         value: full
-        detail: "Globus + 400GbE connectivity"
+        detail: "Fauxbus + 400GbE connectivity"
       snapshots:
         value: partial
         detail: "iRODS replication; no versioning"
       collaboration:
         value: full
-        detail: "iRODS permissions; Globus sharing"
+        detail: "iRODS permissions; Fauxbus group sharing"
       external_sharing:
         value: full
-        detail: "Globus endpoint for external transfers"
+        detail: "Fauxbus endpoint for external transfers"
       large_files:
         value: full
         detail: "5PB capacity; no file size limits"
@@ -583,10 +585,10 @@ services:
       unit_label: "Terabyte"
       price: 3.50
       billing_period: month
-      note: "Includes Globus transfers at no additional cost."
+      note: "Includes Fauxbus transfers at no additional cost."
 
     subsidies:
-      - slug: base-globus-allocation
+      - slug: base-northstar-allocation
         name: "Base Allocation"
         description: "First 500GB included per project"
         condition: null
@@ -595,13 +597,13 @@ services:
         auto_apply: true
 
     archive_option:
-      service_slug: aws-storage-archive
+      service_slug: stratusquo-storage-archive
       description: |
         At grant end, data can be migrated to cloud archive storage
         for long-term retention.
 
     estimation:
-      prompt: "How much Globus-connected storage do you need?"
+      prompt: "How much NorthStar storage do you need?"
       default_value: 10
       min_value: 1
       max_value: 1000
@@ -619,54 +621,62 @@ services:
           description: "Major data generation or aggregation"
 
   # =============================================================================
-  # AWS CLOUD SERVICES
+  # STRATUSQUO CLOUD SERVICES
   # =============================================================================
+  # StratusQuo is FICTIONAL — a made-up challenger cloud run by The Foggy Bottom
+  # Server Co., so the demo can show believable cloud cost lines without naming a
+  # real vendor.  Canon: northwinds governance/docs/architecture/clouds.md (ADR-025).
+  # Prices are illustrative: calibrated to public list prices for comparable
+  # services and rounded.  Forks: replace this block with your real provider.
   # Note: Cloud services are external purchases and F&A applies by default.
   # Do not set fa_exempt on cloud services.
 
-  - slug: aws-compute-small
-    name: "AWS Compute - Small"
+  - slug: stratusquo-compute-small
+    name: "StratusQuo Compute - Small"
     category: compute
     pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
-    pricing_url: "https://calculator.aws/"
-    description: "Small cloud VMs (~2 vCPU, 8GB RAM)"
+    tech:
+      - "StratusQuo"
+    description: "Small cloud VMs (~2 vCPU, 8GB RAM) on Nimbus Nodes"
     long_description: |
-      Small-tier AWS compute for lightweight workloads. You control your own
-      AWS resource group with full transparency on usage and costs.
+      Small-tier StratusQuo compute (catalog name: Nimbus Nodes) for lightweight
+      workloads. You get your own StratusQuo project with full transparency on
+      usage and costs, and you sign in with your Northwinds account.
 
-      **Typical instances:**
-      - t3.large, m5.large, or similar
+      **Typical sizes:**
       - ~2 vCPU, 8GB RAM
       - General purpose workloads
 
       Pass-through pricing with no markup. You're responsible for actual usage.
-      If you budget for small but spin up large instances, costs will differ.
-    documentation_url: "https://docs.northwinds.edu/aws"
+      If you budget for small but spin up large machines, costs will differ.
+
+      *StratusQuo is a fictional provider; prices are illustrative.*
+    documentation_url: "https://docs.northwinds.edu/stratusquo"
 
     comparison_features:
       gpu_available:
         value: none
-        detail: "See AWS Large for GPU instances"
+        detail: "See StratusQuo Large for GPU nodes"
       batch_jobs:
         value: partial
-        detail: "Via AWS Batch or custom scheduling"
+        detail: "Custom scheduling, or bring your own runner"
       interactive:
         value: full
-        detail: "SSH, SSM, or web console access"
+        detail: "SSH or Weather Station console"
       auto_scaling:
         value: full
-        detail: "Auto Scaling Groups available"
+        detail: "Node groups scale on demand"
       cost_predictable:
         value: partial
         detail: "Usage-based; varies with activity"
       beginner_friendly:
         value: partial
-        detail: "AWS experience helpful"
+        detail: "Cloud experience helpful"
       high_tier_data:
         value: full
-        detail: "With proper security config"
+        detail: "Under the StratusQuo DPA, with proper security config"
       free_tier:
         value: none
         detail: "Pay for what you use"
@@ -678,13 +688,13 @@ services:
       price: 1.00
       billing_period: month
       note: |
-        Pass-through AWS pricing (1:1 cost passthrough, no markup).
-        Reference rates: t3.large ~$0.08/hr ($60/mo), m5.large ~$0.10/hr ($72/mo).
+        Pass-through StratusQuo pricing (1:1 cost passthrough, no markup).
+        Illustrative reference rates: small node ~$0.08/hr ($60/mo always-on).
 
     subsidies:
-      - slug: aws-credits
-        name: "AWS Research Credits"
-        description: "Apply for AWS research credits (competitive)"
+      - slug: stratusquo-credits
+        name: "StratusQuo Research Credits"
+        description: "Apply for StratusQuo research credits (competitive)"
         condition: "Apply at least 3 months before grant start"
         discount_type: percent
         discount_value: 50
@@ -693,7 +703,7 @@ services:
     archive_option: null
 
     estimation:
-      prompt: "Estimated monthly AWS spend for small compute?"
+      prompt: "Estimated monthly StratusQuo spend for small compute?"
       default_value: 75
       min_value: 25
       max_value: 500
@@ -705,53 +715,56 @@ services:
           description: "Occasional workloads, ~50% utilization"
         - label: "Always-on"
           value: 75
-          description: "Continuous small instance"
-        - label: "Multiple instances"
+          description: "Continuous small node"
+        - label: "Multiple nodes"
           value: 200
-          description: "Several small instances"
+          description: "Several small nodes"
 
-  - slug: aws-compute-medium
-    name: "AWS Compute - Medium"
+  - slug: stratusquo-compute-medium
+    name: "StratusQuo Compute - Medium"
     category: compute
     pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
-    pricing_url: "https://calculator.aws/"
-    description: "Medium cloud VMs (~8 vCPU, 32GB RAM)"
+    tech:
+      - "StratusQuo"
+    description: "Medium cloud VMs (~8 vCPU, 32GB RAM) on Nimbus Nodes"
     long_description: |
-      Medium-tier AWS compute for standard workloads. You control your own
-      AWS resource group with full transparency on usage and costs.
+      Medium-tier StratusQuo compute (Nimbus Nodes) for standard workloads.
+      You get your own StratusQuo project with full transparency on usage
+      and costs.
 
-      **Typical instances:**
-      - m5.2xlarge, r5.2xlarge, c5.2xlarge
-      - ~8 vCPU, 32GB RAM
+      **Typical sizes:**
+      - ~8 vCPU, 32GB RAM (general purpose, memory- or CPU-optimized)
       - Analysis, development, moderate compute
 
       Pass-through pricing with no markup.
-    documentation_url: "https://docs.northwinds.edu/aws"
+
+      *StratusQuo is a fictional provider; prices are illustrative.*
+    documentation_url: "https://docs.northwinds.edu/stratusquo"
 
     comparison_features:
       gpu_available:
         value: none
-        detail: "See AWS Large for GPU instances"
+        detail: "See StratusQuo Large for GPU nodes"
       batch_jobs:
         value: partial
-        detail: "Via AWS Batch or custom scheduling"
+        detail: "Custom scheduling, or bring your own runner"
       interactive:
         value: full
-        detail: "SSH, SSM, or web console access"
+        detail: "SSH or Weather Station console"
       auto_scaling:
         value: full
-        detail: "Auto Scaling Groups available"
+        detail: "Node groups scale on demand"
       cost_predictable:
         value: partial
         detail: "Usage-based; varies with activity"
       beginner_friendly:
         value: partial
-        detail: "AWS experience helpful"
+        detail: "Cloud experience helpful"
       high_tier_data:
         value: full
-        detail: "With proper security config"
+        detail: "Under the StratusQuo DPA, with proper security config"
       free_tier:
         value: none
         detail: "Pay for what you use"
@@ -763,13 +776,13 @@ services:
       price: 1.00
       billing_period: month
       note: |
-        Pass-through AWS pricing (1:1 cost passthrough, no markup).
-        Reference rates: m5.2xlarge ~$0.38/hr ($280/mo), r5.2xlarge ~$0.50/hr ($365/mo).
+        Pass-through StratusQuo pricing (1:1 cost passthrough, no markup).
+        Illustrative reference rates: medium node ~$0.38-0.50/hr ($280-365/mo always-on).
 
     subsidies:
-      - slug: aws-credits
-        name: "AWS Research Credits"
-        description: "Apply for AWS research credits (competitive)"
+      - slug: stratusquo-credits
+        name: "StratusQuo Research Credits"
+        description: "Apply for StratusQuo research credits (competitive)"
         condition: "Apply at least 3 months before grant start"
         discount_type: percent
         discount_value: 50
@@ -778,7 +791,7 @@ services:
     archive_option: null
 
     estimation:
-      prompt: "Estimated monthly AWS spend for medium compute?"
+      prompt: "Estimated monthly StratusQuo spend for medium compute?"
       default_value: 300
       min_value: 100
       max_value: 2000
@@ -790,53 +803,56 @@ services:
           description: "~50% utilization"
         - label: "Always-on"
           value: 300
-          description: "Continuous medium instance"
+          description: "Continuous medium node"
         - label: "Heavy use"
           value: 800
-          description: "Multiple instances or burst"
+          description: "Multiple nodes or burst"
 
-  - slug: aws-compute-large
-    name: "AWS Compute - Large"
+  - slug: stratusquo-compute-large
+    name: "StratusQuo Compute - Large"
     category: compute
     pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
-    pricing_url: "https://calculator.aws/"
-    description: "Large cloud VMs (~32 vCPU, 128GB RAM) or GPU instances"
+    tech:
+      - "StratusQuo"
+    description: "Large cloud VMs (~32 vCPU, 128GB RAM) or GPU nodes"
     long_description: |
-      Large-tier AWS compute for heavy workloads including GPU instances.
-      You control your own AWS resource group with full transparency.
+      Large-tier StratusQuo compute (Nimbus Nodes) for heavy workloads,
+      including GPU nodes. You get your own StratusQuo project with full
+      transparency.
 
-      **Typical instances:**
-      - m5.8xlarge, r5.8xlarge (CPU)
-      - p3.2xlarge, p4d.24xlarge (GPU)
-      - ~32+ vCPU, 128GB+ RAM, or GPU accelerators
+      **Typical sizes:**
+      - ~32+ vCPU, 128GB+ RAM (CPU)
+      - Single- and 8-GPU nodes with NVIDIA accelerators
 
-      Pass-through pricing with no markup. GPU instances can be $3-30+/hour.
-    documentation_url: "https://docs.northwinds.edu/aws"
+      Pass-through pricing with no markup. GPU nodes can be $3-30+/hour.
+
+      *StratusQuo is a fictional provider; prices are illustrative.*
+    documentation_url: "https://docs.northwinds.edu/stratusquo"
 
     comparison_features:
       gpu_available:
         value: full
-        detail: "P3/P4 instances with NVIDIA GPUs"
+        detail: "GPU nodes with NVIDIA accelerators"
       batch_jobs:
         value: partial
-        detail: "Via AWS Batch or custom scheduling"
+        detail: "Custom scheduling, or bring your own runner"
       interactive:
         value: full
-        detail: "SSH, SSM, or web console access"
+        detail: "SSH or Weather Station console"
       auto_scaling:
         value: full
-        detail: "Auto Scaling Groups available"
+        detail: "Node groups scale on demand"
       cost_predictable:
         value: none
         detail: "GPU costs vary significantly"
       beginner_friendly:
         value: none
-        detail: "Requires AWS + GPU expertise"
+        detail: "Requires cloud + GPU expertise"
       high_tier_data:
         value: full
-        detail: "With proper security config"
+        detail: "Under the StratusQuo DPA, with proper security config"
       free_tier:
         value: none
         detail: "Pay for what you use"
@@ -848,14 +864,14 @@ services:
       price: 1.00
       billing_period: month
       note: |
-        Pass-through AWS pricing (1:1 cost passthrough, no markup).
-        Reference rates: m5.8xlarge ~$1.50/hr ($1,100/mo),
-        p4d.24xlarge (8×A100) ~$22/hr. GPU instances run $2,200-16,000+/mo at full use.
+        Pass-through StratusQuo pricing (1:1 cost passthrough, no markup).
+        Illustrative reference rates: large CPU node ~$1.50/hr ($1,100/mo),
+        8-GPU node ~$22/hr. GPU nodes run $2,200-16,000+/mo at full use.
 
     subsidies:
-      - slug: aws-credits
-        name: "AWS Research Credits"
-        description: "Apply for AWS research credits (competitive)"
+      - slug: stratusquo-credits
+        name: "StratusQuo Research Credits"
+        description: "Apply for StratusQuo research credits (competitive)"
         condition: "Apply at least 3 months before grant start"
         discount_type: percent
         discount_value: 50
@@ -864,7 +880,7 @@ services:
     archive_option: null
 
     estimation:
-      prompt: "Estimated monthly AWS spend for large/GPU compute?"
+      prompt: "Estimated monthly StratusQuo spend for large/GPU compute?"
       default_value: 2000
       min_value: 500
       max_value: 25000
@@ -873,30 +889,34 @@ services:
       presets:
         - label: "Large CPU only"
           value: 1200
-          description: "m5.8xlarge always-on (~32 vCPU)"
+          description: "Large CPU node always-on (~32 vCPU)"
         - label: "Single GPU (part-time)"
           value: 3000
-          description: "Single GPU instance at ~50% utilization"
+          description: "Single GPU node at ~50% utilization"
         - label: "Single GPU (full-time)"
           value: 6000
-          description: "Single GPU instance, always-on"
+          description: "Single GPU node, always-on"
         - label: "Multi-GPU training"
           value: 12000
-          description: "p4d.24xlarge (8×A100) at ~50%"
+          description: "8-GPU node at ~50%"
 
-  - slug: aws-storage-hot
-    name: "AWS Storage - Hot (S3 Standard)"
+  - slug: stratusquo-storage-hot
+    name: "StratusQuo Storage - Hot (Cumulus Blobs)"
     category: storage
     deployment:
       - cloud
-    pricing_url: "https://calculator.aws/"
-    description: "Frequently accessed cloud storage"
+    tech:
+      - "StratusQuo"
+    description: "Frequently accessed cloud object storage"
     long_description: |
-      S3 Standard storage for frequently accessed data. Best for active
-      datasets, application data, and content distribution.
+      Cumulus Blobs, StratusQuo's object storage, at the hot tier for
+      frequently accessed data. Best for active datasets, application data,
+      and content distribution.
 
       Pass-through pricing with no markup.
-    documentation_url: "https://docs.northwinds.edu/aws"
+
+      *StratusQuo is a fictional provider; prices are illustrative.*
+    documentation_url: "https://docs.northwinds.edu/stratusquo"
 
     comparison_features:
       hpc_mounted:
@@ -910,7 +930,7 @@ services:
         detail: "Versioning available"
       collaboration:
         value: partial
-        detail: "IAM-based; requires AWS accounts"
+        detail: "Project roles; collaborators need access"
       external_sharing:
         value: full
         detail: "Pre-signed URLs; public buckets"
@@ -919,7 +939,7 @@ services:
         detail: "5TB max object size"
       high_tier_data:
         value: full
-        detail: "With KMS encryption and logging"
+        detail: "With Foggy Locker keys and logging"
       free_allocation:
         value: none
         detail: "Pay for what you use"
@@ -930,13 +950,13 @@ services:
       unit_label: "Terabyte"
       price: 23.00
       billing_period: month
-      note: "Pass-through S3 Standard pricing (~$0.023/GB/month)."
+      note: "Pass-through Cumulus Blobs hot-tier pricing (~$0.023/GB/month, illustrative)."
 
     subsidies: []
 
     archive_option:
-      service_slug: aws-storage-archive
-      description: "Migrate to Glacier for long-term retention."
+      service_slug: stratusquo-storage-archive
+      description: "Migrate to Permafrost for long-term retention."
 
     estimation:
       prompt: "How much hot storage do you need?"
@@ -956,19 +976,22 @@ services:
           value: 50
           description: "Data-intensive applications"
 
-  - slug: aws-storage-cold
-    name: "AWS Storage - Cold (S3 Infrequent Access)"
+  - slug: stratusquo-storage-cool
+    name: "StratusQuo Storage - Cool (Cumulus Blobs)"
     category: storage
     deployment:
       - cloud
-    pricing_url: "https://calculator.aws/"
-    description: "Infrequently accessed cloud storage at reduced cost"
+    tech:
+      - "StratusQuo"
+    description: "Infrequently accessed cloud object storage at reduced cost"
     long_description: |
-      S3 Infrequent Access for data accessed less than once per month.
-      Lower storage cost, higher retrieval cost.
+      Cumulus Blobs at the cool tier, for data accessed less than once a
+      month. Lower storage cost, higher retrieval cost.
 
       Pass-through pricing with no markup.
-    documentation_url: "https://docs.northwinds.edu/aws"
+
+      *StratusQuo is a fictional provider; prices are illustrative.*
+    documentation_url: "https://docs.northwinds.edu/stratusquo"
 
     comparison_features:
       hpc_mounted:
@@ -982,7 +1005,7 @@ services:
         detail: "Versioning available"
       collaboration:
         value: partial
-        detail: "IAM-based; requires AWS accounts"
+        detail: "Project roles; collaborators need access"
       external_sharing:
         value: full
         detail: "Pre-signed URLs; public buckets"
@@ -991,7 +1014,7 @@ services:
         detail: "5TB max object size"
       high_tier_data:
         value: full
-        detail: "With KMS encryption and logging"
+        detail: "With Foggy Locker keys and logging"
       free_allocation:
         value: none
         detail: "Pay for what you use"
@@ -1002,16 +1025,16 @@ services:
       unit_label: "Terabyte"
       price: 12.50
       billing_period: month
-      note: "Pass-through S3-IA pricing (~$0.0125/GB/month). Retrieval fees apply."
+      note: "Pass-through Cumulus Blobs cool-tier pricing (~$0.0125/GB/month, illustrative). Retrieval fees apply."
 
     subsidies: []
 
     archive_option:
-      service_slug: aws-storage-archive
-      description: "Migrate to Glacier for long-term retention."
+      service_slug: stratusquo-storage-archive
+      description: "Migrate to Permafrost for long-term retention."
 
     estimation:
-      prompt: "How much cold storage do you need?"
+      prompt: "How much cool storage do you need?"
       default_value: 20
       min_value: 1
       max_value: 1000
@@ -1028,20 +1051,23 @@ services:
           value: 200
           description: "Large-scale archival"
 
-  - slug: aws-storage-archive
-    name: "AWS Storage - Archive (S3 Glacier)"
+  - slug: stratusquo-storage-archive
+    name: "StratusQuo Storage - Archive (Permafrost)"
     category: storage
     deployment:
       - cloud
-    pricing_url: "https://calculator.aws/"
+    tech:
+      - "StratusQuo"
     description: "Long-term archival storage for compliance and retention"
     long_description: |
-      S3 Glacier Deep Archive for data retention and compliance.
-      Lowest cost storage, retrieval takes hours.
+      Permafrost, StratusQuo's cold archive tier, for data retention and
+      compliance. Lowest cost storage; retrieval takes hours.
 
       Ideal for grant retention requirements (3-10+ years).
       Pass-through pricing with no markup.
-    documentation_url: "https://docs.northwinds.edu/aws"
+
+      *StratusQuo is a fictional provider; prices are illustrative.*
+    documentation_url: "https://docs.northwinds.edu/stratusquo"
 
     is_archive_tier: true
 
@@ -1077,7 +1103,7 @@ services:
       unit_label: "Terabyte"
       price: 1.00
       billing_period: month
-      note: "Pass-through Glacier Deep Archive (~$0.001/GB/month). 12-48 hour retrieval."
+      note: "Pass-through Permafrost pricing (~$0.001/GB/month, illustrative). 12-48 hour retrieval."
 
     subsidies: []
     archive_option: null
@@ -1101,488 +1127,6 @@ services:
           description: "Data-intensive, long retention"
 
   # =============================================================================
-  # AZURE CLOUD SERVICES
-  # =============================================================================
-  # Note: Cloud services are external purchases and F&A applies by default.
-  # Do not set fa_exempt on cloud services.
-
-  - slug: azure-compute-small
-    name: "Azure Compute - Small"
-    category: compute
-    pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
-    deployment:
-      - cloud
-    pricing_url: "https://azure.microsoft.com/pricing/calculator/"
-    description: "Small cloud VMs (~2 vCPU, 8GB RAM)"
-    long_description: |
-      Small-tier Azure compute for lightweight workloads. You control your own
-      Azure resource group with full transparency on usage and costs.
-      Integrated with campus Active Directory.
-
-      **Typical instances:**
-      - B2ms, D2as_v5, or similar
-      - ~2 vCPU, 8GB RAM
-      - General purpose workloads
-
-      Pass-through pricing with no markup.
-    documentation_url: "https://docs.northwinds.edu/azure"
-
-    comparison_features:
-      gpu_available:
-        value: none
-        detail: "See Azure Large for GPU VMs"
-      batch_jobs:
-        value: partial
-        detail: "Via Azure Batch or custom scheduling"
-      interactive:
-        value: full
-        detail: "SSH, Bastion, or portal access"
-      auto_scaling:
-        value: full
-        detail: "VM Scale Sets available"
-      cost_predictable:
-        value: partial
-        detail: "Usage-based; varies with activity"
-      beginner_friendly:
-        value: partial
-        detail: "Azure experience helpful; AD integrated"
-      high_tier_data:
-        value: full
-        detail: "With proper security config"
-      free_tier:
-        value: none
-        detail: "Pay for what you use"
-
-    cost_model:
-      type: unit
-      unit: "USD"
-      unit_label: "Dollars"
-      price: 1.00
-      billing_period: month
-      note: |
-        Pass-through Azure pricing (1:1 cost passthrough, no markup).
-        Reference rates: B2ms ~$0.08/hr ($60/mo), D2as_v5 ~$0.09/hr ($65/mo).
-
-    subsidies:
-      - slug: azure-credits
-        name: "Azure Research Credits"
-        description: "Apply for Azure for Research credits (competitive)"
-        condition: "Apply at least 3 months before grant start"
-        discount_type: percent
-        discount_value: 50
-        auto_apply: false
-
-    archive_option: null
-
-    estimation:
-      prompt: "Estimated monthly Azure spend for small compute?"
-      default_value: 75
-      min_value: 25
-      max_value: 500
-      step: 25
-      unit_display: "$"
-      presets:
-        - label: "Part-time use"
-          value: 50
-          description: "~50% utilization"
-        - label: "Always-on"
-          value: 75
-          description: "Continuous small VM"
-        - label: "Multiple VMs"
-          value: 200
-          description: "Several small VMs"
-
-  - slug: azure-compute-medium
-    name: "Azure Compute - Medium"
-    category: compute
-    pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
-    deployment:
-      - cloud
-    pricing_url: "https://azure.microsoft.com/pricing/calculator/"
-    description: "Medium cloud VMs (~8 vCPU, 32GB RAM)"
-    long_description: |
-      Medium-tier Azure compute for standard workloads. You control your own
-      Azure resource group with full transparency.
-
-      **Typical instances:**
-      - D8as_v5, E8as_v5
-      - ~8 vCPU, 32GB RAM
-      - Analysis, development, moderate compute
-
-      Pass-through pricing with no markup.
-    documentation_url: "https://docs.northwinds.edu/azure"
-
-    comparison_features:
-      gpu_available:
-        value: none
-        detail: "See Azure Large for GPU VMs"
-      batch_jobs:
-        value: partial
-        detail: "Via Azure Batch or custom scheduling"
-      interactive:
-        value: full
-        detail: "SSH, Bastion, or portal access"
-      auto_scaling:
-        value: full
-        detail: "VM Scale Sets available"
-      cost_predictable:
-        value: partial
-        detail: "Usage-based; varies with activity"
-      beginner_friendly:
-        value: partial
-        detail: "Azure experience helpful; AD integrated"
-      high_tier_data:
-        value: full
-        detail: "With proper security config"
-      free_tier:
-        value: none
-        detail: "Pay for what you use"
-
-    cost_model:
-      type: unit
-      unit: "USD"
-      unit_label: "Dollars"
-      price: 1.00
-      billing_period: month
-      note: |
-        Pass-through Azure pricing (1:1 cost passthrough, no markup).
-        Reference rates: D8as_v5 ~$0.34/hr ($250/mo), E8as_v5 ~$0.45/hr ($330/mo).
-
-    subsidies:
-      - slug: azure-credits
-        name: "Azure Research Credits"
-        description: "Apply for Azure for Research credits (competitive)"
-        condition: "Apply at least 3 months before grant start"
-        discount_type: percent
-        discount_value: 50
-        auto_apply: false
-
-    archive_option: null
-
-    estimation:
-      prompt: "Estimated monthly Azure spend for medium compute?"
-      default_value: 300
-      min_value: 100
-      max_value: 2000
-      step: 50
-      unit_display: "$"
-      presets:
-        - label: "Part-time use"
-          value: 200
-          description: "~50% utilization"
-        - label: "Always-on"
-          value: 300
-          description: "Continuous medium VM"
-        - label: "Heavy use"
-          value: 800
-          description: "Multiple VMs or burst"
-
-  - slug: azure-compute-large
-    name: "Azure Compute - Large"
-    category: compute
-    pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
-    deployment:
-      - cloud
-    pricing_url: "https://azure.microsoft.com/pricing/calculator/"
-    description: "Large cloud VMs (~32 vCPU, 128GB RAM) or GPU instances"
-    long_description: |
-      Large-tier Azure compute for heavy workloads including GPU instances.
-      You control your own Azure resource group with full transparency.
-
-      **Typical instances:**
-      - D32as_v5, E32as_v5 (CPU)
-      - NC-series, ND-series (GPU)
-      - ~32+ vCPU, 128GB+ RAM, or GPU accelerators
-
-      Pass-through pricing with no markup. GPU VMs significantly more expensive.
-    documentation_url: "https://docs.northwinds.edu/azure"
-
-    comparison_features:
-      gpu_available:
-        value: full
-        detail: "NC/ND-series with NVIDIA GPUs"
-      batch_jobs:
-        value: partial
-        detail: "Via Azure Batch or custom scheduling"
-      interactive:
-        value: full
-        detail: "SSH, Bastion, or portal access"
-      auto_scaling:
-        value: full
-        detail: "VM Scale Sets available"
-      cost_predictable:
-        value: none
-        detail: "GPU costs vary significantly"
-      beginner_friendly:
-        value: none
-        detail: "Requires Azure + GPU expertise"
-      high_tier_data:
-        value: full
-        detail: "With proper security config"
-      free_tier:
-        value: none
-        detail: "Pay for what you use"
-
-    cost_model:
-      type: unit
-      unit: "USD"
-      unit_label: "Dollars"
-      price: 1.00
-      billing_period: month
-      note: |
-        Pass-through Azure pricing (1:1 cost passthrough, no markup).
-        Reference rates: D32as_v5 ~$1.35/hr ($990/mo), NC24ads_A100 ~$3.70/hr,
-        NC40ads_H100 ~$7/hr. GPU VMs run $2,700-5,000+/mo at full use.
-
-    subsidies:
-      - slug: azure-credits
-        name: "Azure Research Credits"
-        description: "Apply for Azure for Research credits (competitive)"
-        condition: "Apply at least 3 months before grant start"
-        discount_type: percent
-        discount_value: 50
-        auto_apply: false
-
-    archive_option: null
-
-    estimation:
-      prompt: "Estimated monthly Azure spend for large/GPU compute?"
-      default_value: 2000
-      min_value: 500
-      max_value: 25000
-      step: 500
-      unit_display: "$"
-      presets:
-        - label: "Large CPU only"
-          value: 1000
-          description: "D32as_v5 always-on (~32 vCPU)"
-        - label: "Single GPU (part-time)"
-          value: 2800
-          description: "NC24ads_A100 at ~50% utilization"
-        - label: "Single GPU (full-time)"
-          value: 5500
-          description: "NC24ads_A100 or NC40_H100 always-on"
-        - label: "Multi-GPU training"
-          value: 12000
-          description: "ND96_H100 (8×H100) at ~50%"
-
-  - slug: azure-storage-hot
-    name: "Azure Storage - Hot (Blob Hot)"
-    category: storage
-    deployment:
-      - cloud
-    pricing_url: "https://azure.microsoft.com/pricing/calculator/"
-    description: "Frequently accessed cloud storage"
-    long_description: |
-      Azure Blob Hot tier for frequently accessed data. Best for active
-      datasets, application data, and content distribution.
-
-      Pass-through pricing with no markup.
-    documentation_url: "https://docs.northwinds.edu/azure"
-
-    comparison_features:
-      hpc_mounted:
-        value: none
-        detail: "Blob storage; no POSIX mount"
-      high_throughput:
-        value: full
-        detail: "High concurrency; azcopy for bulk"
-      snapshots:
-        value: full
-        detail: "Soft delete and versioning"
-      collaboration:
-        value: partial
-        detail: "Azure AD or SAS tokens"
-      external_sharing:
-        value: full
-        detail: "SAS URLs; private endpoints"
-      large_files:
-        value: full
-        detail: "190TB max block blob"
-      high_tier_data:
-        value: full
-        detail: "With CMK and private endpoints"
-      free_allocation:
-        value: none
-        detail: "Pay for what you use"
-
-    cost_model:
-      type: unit
-      unit: "TB"
-      unit_label: "Terabyte"
-      price: 20.00
-      billing_period: month
-      note: "Pass-through Azure Blob Hot pricing (~$0.02/GB/month)."
-
-    subsidies: []
-
-    archive_option:
-      service_slug: azure-storage-archive
-      description: "Migrate to Archive tier for long-term retention."
-
-    estimation:
-      prompt: "How much hot storage do you need?"
-      default_value: 5
-      min_value: 0.5
-      max_value: 500
-      step: 5
-      unit_display: "TB"
-      presets:
-        - label: "Small"
-          value: 1
-          description: "Application data"
-        - label: "Medium"
-          value: 10
-          description: "Active datasets"
-        - label: "Large"
-          value: 50
-          description: "Data-intensive apps"
-
-  - slug: azure-storage-cold
-    name: "Azure Storage - Cold (Blob Cool)"
-    category: storage
-    deployment:
-      - cloud
-    pricing_url: "https://azure.microsoft.com/pricing/calculator/"
-    description: "Infrequently accessed cloud storage at reduced cost"
-    long_description: |
-      Azure Blob Cool tier for data accessed less than once per month.
-      Lower storage cost, higher retrieval cost.
-
-      Pass-through pricing with no markup.
-    documentation_url: "https://docs.northwinds.edu/azure"
-
-    comparison_features:
-      hpc_mounted:
-        value: none
-        detail: "Blob storage; no POSIX mount"
-      high_throughput:
-        value: partial
-        detail: "Retrieval fees apply"
-      snapshots:
-        value: full
-        detail: "Soft delete and versioning"
-      collaboration:
-        value: partial
-        detail: "Azure AD or SAS tokens"
-      external_sharing:
-        value: full
-        detail: "SAS URLs; private endpoints"
-      large_files:
-        value: full
-        detail: "190TB max block blob"
-      high_tier_data:
-        value: full
-        detail: "With CMK and private endpoints"
-      free_allocation:
-        value: none
-        detail: "Pay for what you use"
-
-    cost_model:
-      type: unit
-      unit: "TB"
-      unit_label: "Terabyte"
-      price: 10.00
-      billing_period: month
-      note: "Pass-through Azure Blob Cool pricing (~$0.01/GB/month). Retrieval fees apply."
-
-    subsidies: []
-
-    archive_option:
-      service_slug: azure-storage-archive
-      description: "Migrate to Archive tier for long-term retention."
-
-    estimation:
-      prompt: "How much cold storage do you need?"
-      default_value: 20
-      min_value: 1
-      max_value: 1000
-      step: 10
-      unit_display: "TB"
-      presets:
-        - label: "Small"
-          value: 10
-          description: "Backup data"
-        - label: "Medium"
-          value: 50
-          description: "Completed projects"
-        - label: "Large"
-          value: 200
-          description: "Large-scale archival"
-
-  - slug: azure-storage-archive
-    name: "Azure Storage - Archive (Blob Archive)"
-    category: storage
-    deployment:
-      - cloud
-    pricing_url: "https://azure.microsoft.com/pricing/calculator/"
-    description: "Long-term archival storage for compliance and retention"
-    long_description: |
-      Azure Blob Archive tier for data retention and compliance.
-      Lowest cost storage, retrieval takes hours.
-
-      Ideal for grant retention requirements (3-10+ years).
-      Pass-through pricing with no markup.
-    documentation_url: "https://docs.northwinds.edu/azure"
-
-    is_archive_tier: true
-
-    comparison_features:
-      hpc_mounted:
-        value: none
-        detail: "Archive storage; no direct access"
-      high_throughput:
-        value: none
-        detail: "Hours to rehydrate"
-      snapshots:
-        value: none
-        detail: "Write-once archival"
-      collaboration:
-        value: none
-        detail: "Archival only; no active sharing"
-      external_sharing:
-        value: none
-        detail: "Must rehydrate to share"
-      large_files:
-        value: full
-        detail: "No size limits"
-      high_tier_data:
-        value: full
-        detail: "Encryption maintained"
-      free_allocation:
-        value: none
-        detail: "Lowest cost tier"
-
-    cost_model:
-      type: unit
-      unit: "TB"
-      unit_label: "Terabyte"
-      price: 2.00
-      billing_period: month
-      note: "Pass-through Azure Archive (~$0.002/GB/month). Hours to rehydrate."
-
-    subsidies: []
-    archive_option: null
-
-    estimation:
-      prompt: "How much archive storage do you need for retention?"
-      default_value: 50
-      min_value: 5
-      max_value: 2000
-      step: 25
-      unit_display: "TB"
-      presets:
-        - label: "Small project"
-          value: 20
-          description: "3-year retention"
-        - label: "Medium project"
-          value: 100
-          description: "Standard grant retention"
-        - label: "Large project"
-          value: 500
-          description: "Data-intensive, long retention"
-
-  # =============================================================================
   # UNIVERSITY SERVICES (All Tiers)
   # =============================================================================
 
@@ -1597,8 +1141,8 @@ services:
       University-managed file server with automatic backups,
       campus-wide accessibility, and integration with university SSO.
       Suitable for collaborative projects and general research data.
-      Accessed over SMB - mapped network drives on Windows, mounts on
-      macOS and Linux. Campus network or VPN required.
+      Accessed over SMB or NFS with campus (Kerberos) sign-in - mounts on
+      Linux and macOS, and on the Windows instrument PCs. Campus network or VPN required.
     documentation_url: "https://docs.northwinds.edu/nwfiles"
 
     comparison_features:
@@ -1613,10 +1157,10 @@ services:
         detail: "Automatic backups included"
       collaboration:
         value: full
-        detail: "AD groups; easy desktop mount"
+        detail: "Campus groups; easy desktop mount"
       external_sharing:
         value: none
-        detail: "Campus only; use Globus for external"
+        detail: "Campus only; use Fauxbus for external"
       large_files:
         value: partial
         detail: "Better suited for moderate sizes"
@@ -1644,7 +1188,7 @@ services:
         auto_apply: true
 
     archive_option:
-      service_slug: aws-storage-archive
+      service_slug: stratusquo-storage-archive
       description: |
         At grant end, data can be migrated to cloud archive storage
         for long-term retention.
@@ -1667,18 +1211,22 @@ services:
           value: 20
           description: "Large datasets, many collaborators"
 
-  - slug: onedrive
-    fa_exempt: true  # Included with institutional M365
-    name: "OneDrive for Business"
+  - slug: owncloud
+    fa_exempt: true  # Campus service, included with your university account
+    name: "ownCloud"
     category: storage
     deployment:
-      - cloud
-    description: "Cloud storage included with university Microsoft 365"
+      - on-prem
+    tech:
+      - "ownCloud"
+    description: "File sync and share, run on campus, included with your university account"
     long_description: |
-      OneDrive cloud storage included with your university account.
+      ownCloud file sync and share, run by Northwinds on campus and included
+      with your university account. Sync files across your devices, share
+      folders with your team, and send links to outside collaborators.
       First 1TB is included at no cost. Additional storage is available
-      but priced significantly higher than research storage options.
-    documentation_url: "https://docs.northwinds.edu/onedrive"
+      but priced well above research storage, to keep big data where it belongs.
+    documentation_url: "https://docs.northwinds.edu/owncloud"
 
     comparison_features:
       hpc_mounted:
@@ -1692,7 +1240,7 @@ services:
         detail: "Version history included"
       collaboration:
         value: full
-        detail: "Easy M365 sharing"
+        detail: "Easy folder and link sharing"
       external_sharing:
         value: full
         detail: "Shareable links with controls"
@@ -1701,7 +1249,7 @@ services:
         detail: "Not suited for large datasets"
       high_tier_data:
         value: full
-        detail: "M365 BAA in place"
+        detail: "Runs on campus under Northwinds controls"
       free_allocation:
         value: full
         detail: "1TB included free"
@@ -1717,7 +1265,7 @@ services:
     subsidies:
       - slug: included-storage
         name: "Included Storage"
-        description: "1TB included with university Microsoft 365 account"
+        description: "1TB included with your university account"
         condition: null
         discount_type: free_units
         discount_value: 1.0
@@ -1725,9 +1273,9 @@ services:
 
     acknowledgment:
       required: true
-      title: "OneDrive Storage Limitations"
+      title: "ownCloud Storage Limitations"
       message: |
-        OneDrive is convenient for personal and small collaborative use,
+        ownCloud is convenient for personal and small collaborative use,
         but has important limitations for research data management.
       items:
         - "Storage beyond 1TB is very expensive ($40/TB/month)"
@@ -1739,7 +1287,7 @@ services:
     archive_option: null
 
     estimation:
-      prompt: "How much OneDrive storage do you need?"
+      prompt: "How much ownCloud storage do you need?"
       default_value: 0.5
       min_value: 0.1
       max_value: 5
@@ -1846,22 +1394,26 @@ services:
           value: 5
           description: "Individual notebooks per team member"
 
-  - slug: azure-openai
+  - slug: stratusquo-ai
     fa_exempt: true  # Internal institutional service
-    name: "Azure AI Foundry"
+    name: "StratusQuo AI (Thought Bubble)"
     category: api
     pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
-    pricing_url: "https://azure.microsoft.com/pricing/calculator/"
-    description: "Managed access to many foundation models (GPT, o-series, Llama, Mistral, Phi, embeddings) inside the university's Azure tenant"
+    tech:
+      - "StratusQuo"
+    description: "Managed access to many foundation models (commercial and open, plus embeddings) in the university's StratusQuo project"
     long_description: |
-      Institutional Azure AI Foundry deployment offering a catalog of approved
-      foundation models — OpenAI (GPT-4o, o-series) plus open models such as
-      Llama, Mistral, and Phi — through a single endpoint. Data stays in the
-      university's Azure tenant and is not used to train the models. Approved for
-      high-risk (L3) projects under the institutional BAA, subject to review.
-    documentation_url: "https://docs.northwinds.edu/azure-ai"
+      Thought Bubble, StratusQuo's hosted model service, set up for Northwinds
+      with a catalog of approved foundation models — commercial models plus
+      open models such as Llama, Mistral, and Qwen — behind a single endpoint.
+      Data stays in the university's StratusQuo project and is not used to
+      train the models. Approved for high-risk (L3) projects under the
+      StratusQuo data processing agreement (DPA), subject to review.
+
+      *StratusQuo is a fictional provider; prices are illustrative.*
+    documentation_url: "https://docs.northwinds.edu/stratusquo-ai"
 
     cost_model:
       type: unit
@@ -1969,7 +1521,6 @@ services:
     deployment:
       - on-prem
       - cloud
-    pricing_url: "https://azure.microsoft.com/pricing/calculator/"
     description: "Entry-level virtual desktop (4 vCPU, 16GB RAM) with daily backups"
 
     comparison_features:
@@ -2000,14 +1551,15 @@ services:
 
     long_description: |
       Silver tier Research Virtual Desktop provides a dedicated Windows or Linux
-      VM on our Azure Local cluster. Includes 4 vCPU, 16GB RAM, and 100GB OS disk.
+      VM on our campus Proxmox cluster. Includes 4 vCPU, 16GB RAM, and 100GB OS disk.
       Memory is dynamic, scaling up to 64GB by default and 128GB on request, so the
       desktop can stretch to meet bursty workloads. Ideal for general research
       computing, document processing, and light analysis. Each VDI node connects to
       the NWFiles storage fabric over multiple 25 Gbps links - about 25x the 1 GbE
       wired to most offices and labs - which keeps data-heavy work fast even when
       your tools only run on Windows. All VDI tiers include automated daily backups
-      with 30-day retention, Azure AD authentication, and optional domain join.
+      with 30-day retention, campus sign-in with MFA, and optional enrollment
+      in the campus directory.
     documentation_url: "https://docs.northwinds.edu/vdi"
 
     cost_model:
@@ -2042,7 +1594,6 @@ services:
     deployment:
       - on-prem
       - cloud
-    pricing_url: "https://azure.microsoft.com/pricing/calculator/"
     description: "Mid-tier virtual desktop (8 vCPU, 32GB RAM) with daily backups"
 
     comparison_features:
@@ -2073,14 +1624,14 @@ services:
 
     long_description: |
       Gold tier Research Virtual Desktop provides a dedicated Windows or Linux
-      VM on our Azure Local cluster. Includes 8 vCPU, 32GB RAM, and 200GB OS disk.
+      VM on our campus Proxmox cluster. Includes 8 vCPU, 32GB RAM, and 200GB OS disk.
       Memory is dynamic, scaling up to 64GB by default and 128GB on request. Suited
       for moderate computational work, statistical analysis, and development. Like
       every VDI node, it reaches the NWFiles storage fabric over multiple 25 Gbps
       links - roughly 25x faster than the 1 GbE found in most offices and labs - so
       processing large datasets stays quick even when Windows is required. All VDI
-      tiers include automated daily backups with 30-day retention, Azure AD
-      authentication, and optional domain join.
+      tiers include automated daily backups with 30-day retention, campus
+      sign-in with MFA, and optional enrollment in the campus directory.
     documentation_url: "https://docs.northwinds.edu/vdi"
 
     cost_model:
@@ -2115,7 +1666,6 @@ services:
     deployment:
       - on-prem
       - cloud
-    pricing_url: "https://azure.microsoft.com/pricing/calculator/"
     description: "High-performance virtual desktop (16 vCPU, 64GB RAM) with daily backups"
 
     comparison_features:
@@ -2146,14 +1696,15 @@ services:
 
     long_description: |
       Platinum tier Research Virtual Desktop provides a dedicated Windows or Linux
-      VM on our Azure Local cluster. Includes 16 vCPU, 64GB RAM, and 500GB OS disk.
+      VM on our campus Proxmox cluster. Includes 16 vCPU, 64GB RAM, and 500GB OS disk.
       Memory is dynamic, running at 64GB by default and expandable to 128GB on
       request for the most demanding sessions. Designed for memory-intensive
       workloads, large dataset analysis, and complex development environments. Each
       VDI node links to the NWFiles storage fabric over multiple 25 Gbps connections
       - about 25x the 1 GbE most offices and labs have - so even large Windows-bound
       datasets move and process fast. All VDI tiers include automated daily backups
-      with 30-day retention, Azure AD authentication, and optional domain join.
+      with 30-day retention, campus sign-in with MFA, and optional enrollment
+      in the campus directory.
     documentation_url: "https://docs.northwinds.edu/vdi"
 
     cost_model:
@@ -2230,17 +1781,17 @@ services:
     estimation: null
 
   - slug: web-hosting
-    # Note: Web hosting uses Azure but is pass-through; F&A may apply depending on structure
+    # Note: Web hosting runs on StratusQuo (fictional) and is pass-through; F&A applies
     name: "Research Web Hosting"
     category: environment
     deployment:
-      - on-prem
-    description: "Managed web application hosting on Azure with CI/CD pipelines"
+      - cloud
+    description: "Managed web application hosting on StratusQuo with GitLab CI/CD pipelines"
 
     comparison_features:
       dedicated_resources:
         value: partial
-        detail: "Container Apps; scales automatically"
+        detail: "Managed containers; scales automatically"
       gui_desktop:
         value: none
         detail: "Web apps only; no desktop"
@@ -2258,17 +1809,20 @@ services:
         detail: "Auto-scaling included"
       preconfigured_software:
         value: partial
-        detail: "Container Apps + PostgreSQL"
+        detail: "Containers + PostgreSQL"
       cost_predictable:
         value: partial
         detail: "Usage-based; varies with traffic"
 
     long_description: |
-      Host research web applications, databases, and APIs on our managed Azure
-      platform. Standard deployments include Azure DevOps for CI/CD, Container
-      Apps for application hosting, and managed PostgreSQL. Other Azure services
-      (Cosmos DB, Functions, Storage, etc.) available upon request. Our team
-      provides pipeline setup support and ongoing infrastructure management.
+      Host research web applications, databases, and APIs on our managed
+      StratusQuo platform. Standard deployments use the campus GitLab for CI/CD,
+      StratusQuo Containers (Cargo Cumulus) for application hosting, and managed
+      PostgreSQL (Reservoir). Object storage and other StratusQuo services are
+      available on request. Our team provides pipeline setup support and
+      ongoing infrastructure management.
+
+      *StratusQuo is a fictional provider; prices are illustrative.*
     documentation_url: "https://docs.northwinds.edu/web-hosting"
 
     cost_model:
@@ -2278,8 +1832,8 @@ services:
       price: 1.00
       billing_period: month
       note: |
-        Pass-through Azure pricing (1:1 cost passthrough, no markup).
-        Typical costs: Static site ~$25/mo, Container App ~$50-100/mo,
+        Pass-through StratusQuo pricing (1:1 cost passthrough, no markup).
+        Illustrative typical costs: Static site ~$25/mo, Container App ~$50-100/mo,
         PostgreSQL ~$50-200/mo. Full stack apps typically $150-400/mo.
         Includes pipeline setup consultation.
 
@@ -2287,7 +1841,7 @@ services:
     archive_option: null
 
     estimation:
-      prompt: "Estimated monthly Azure spend for your application?"
+      prompt: "Estimated monthly StratusQuo spend for your application?"
       default_value: 100
       min_value: 25
       max_value: 2000
@@ -2392,7 +1946,6 @@ services:
     category: environment
     deployment:
       - cloud
-    pricing_url: "https://azure.microsoft.com/pricing/calculator/"
     description: "Dedicated Jupyter environment for sensitive data (L3/High tier)"
 
     comparison_features:
@@ -2431,7 +1984,7 @@ services:
       - Full control over packages and configurations
       - Daily backups with 30-day retention
       - Isolated network environment
-      - Azure AD authentication with MFA
+      - Campus sign-in with MFA
 
       **Use cases:**
       - Analysis of sensitive research data

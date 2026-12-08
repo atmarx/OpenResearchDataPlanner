@@ -139,8 +139,8 @@ workflows:
           - "fre"
         icon: "file-check"
         details: |
-          For cloud services (AWS, Azure, GCP), we verify our existing
-          BAA covers your use case. For new vendors, this may require
+          For cloud services (StratusQuo), we verify the BAA terms in our
+          existing agreement cover your use case. For new vendors, this may require
           additional agreements.
 
       - step: "Environment setup"

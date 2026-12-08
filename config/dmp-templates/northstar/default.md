@@ -1,7 +1,7 @@
 ## Research Data Storage and Management (NorthStar)
 
 Research data will be stored on {{institution.name}}'s NorthStar research data
-platform — governed, Globus-connected storage on the institution's iRODS-managed
+platform — governed, Fauxbus-connected (Globus-compatible) storage on the institution's iRODS-managed
 array — in a dedicated project scope created for this award.
 
 **Storage Allocation:**
@@ -40,7 +40,7 @@ without the investigator's explicit, recorded decision. Every disposition is
 logged with the authority under which it was taken.
 
 **Data Sharing and Public Access:**
-Datasets are shared with external collaborators via Globus high-performance
+Datasets are shared with external collaborators via Fauxbus high-performance
 transfer with integrity verification. When data is ready for public release, the
 platform's publication workflow mints a DOI, applies an institutionally-reviewed
 open license, generates a checksummed manifest, and registers the dataset in the

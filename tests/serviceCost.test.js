@@ -25,23 +25,23 @@ function bySlug() {
 }
 
 describe('service cost engine — real services.yaml schema (regression guard)', () => {
-  it('unit storage applies price AND the free allocation (globus-storage)', () => {
-    const s = svc('globus-storage') // $3.50/TB, first 0.5 TB free
+  it('unit storage applies price AND the free allocation (northstar)', () => {
+    const s = svc('northstar') // $3.50/TB, first 0.5 TB free
     const { monthly, annual } = computeServiceCost(s.cost_model, s.subsidies, 10)
     expect(monthly).toBeCloseTo(33.25, 2) // (10 - 0.5) * 3.50
     expect(annual).toBeCloseTo(399, 2)
   })
 
-  it('exposes the free-allocation split for per-item display (globus-storage)', () => {
-    const s = svc('globus-storage') // first 0.5 TB free
+  it('exposes the free-allocation split for per-item display (northstar)', () => {
+    const s = svc('northstar') // first 0.5 TB free
     const r = computeServiceCost(s.cost_model, s.subsidies, 10)
     expect(r.freeUnits).toBeCloseTo(0.5, 3)
     expect(r.billable).toBeCloseTo(9.5, 3)
     expect(typeof r.unitLabel).toBe('string')
   })
 
-  it('a request under the free floor costs $0 (onedrive, 1 TB included)', () => {
-    const s = svc('onedrive') // $40/TB, first 1 TB free
+  it('a request under the free floor costs $0 (owncloud, 1 TB included)', () => {
+    const s = svc('owncloud') // $40/TB, first 1 TB free
     expect(computeServiceCost(s.cost_model, s.subsidies, 0.5).monthly).toBe(0)
     expect(computeServiceCost(s.cost_model, s.subsidies, 2).monthly).toBeCloseTo(40, 2)
   })
@@ -69,19 +69,19 @@ describe('service cost engine — real services.yaml schema (regression guard)',
 })
 
 describe('computeServiceCost — opt-in subsidy (optional 4th arg)', () => {
-  it('an opt-in percent subsidy equals the manual monthly * (1 - v/100) (aws-compute-small)', () => {
-    const s = svc('aws-compute-small') // $1/USD, aws-credits = 50% off, auto_apply:false
+  it('an opt-in percent subsidy equals the manual monthly * (1 - v/100) (stratusquo-compute-small)', () => {
+    const s = svc('stratusquo-compute-small') // $1/USD, stratusquo-credits = 50% off, auto_apply:false
     const base = computeServiceCost(s.cost_model, s.subsidies, 100).monthly
     expect(base).toBeCloseTo(100, 6) // not auto-applied, so the 3-arg path is untouched
 
-    const r = computeServiceCost(s.cost_model, s.subsidies, 100, { selectedSubsidySlug: 'aws-credits' })
+    const r = computeServiceCost(s.cost_model, s.subsidies, 100, { selectedSubsidySlug: 'stratusquo-credits' })
     expect(r.monthly).toBeCloseTo(base * (1 - 50 / 100), 6)
     expect(r.monthly).toBeCloseTo(50, 6)
     expect(r.breakdown.some((b) => /off/i.test(b.label))).toBe(true) // a discount line was pushed
   })
 
-  it('a 3-arg call is byte-identical to a 4-arg call with selectedSubsidySlug:null (globus-storage)', () => {
-    const s = svc('globus-storage')
+  it('a 3-arg call is byte-identical to a 4-arg call with selectedSubsidySlug:null (northstar)', () => {
+    const s = svc('northstar')
     const three = computeServiceCost(s.cost_model, s.subsidies, 10)
     const fourNull = computeServiceCost(s.cost_model, s.subsidies, 10, { selectedSubsidySlug: null })
     expect(fourNull).toEqual(three) // deep equal incl. breakdown — the new param is a no-op
@@ -112,12 +112,12 @@ describe('computeServiceLineItem — grant + archive line item', () => {
     expect(li.total).toBeCloseTo(li.grant, 6) // total = grant when there is no archive
   })
 
-  it('threads the opt-in subsidy into the line-item monthly (aws-compute-small)', () => {
-    const service = svc('aws-compute-small')
-    const without = computeServiceLineItem(service, { service_slug: 'aws-compute-small', estimate: 100 }, {
+  it('threads the opt-in subsidy into the line-item monthly (stratusquo-compute-small)', () => {
+    const service = svc('stratusquo-compute-small')
+    const without = computeServiceLineItem(service, { service_slug: 'stratusquo-compute-small', estimate: 100 }, {
       grantMonths: 12, retentionYears: 5, resolveService: (slug) => bySlug()[slug]
     })
-    const withOptIn = computeServiceLineItem(service, { service_slug: 'aws-compute-small', estimate: 100, use_subsidy: 'aws-credits' }, {
+    const withOptIn = computeServiceLineItem(service, { service_slug: 'stratusquo-compute-small', estimate: 100, use_subsidy: 'stratusquo-credits' }, {
       grantMonths: 12, retentionYears: 5, resolveService: (slug) => bySlug()[slug]
     })
     expect(without.monthly).toBeCloseTo(100, 6)
@@ -152,7 +152,7 @@ describe('computeServiceLineItem — grant + archive line item', () => {
   })
 
   it('reads archive_estimate verbatim — no archive when the user committed none', () => {
-    const service = svc('hpc-storage') // has archive_option -> aws-storage-archive
+    const service = svc('hpc-storage') // has archive_option -> stratusquo-storage-archive
     const li = computeServiceLineItem(service, { service_slug: 'hpc-storage', estimate: 10 }, {
       grantMonths: 12, retentionYears: 5, resolveService: (slug) => bySlug()[slug]
     })
@@ -193,13 +193,13 @@ describe('computeEstimate — full budget roll-up', () => {
 })
 
 describe('computeFanda — F&A skips fa_exempt services', () => {
-  it('charges F&A only on non-exempt services (hpc-compute exempt, aws-compute-small not)', () => {
+  it('charges F&A only on non-exempt services (hpc-compute exempt, stratusquo-compute-small not)', () => {
     expect(svc('hpc-compute').fa_exempt).toBe(true)
-    expect(svc('aws-compute-small').fa_exempt).toBeFalsy()
+    expect(svc('stratusquo-compute-small').fa_exempt).toBeFalsy()
 
     const items = [
       { service: 'hpc-compute', monthlyEstimate: 1000, annualEstimate: 12000 },
-      { service: 'aws-compute-small', monthlyEstimate: 500, annualEstimate: 6000 }
+      { service: 'stratusquo-compute-small', monthlyEstimate: 500, annualEstimate: 6000 }
     ]
     const f = computeFanda(items, bySlug(), 0.54)
     expect(f.baseAnnual).toBe(6000)

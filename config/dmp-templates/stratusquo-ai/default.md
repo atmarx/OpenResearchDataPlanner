@@ -1,7 +1,7 @@
 ## AI/ML Services
 
-This project will utilize {{institution.name}}'s Azure AI Foundry
-deployment for natural language processing and AI-powered analysis.
+This project will utilize {{institution.name}}'s StratusQuo AI
+(Thought Bubble) deployment for natural language processing and AI-powered analysis.
 
 **Service Allocation:**
 - Estimated usage: {{number service.estimate}} million tokens per month
@@ -9,7 +9,7 @@ deployment for natural language processing and AI-powered analysis.
 - Estimated cost: {{currency service.total_cost}}
 
 **Data Handling:**
-- All API calls processed through the university's Azure tenant
+- All API calls processed through the university's StratusQuo project
 - Data does not leave the institutional cloud boundary
 - No data retained by the AI service after processing
 - Prompts and completions are not used for model training
@@ -20,13 +20,13 @@ deployment for natural language processing and AI-powered analysis.
 {{/if}}
 
 **Available Models:**
-- OpenAI GPT-4o and o-series models for complex reasoning tasks
-- Smaller, faster models (e.g., GPT-4o mini) for high-volume, lower-complexity tasks
-- Open models (Llama, Mistral, Phi) where a project prefers them
+- Commercial frontier models for complex reasoning tasks
+- Smaller, faster models for high-volume, lower-complexity tasks
+- Open models (Llama, Mistral, Qwen) where a project prefers them
 - Text embedding models for semantic search and RAG applications
 
 **Access Control:**
-Access to the Azure AI Foundry deployment requires:
+Access to the StratusQuo AI deployment requires:
 - Active university credentials
 - Project-specific API key allocation
 - Acceptance of acceptable use policy

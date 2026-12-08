@@ -15,7 +15,7 @@ Jupyter environment on VDI infrastructure approved for sensitive data.
 - Full control over packages and configurations
 - Daily automated backups with 30-day retention
 - Isolated network environment
-- Azure AD authentication with MFA
+- Campus sign-in with MFA
 
 {{#if service.notes}}
 **Notes:**
@@ -36,5 +36,5 @@ folders) accessible from the dedicated environment.
 
 **Access:**
 Each dedicated JupyterHub environment is isolated per project. Access
-requires Azure AD authentication with multi-factor authentication enabled.
+requires campus single sign-on with multi-factor authentication enabled.
 PIs authorize team member access to project environments.

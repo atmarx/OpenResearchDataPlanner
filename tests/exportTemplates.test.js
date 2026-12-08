@@ -36,7 +36,7 @@ describe('token templates print a real grant-period total', () => {
     tier: { name: 'Internal' },
     service: { estimate: 5, total_estimate: 5 * 36, monthly_cost: 10, total_cost: 360 }
   }
-  for (const file of ['dmp-templates/azure-openai/default.md', 'dmp-templates/azure-openai/high.md', 'dmp-templates/librechat/default.md']) {
+  for (const file of ['dmp-templates/stratusquo-ai/default.md', 'dmp-templates/stratusquo-ai/high.md', 'dmp-templates/librechat/default.md']) {
     it(file, () => {
       const out = Handlebars.compile(read(file))(ctx)
       expect(out).toMatch(/Grant period total: 180 million tokens/)

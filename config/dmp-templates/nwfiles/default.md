@@ -28,5 +28,5 @@ migrated to archival storage:
 {{/if}}
 
 **Access Control:**
-Access is managed through university Active Directory groups. The PI
+Access is managed through campus directory groups. The PI
 can manage group membership through the IT self-service portal.

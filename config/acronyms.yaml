@@ -163,7 +163,7 @@ acronyms:
     examples:
       - "Raw sequencing data after analysis is complete"
       - "Grant retention requirements (keep for 7 years)"
-    related: ["active storage", "Glacier", "cold storage"]
+    related: ["active storage", "Permafrost", "cold storage"]
     category: "storage"
 
   - term: "snapshot"
@@ -179,18 +179,37 @@ acronyms:
     related: ["backup", "version control"]
     category: "storage"
 
-  - term: "Globus"
+  - term: "Fauxbus"
     expansion: null
-    short_def: "Fast, reliable research data transfer"
+    short_def: "Northwinds' Globus-compatible transfer endpoint"
     long_def: |
-      Globus is a data transfer service designed for research. It handles
-      large file transfers reliably, resuming automatically if interrupted.
-      It's the recommended way to move data to/from HPC systems and
-      between institutions.
+      Globus is the research world's standard data transfer service. A
+      fictional university can't hold a Globus subscription, so Northwinds
+      runs Fauxbus, an open-source implementation of the Globus API. Tools
+      and scripts written for Globus work with it unmodified.
+
+      At a real institution, read "Fauxbus" as "Globus."
     examples:
       - "Transferring 10 TB of sequencing data"
       - "Sharing data with collaborators at other universities"
-    related: ["data transfer", "research storage"]
+    related: ["data transfer", "research storage", "StratusQuo"]
+    category: "tools"
+
+  - term: "StratusQuo"
+    expansion: null
+    short_def: "Northwinds' cloud provider (fictional)"
+    long_def: |
+      StratusQuo is a made-up cloud provider, run by the equally made-up
+      Foggy Bottom Server Co. Northwinds rents its cloud compute, storage,
+      and hosted AI models from StratusQuo, so this demo can show realistic
+      cloud cost lines without naming a real vendor.
+
+      Its prices here are illustrative. At a real institution, substitute
+      your own cloud provider and its current price list.
+    examples:
+      - "StratusQuo Compute for burst or GPU workloads"
+      - "Permafrost archive storage for post-grant retention"
+    related: ["cloud", "BAA", "cold storage"]
     category: "tools"
 
   - term: "GPFS"
@@ -252,8 +271,8 @@ acronyms:
       ensures the vendor will appropriately safeguard the information.
 
       Before storing PHI on any service, verify a BAA is in place.
-      Cloud providers (AWS, Azure) have institutional BAAs; check with
-      Research IT.
+      Our cloud provider (StratusQuo) offers BAA terms under its data
+      processing agreement; check with Research IT.
     related: ["HIPAA", "PHI"]
     category: "compliance"
 
