@@ -1,8 +1,8 @@
-## Collaborative Writing (Overleaf)
+## Collaborative Writing (Overleaf Community Edition)
 
 Manuscripts, reports, and proposals arising from this project will be
-written in Overleaf, a collaborative LaTeX editor that {{institution.name}}
-runs on campus.
+written in Overleaf Community Edition, an open-source collaborative LaTeX
+editor that {{institution.name}} runs on campus.
 
 **Allocation:**
 - Writing projects: {{number service.estimate}}

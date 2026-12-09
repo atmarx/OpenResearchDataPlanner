@@ -2454,16 +2454,17 @@ services:
 
   - slug: overleaf
     fa_exempt: true  # Campus service, no per-user cost
-    name: "Overleaf"
+    name: "Overleaf Community Edition"
     category: research-tools
     deployment:
       - on-prem
     tech:
       - "Overleaf"
-    description: "Collaborative LaTeX writing for papers, proposals, and theses, run on campus"
+    description: "Open-source collaborative LaTeX editor, run on campus"
     long_description: |
-      Overleaf is a browser-based LaTeX editor for writing papers, grant
-      proposals, and theses together. Northwinds runs it on campus: sign in
+      Overleaf Community Edition is the open-source release of Overleaf, a
+      browser-based LaTeX editor for writing papers, grant proposals, and
+      theses together. Northwinds runs it on campus: sign in
       with your Northwinds account, start from a journal or thesis template,
       and edit alongside your co-authors with the compiled PDF beside you.
 

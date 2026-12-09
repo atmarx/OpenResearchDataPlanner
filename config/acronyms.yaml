@@ -748,9 +748,9 @@ acronyms:
     expansion: null
     short_def: "Collaborative LaTeX editor for papers and proposals"
     long_def: |
-      Overleaf is an open-source, browser-based editor for writing LaTeX
-      documents with co-authors in real time. Northwinds runs it on campus
-      for papers, grant proposals, and theses.
+      Overleaf is a browser-based editor for writing LaTeX documents with
+      co-authors in real time. Northwinds runs the open-source Community
+      Edition on campus for papers, grant proposals, and theses.
     examples:
       - "Co-writing a journal article with a collaborator at another university"
       - "Drafting a dissertation from the university thesis template"
