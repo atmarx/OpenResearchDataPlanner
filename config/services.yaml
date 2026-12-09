@@ -1439,7 +1439,7 @@ services:
         detail: "4 vCPU, 16GB RAM guaranteed"
       gui_desktop:
         value: full
-        detail: "Windows or Linux desktop"
+        detail: "Linux desktop (GNOME or KDE)"
       web_accessible:
         value: full
         detail: "Browser-based access"
@@ -1460,16 +1460,18 @@ services:
         detail: "$75/month fixed"
 
     long_description: |
-      Silver tier Research Virtual Desktop provides a dedicated Windows or Linux
-      VM on our campus Proxmox cluster. Includes 4 vCPU, 16GB RAM, and 100GB OS disk.
+      Silver tier Research Virtual Desktop provides a dedicated Linux desktop
+      on our campus Proxmox cluster. Includes 4 vCPU, 16GB RAM, and 100GB OS disk.
       Memory is dynamic, scaling up to 64GB by default and 128GB on request, so the
       desktop can stretch to meet bursty workloads. Ideal for general research
       computing, document processing, and light analysis. Each VDI node connects to
       the NWFiles storage fabric over multiple 25 Gbps links - about 25x the 1 GbE
-      wired to most offices and labs - which keeps data-heavy work fast even when
-      your tools only run on Windows. All VDI tiers include automated daily backups
-      with 30-day retention, campus sign-in with MFA, and optional enrollment
-      in the campus directory.
+      wired to most offices and labs - which keeps data-heavy work fast. All VDI
+      tiers include automated daily backups with 30-day retention, campus sign-in
+      with MFA, and optional enrollment in the campus directory.
+      When the campus cluster is full, new desktops spill over to StratusQuo at
+      the same monthly price and move back when room opens up. Regulated (L3)
+      desktops stay on campus.
     documentation_url: "https://docs.northwinds.edu/vdi"
 
     cost_model:
@@ -1512,7 +1514,7 @@ services:
         detail: "8 vCPU, 32GB RAM guaranteed"
       gui_desktop:
         value: full
-        detail: "Windows or Linux desktop"
+        detail: "Linux desktop (GNOME or KDE)"
       web_accessible:
         value: full
         detail: "Browser-based access"
@@ -1533,15 +1535,18 @@ services:
         detail: "$150/month fixed"
 
     long_description: |
-      Gold tier Research Virtual Desktop provides a dedicated Windows or Linux
-      VM on our campus Proxmox cluster. Includes 8 vCPU, 32GB RAM, and 200GB OS disk.
+      Gold tier Research Virtual Desktop provides a dedicated Linux desktop
+      on our campus Proxmox cluster. Includes 8 vCPU, 32GB RAM, and 200GB OS disk.
       Memory is dynamic, scaling up to 64GB by default and 128GB on request. Suited
       for moderate computational work, statistical analysis, and development. Like
       every VDI node, it reaches the NWFiles storage fabric over multiple 25 Gbps
       links - roughly 25x faster than the 1 GbE found in most offices and labs - so
-      processing large datasets stays quick even when Windows is required. All VDI
-      tiers include automated daily backups with 30-day retention, campus
-      sign-in with MFA, and optional enrollment in the campus directory.
+      processing large datasets stays quick. All VDI tiers include automated daily
+      backups with 30-day retention, campus sign-in with MFA, and optional
+      enrollment in the campus directory.
+      When the campus cluster is full, new desktops spill over to StratusQuo at
+      the same monthly price and move back when room opens up. Regulated (L3)
+      desktops stay on campus.
     documentation_url: "https://docs.northwinds.edu/vdi"
 
     cost_model:
@@ -1584,7 +1589,7 @@ services:
         detail: "16 vCPU, 64GB RAM guaranteed"
       gui_desktop:
         value: full
-        detail: "Windows or Linux desktop"
+        detail: "Linux desktop (GNOME or KDE)"
       web_accessible:
         value: full
         detail: "Browser-based access"
@@ -1605,16 +1610,19 @@ services:
         detail: "$300/month fixed"
 
     long_description: |
-      Platinum tier Research Virtual Desktop provides a dedicated Windows or Linux
-      VM on our campus Proxmox cluster. Includes 16 vCPU, 64GB RAM, and 500GB OS disk.
+      Platinum tier Research Virtual Desktop provides a dedicated Linux desktop
+      on our campus Proxmox cluster. Includes 16 vCPU, 64GB RAM, and 500GB OS disk.
       Memory is dynamic, running at 64GB by default and expandable to 128GB on
       request for the most demanding sessions. Designed for memory-intensive
       workloads, large dataset analysis, and complex development environments. Each
       VDI node links to the NWFiles storage fabric over multiple 25 Gbps connections
-      - about 25x the 1 GbE most offices and labs have - so even large Windows-bound
-      datasets move and process fast. All VDI tiers include automated daily backups
-      with 30-day retention, campus sign-in with MFA, and optional enrollment
-      in the campus directory.
+      - about 25x the 1 GbE most offices and labs have - so even large datasets
+      move and process fast. All VDI tiers include automated daily backups with
+      30-day retention, campus sign-in with MFA, and optional enrollment in the
+      campus directory.
+      When the campus cluster is full, new desktops spill over to StratusQuo at
+      the same monthly price and move back when room opens up. Regulated (L3)
+      desktops stay on campus.
     documentation_url: "https://docs.northwinds.edu/vdi"
 
     cost_model:

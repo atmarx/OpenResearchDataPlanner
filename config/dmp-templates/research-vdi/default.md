@@ -1,7 +1,9 @@
 ## Research Virtual Desktop
 
 Research activities will utilize {{institution.name}}'s Research VDI service,
-providing dedicated virtual desktops on the campus Proxmox cluster.
+providing dedicated Linux desktops on the campus Proxmox cluster. When campus
+capacity is full, new desktops spill over to StratusQuo, the university's cloud
+partner, at the same price.
 
 **Resource Allocation:**
 - Virtual desktops: {{number service.estimate}}
@@ -9,10 +11,10 @@ providing dedicated virtual desktops on the campus Proxmox cluster.
 - Grant period cost: {{currency service.total_cost}}
 
 **Features:**
-- Dedicated Windows or Linux VM per user
+- Dedicated Linux desktop per user
 - Daily automated backups with 30-day retention
 - Campus sign-in with MFA
-- Optional domain join for managed environments
+- Optional enrollment in the campus directory
 - Accessible from campus and VPN
 
 {{#if service.notes}}

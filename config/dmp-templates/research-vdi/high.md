@@ -9,6 +9,7 @@ with enhanced security controls for sensitive data.
 - Grant period cost: {{currency service.total_cost}}
 
 **Security Controls:**
+- Desktops run on the campus cluster only; they never spill over to the cloud
 - Encryption at rest for all VM disks
 - Campus sign-in with MFA required for all access
 - Daily automated backups with 30-day retention

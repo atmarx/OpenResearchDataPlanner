@@ -560,7 +560,7 @@ software:
       - filter: "campus"
     script_notes: |
       - "These are already paid for by the university"
-      - Big ones: MATLAB, Mathematica, ANSYS, Stata, SPSS, NVivo
+      - Big ones: MATLAB, Mathematica, ANSYS, Stata, SPSS
       - Where to use them: "Check availability by platform (HPC, VDI, local)"
       - Not on the list? "We may be able to add campus licenses for high-demand tools"
 
@@ -583,7 +583,7 @@ disciplines:
     script_notes: |
       - "You don't need to be a programmer to use research computing"
       - Common needs: Storage for digitized materials, text analysis tools
-      - Typical project: "5TB storage for 3 years + VDI access for NVivo"
+      - Typical project: "5TB storage for 3 years + VDI access for qualitative coding"
       - Cost reality: "Most humanities projects are under $2,000/year"
       - Success stories: "Dr. Pallish's digital humanities project..."
 

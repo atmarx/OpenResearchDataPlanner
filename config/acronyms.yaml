@@ -104,7 +104,7 @@ acronyms:
 
   - term: "VDI"
     expansion: "Virtual Desktop Infrastructure"
-    short_def: "Remote Windows/Linux desktops"
+    short_def: "Remote Linux desktops"
     long_def: |
       VDI provides remote access to dedicated virtual machines with full
       desktop environments. Unlike HPC, VDI gives you a persistent machine

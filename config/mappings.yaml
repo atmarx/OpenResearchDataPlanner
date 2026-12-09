@@ -546,7 +546,8 @@ mappings:
     tier: high
     approval: automatic
     notes: |
-      VDI includes encryption at rest and daily backups.
+      VDI includes encryption at rest and daily backups. Regulated desktops stay
+      on campus and never spill over to StratusQuo.
       Campus sign-in with MFA is required. Do not transfer data to personal devices.
     dmp_template: "research-vdi/high"
     compliance:
@@ -577,7 +578,8 @@ mappings:
     tier: high
     approval: automatic
     notes: |
-      VDI includes encryption at rest and daily backups.
+      VDI includes encryption at rest and daily backups. Regulated desktops stay
+      on campus and never spill over to StratusQuo.
       Campus sign-in with MFA is required. Do not transfer data to personal devices.
     dmp_template: "research-vdi/high"
     compliance:
@@ -608,7 +610,8 @@ mappings:
     tier: high
     approval: automatic
     notes: |
-      VDI includes encryption at rest and daily backups.
+      VDI includes encryption at rest and daily backups. Regulated desktops stay
+      on campus and never spill over to StratusQuo.
       Campus sign-in with MFA is required. Do not transfer data to personal devices.
     dmp_template: "research-vdi/high"
     compliance:
