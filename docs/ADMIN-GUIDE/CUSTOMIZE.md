@@ -680,14 +680,16 @@ services:
 | `deployment` | optional | Service Matrix badges: list of `on-prem`, `cloud`, `hybrid` |
 | `tech` | optional | Service Matrix tech badges (list of strings) |
 | `pricing_url` | optional | Service Matrix "pricing" link (e.g. a vendor calculator) |
+| `long_description` | optional | Markdown body of the service's **Details** dialog on the Service Matrix (falls back to `description`) |
+| `documentation_url` | optional | Your own page for this service (knowledge base, service catalog).  The Details dialog's **Full service page** button opens it in a new tab |
+| `documentation_label` | optional | That button's text (default "Full service page") — e.g. "Read the KB article" |
 | `is_archive_tier` | optional | `true` hides the service from service selection and comparison — it's reachable only as another service's `archive_option` |
 
 **Fields defined in config but not currently rendered** (recorded for reference, reserved for future work):
 
-- `long_description`, `documentation_url` — present on every demo service, but no component renders them for services today (`documentation_url` is only read on software entries).
 - `fa_exempt` — flags internal service centers and free allocations as F&A-exempt. The slate export charges `meta.indirect_costs.default_rate` only on non-exempt services, and lists the exempt total separately.
-- `recommended_with` — planned cross-sell prompt ("pair storage with compute"). Defined but not surfaced.
-- `cost_model.billing_period`, `cost_model.unit_description`, `cost_model.note`, `cost_model.contact` — metadata honored by configs but not consumed by the wizard today. All prices are treated as monthly.
+- `recommended_with` — shown as "Pairs well with" in the Details dialog (each links to the other service's details); the wizard doesn't surface it yet.
+- `cost_model.billing_period`, `cost_model.unit_description`, `cost_model.note` — shown in the Details dialog's "What it costs", but not consumed by the wizard's math.  All prices are treated as monthly there.  `cost_model.contact` isn't rendered.
 
 **Removed legacy fields** — if you're migrating an older `services.yaml`, these are no-ops and can be deleted:
 

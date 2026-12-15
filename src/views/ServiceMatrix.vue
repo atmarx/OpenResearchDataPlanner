@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useConfigStore } from '@/stores/configStore'
 import { useSlateStore } from '@/stores/slateStore'
@@ -12,11 +12,14 @@ import {
   Search,
   Info,
   Filter,
-  ShieldCheck
+  ShieldCheck,
+  BookOpen
 } from 'lucide-vue-next'
 import AnnotatedText from '@/components/acronyms/AnnotatedText.vue'
 import PageShell from '@/components/layout/PageShell.vue'
 import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
+import ServiceDetailModal from '@/components/services/ServiceDetailModal.vue'
+import { indexMappings, availabilityFor, complianceFor } from '@/lib/serviceInfo'
 
 const router = useRouter()
 
@@ -66,17 +69,9 @@ const servicesByCategory = computed(() => {
 })
 
 // Get mappings indexed by service-tier
-const mappingsIndex = computed(() => {
-  const mappings = configStore.config?.mappings || []
-  const index = {}
+const mappingsIndex = computed(() => indexMappings(configStore.config?.mappings || []))
 
-  for (const mapping of mappings) {
-    const key = `${mapping.service}-${mapping.tier}`
-    index[key] = mapping
-  }
-
-  return index
-})
+const servicesBySlug = computed(() => Object.fromEntries((configStore.config?.services || []).map(s => [s.slug, s])))
 
 // Filtered services
 const filteredServices = computed(() => {
@@ -116,23 +111,39 @@ function getCategoryInfo(categorySlug) {
 
 // Get availability for a service-tier combination
 function getAvailability(serviceSlug, tierSlug) {
-  const key = `${serviceSlug}-${tierSlug}`
-  const mapping = mappingsIndex.value[key]
+  return availabilityFor(serviceSlug, tierSlug, mappingsIndex.value)
+}
 
-  if (!mapping) {
-    return { status: 'unavailable', label: 'Not available' }
-  }
+// Detail modal — controlled by the URL hash (/services#<slug>), like the
+// software catalog, so a KB page or an email can link straight to a service.
+const detailSlug = ref(null)
+const detailService = computed(() => detailSlug.value ? servicesBySlug.value[detailSlug.value] || null : null)
 
-  switch (mapping.approval) {
-    case 'automatic':
-      return { status: 'available', label: 'Available' }
-    case 'review':
-      return { status: 'review', label: 'Requires review' }
-    case 'consultation':
-      return { status: 'consultation', label: 'Consultation required' }
-    default:
-      return { status: 'available', label: 'Available' }
-  }
+function openDetails(slug) {
+  detailSlug.value = slug
+  window.history.replaceState(window.history.state, '', `#${slug}`)
+}
+
+function closeDetails() {
+  detailSlug.value = null
+  window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search)
+}
+
+function handleHashChange() {
+  const hash = decodeURIComponent(window.location.hash.slice(1))
+  detailSlug.value = hash && servicesBySlug.value[hash] ? hash : null
+}
+
+onMounted(() => {
+  handleHashChange()
+  window.addEventListener('hashchange', handleHashChange)
+})
+onUnmounted(() => window.removeEventListener('hashchange', handleHashChange))
+
+// "Add to slate" from the details: hand over to the quantity dialog.
+function addFromDetails(service) {
+  closeDetails()
+  openQuickAdd(service)
 }
 
 // Open quick add modal
@@ -156,31 +167,9 @@ function addToSlate() {
   selectedService.value = null
 }
 
-// Collect compliance data from L3/L4 (high/restricted) mappings for a service.
-// Merges both tiers: a BAA in place at either counts, and when both list a
-// timeline the restricted one wins (it's last in highTiers).
+// Compliance facts from the L3/L4 mappings (lib/serviceInfo.js)
 function getServiceComplianceInfo(serviceSlug) {
-  const highTiers = ['high', 'restricted']
-  const complianceMappings = highTiers
-    .map(tier => mappingsIndex.value[`${serviceSlug}-${tier}`])
-    .filter(m => m?.compliance)
-
-  if (!complianceMappings.length) return null
-
-  const frameworks = [...new Set(complianceMappings.flatMap(m => m.compliance.frameworks || []))]
-  const training = [...new Set(complianceMappings.flatMap(m => m.compliance.training_required || []))]
-  const baaMapping = complianceMappings.find(m => m.compliance.baa_status === 'in_place')
-  const timelinesRaw = complianceMappings.map(m => m.compliance.timeline).filter(Boolean)
-
-  return {
-    hasBaa: !!baaMapping,
-    baaReference: baaMapping?.compliance.baa_reference || null,
-    frameworks,
-    training,
-    timeline: timelinesRaw[timelinesRaw.length - 1] || null,
-    auditLogging: complianceMappings.some(m => m.compliance.audit_logging),
-    encryption: complianceMappings.find(m => m.compliance.encryption)?.compliance.encryption || null
-  }
+  return complianceFor(serviceSlug, mappingsIndex.value)
 }
 
 // Get tier color class — tier hues are PLATFORM-LOCKED status colours
@@ -323,9 +312,9 @@ function getAvailabilityStyle(status) {
                     {{ tier.short_name }}
                   </th>
                   <th
-                    class="px-4 py-3 text-center text-sm font-medium w-[100px] text-text-secondary"
+                    class="px-4 py-3 text-center text-sm font-medium w-[190px] text-text-secondary"
                   >
-                    Add
+                    <span class="sr-only">Actions</span>
                   </th>
                 </tr>
               </thead>
@@ -339,9 +328,11 @@ function getAvailabilityStyle(status) {
                 >
                   <td class="px-4 py-3">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                      <span
-                        class="font-medium text-text"
-                      >{{ service.name }}</span>
+                      <button
+                        type="button"
+                        class="font-medium text-text text-left hover:text-primary hover:underline underline-offset-2"
+                        @click="openDetails(service.slug)"
+                      >{{ service.name }}</button>
                       <!-- Deployment: on-prem / cloud (a service can be both) -->
                       <span
                         v-for="d in service.deployment || []"
@@ -426,15 +417,26 @@ function getAvailabilityStyle(status) {
                     </span>
                   </td>
 
-                  <!-- Add button -->
-                  <td class="px-4 py-3 text-center">
-                    <button
-                      @click="openQuickAdd(service)"
-                      class="inline-flex items-center gap-1 px-3 py-1.5 text-sm rounded-lg bg-primary text-on-primary hover:bg-primary-dark"
-                    >
-                      <Plus class="w-4 h-4" />
-                      Add
-                    </button>
+                  <!-- Details + Add -->
+                  <td class="px-4 py-3">
+                    <div class="flex items-center justify-center gap-2">
+                      <button
+                        @click="openDetails(service.slug)"
+                        class="inline-flex items-center gap-1 px-3 py-1.5 text-sm rounded-lg border border-border-strong text-text-secondary hover:bg-surface-alt hover:text-text"
+                        :aria-label="`Details: ${service.name}`"
+                      >
+                        <BookOpen class="w-4 h-4" aria-hidden="true" />
+                        Details
+                      </button>
+                      <button
+                        @click="openQuickAdd(service)"
+                        class="inline-flex items-center gap-1 px-3 py-1.5 text-sm rounded-lg bg-primary text-on-primary hover:bg-primary-dark"
+                        :aria-label="`Add ${service.name}`"
+                      >
+                        <Plus class="w-4 h-4" aria-hidden="true" />
+                        Add
+                      </button>
+                    </div>
                   </td>
                 </tr>
               </tbody>
@@ -451,7 +453,11 @@ function getAvailabilityStyle(status) {
             >
               <!-- Name + badges (mirrors the desktop Service cell) -->
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="font-medium text-text">{{ service.name }}</span>
+                <button
+                  type="button"
+                  class="font-medium text-text text-left hover:text-primary hover:underline underline-offset-2"
+                  @click="openDetails(service.slug)"
+                >{{ service.name }}</button>
                 <span
                   v-for="d in service.deployment || []"
                   :key="d"
@@ -526,14 +532,25 @@ function getAvailabilityStyle(status) {
                 </div>
               </div>
 
-              <!-- Add button (full width on mobile) -->
-              <button
-                @click="openQuickAdd(service)"
-                class="mt-3 w-full inline-flex items-center justify-center gap-1 px-3 py-2 text-sm rounded-lg bg-primary text-on-primary hover:bg-primary-dark"
-              >
-                <Plus class="w-4 h-4" />
-                Add
-              </button>
+              <!-- Details + Add (side by side on mobile) -->
+              <div class="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  @click="openDetails(service.slug)"
+                  class="inline-flex items-center justify-center gap-1 px-3 py-2 text-sm rounded-lg border border-border-strong text-text-secondary hover:bg-surface-alt hover:text-text"
+                  :aria-label="`Details: ${service.name}`"
+                >
+                  <BookOpen class="w-4 h-4" aria-hidden="true" />
+                  Details
+                </button>
+                <button
+                  @click="openQuickAdd(service)"
+                  class="inline-flex items-center justify-center gap-1 px-3 py-2 text-sm rounded-lg bg-primary text-on-primary hover:bg-primary-dark"
+                  :aria-label="`Add ${service.name}`"
+                >
+                  <Plus class="w-4 h-4" aria-hidden="true" />
+                  Add
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -587,6 +604,20 @@ function getAvailabilityStyle(status) {
         </div>
       </div>
     </div>
+
+    <!-- Service details (hash-driven: /services#<slug>) -->
+    <ServiceDetailModal
+      v-if="detailService"
+      :service="detailService"
+      :tiers="tiers"
+      :category="getCategoryInfo(detailService.category)"
+      :mappings-index="mappingsIndex"
+      :services-by-slug="servicesBySlug"
+      :tier-class="getTierColorClass"
+      @close="closeDetails"
+      @add="addFromDetails"
+      @open="openDetails"
+    />
 
     <!-- Quick Add Modal -->
     <Teleport to="body">

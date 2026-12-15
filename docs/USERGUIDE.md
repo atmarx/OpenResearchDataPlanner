@@ -193,6 +193,10 @@ The Service Matrix shows all available services organized by security tier.
 | ℹ (orange) | Consultation required — talk to Research IT first |
 | ✗ (gray) | Not available for this tier |
 
+### Service Details
+
+Click a service's name, or its **Details** button, to see everything about it in one place: a full description, what it costs, the terms at each security tier, compliance notes for sensitive data, and services that pair well with it.  **Full service page** opens your institution's own page for that service.  **Copy link** gives you a link that opens straight to those details, handy for sending to a colleague.
+
 ### Quick Add
 
 Click **"Add"** on any service to add it to your slate:
