@@ -2,7 +2,7 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: 509b2e8
+base_commit: d7fa769
 reviewed_at: '2026-12-15'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
@@ -31,7 +31,7 @@ units:
   acronyms.yaml#acronyms[HIPAA Safe Harbor]: 9a42cd389a46
   acronyms.yaml#acronyms[HIPAA]: 7d97ffa913c1
   acronyms.yaml#acronyms[HPC]: e0c2a6c5ff3b
-  acronyms.yaml#acronyms[identified data]: bc585063bb12
+  acronyms.yaml#acronyms[identified data]: d5879c9f56cf
   acronyms.yaml#acronyms[IRB]: e91562ce7a76
   acronyms.yaml#acronyms[ITAR]: 82231cfdcb8c
   acronyms.yaml#acronyms[k-anonymity]: ea7db61a011c
@@ -43,7 +43,7 @@ units:
   acronyms.yaml#acronyms[Overleaf]: b5a78578bf0f
   acronyms.yaml#acronyms[PHI]: 581a6a177337
   acronyms.yaml#acronyms[PII]: fbf47f85d21c
-  acronyms.yaml#acronyms[quasi-identifier]: a64e14b0e9e2
+  acronyms.yaml#acronyms[quasi-identifier]: e28e0d5d9793
   acronyms.yaml#acronyms[SLURM]: 920006ca7d8c
   acronyms.yaml#acronyms[snapshot]: d4ae7fd1b9e9
   acronyms.yaml#acronyms[SU]: 1eee7e0dd901

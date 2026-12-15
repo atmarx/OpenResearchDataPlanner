@@ -191,7 +191,7 @@ planning/                    # Early specs and concept graph schema drafts
 ### Changing the base (config/)
 1. Keep it generic — an institution-specific value goes in the Northwinds layer instead
 2. `npm run review:upstream` shows how the change lands on Northwinds (new / under its override / flowing in); re-check anything under an override
-3. `npm run review:upstream -- --accept` and commit `layers/northwinds/reviewed.yaml` with the change — this is the update workflow every school runs, dogfooded
+3. Commit the base change, **then** `npm run review:upstream -- --accept` and commit `layers/northwinds/reviewed.yaml` (same push).  Accepting before the base change is committed records a commit that lacks it, which skews later "was" diffs.  This is the update workflow every school runs, dogfooded
 4. Northwinds is `review: enforce` (`layers/northwinds/layer.yaml`): **CI's `build:config` fails** if the ledger isn't current with the base — even for changes Northwinds uses as shipped.  Locally it only warns
 
 ### Building custom calculators
