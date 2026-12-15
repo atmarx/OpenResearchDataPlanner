@@ -115,3 +115,30 @@ describe('High tier workflow — FRE path gets an ECO step, not HIPAA steps', ()
     }
   })
 })
+
+describe('DataCheck applet — peer review and FERPA', () => {
+  it('material under review is restricted and flagged, whatever the tool', () => {
+    const { output, flags } = walk(['yes-data', 'peer-review'])
+    expect(output.sensitivity).toBe('restricted')
+    expect(flags).toEqual(['peer-review'])
+  })
+
+  it('student records take the FERPA question, not HIPAA Safe Harbor', () => {
+    const studentOpt = DATA_CHECK_QUESTIONS
+      .find((q) => q.id === 'data-type').options
+      .find((o) => o.value === 'student')
+    expect(studentOpt.next).toBe('ferpa-deidentification')
+    expect(studentOpt.label).not.toMatch(/sensitive/i)
+    const q = DATA_CHECK_QUESTIONS.find((x) => x.id === 'ferpa-deidentification')
+    expect(q.learnMore.content).toContain('99.31(b)(1)')
+    expect(q.learnMore.content).toContain('99.31(a)(1)(i)(B)')
+    expect(JSON.stringify(q)).not.toMatch(/Safe Harbor|164\.514/)
+  })
+
+  it('identifiable student records via an approved tool stay High', () => {
+    const { output, flags } = walk(['yes-data', 'student', 'school-official'])
+    expect(output.sensitivity).toBe('high')
+    expect(output.ferpaBasis).toBe('school-official')
+    expect(flags).toEqual(['ferpa'])
+  })
+})

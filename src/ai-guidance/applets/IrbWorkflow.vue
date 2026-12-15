@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { useAiGuidanceStore } from '../stores/aiGuidanceStore'
 import AppletFrame from '../components/AppletFrame.vue'
 import DecisionFlow from '../components/DecisionFlow.vue'
+import { resolveIrbStatus } from '@/lib/irbStatus'
 import {
   Users,
   AlertTriangle,
@@ -55,14 +56,14 @@ const questions = [
         label: 'Specific tools are named',
         description: 'Protocol lists particular AI services',
         setsOutput: { toolsCovered: 'specific' },
-        next: 'complete'
+        next: 'baa-check'
       },
       {
         value: 'categories',
         label: 'Categories are described',
         description: 'E.g., "institutionally approved AI tools"',
         setsOutput: { toolsCovered: 'categories' },
-        next: 'complete'
+        next: 'baa-check'
       },
       {
         value: 'broad',
@@ -114,7 +115,7 @@ const questions = [
 
 Your IRB protocol may have restrictions on third-party data sharing, and the Common Rule ties permissible uses to what participants consented to (45 CFR § 46.116). Even if the AI vendor promises not to use your data for training, the act of transmission itself may require disclosure — and for PHI, a Business Associate Agreement (45 CFR § 164.502(e)).
 
-Local AI models (running on your own computer) do not involve third-party data sharing.`
+Local AI models (running on your own computer) do not involve third-party data sharing. Check that the model really is local: Ollama's ":cloud" models, for example, run on Ollama's servers even though you start them from your own machine.`
     },
     options: [
       {
@@ -163,8 +164,8 @@ Local AI models (running on your own computer) do not involve third-party data s
       },
       {
         value: 'no-baa',
-        label: 'No — consumer tool without BAA',
-        description: 'ChatGPT Free, Claude Free, etc.',
+        label: 'No — personal/consumer account without BAA',
+        description: 'Any personal account, paid or not: ChatGPT Free/Plus/Pro, Claude Free/Pro/Max, personal Gemini',
         setsOutput: { baaRequired: true, baaInPlace: false, status: 'prohibited' },
         setsFlags: ['no-baa-prohibited'],
         next: 'complete'
@@ -217,12 +218,8 @@ const statusInfo = {
   }
 }
 
-// `status` comes from setsOutput, last write wins (DecisionFlow merges outputs
-// in answer order — e.g. explicit-yes's 'covered' is downgraded by 'broad').
-// Every current path sets one; consult_irb is the conservative fallback if a
-// new path forgets. No option currently produces amendment_needed.
 function handleComplete({ output, flags }) {
-  const status = output.status || 'consult_irb'
+  const status = resolveIrbStatus(output)
   const info = statusInfo[status]
 
   result.value = {
@@ -294,6 +291,13 @@ function getLevelColorClasses(color) {
                 >
                   {{ flag.replace(/-/g, ' ') }}
                 </span>
+              </div>
+
+              <div v-if="result.status === 'amendment_needed'" class="p-3 rounded-lg bg-surface">
+                <p class="text-sm font-medium">
+                  <strong>Next step:</strong> Your protocol doesn't mention AI, so the IRB hasn't approved it yet.
+                  Ask your IRB office whether AI use needs a formal amendment before you start.
+                </p>
               </div>
 
               <div v-if="result.status === 'consult_irb'" class="p-3 rounded-lg bg-surface">

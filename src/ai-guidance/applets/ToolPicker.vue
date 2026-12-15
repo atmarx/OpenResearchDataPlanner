@@ -31,8 +31,8 @@ const toolCategories = [
     id: 'consumer',
     name: 'Consumer Cloud',
     icon: Cloud,
-    examples: 'ChatGPT Free, Claude Free, personal Gemini accounts',
-    description: 'Data may be used for training. No enterprise agreements.',
+    examples: 'Any personal account, paid or not: ChatGPT Free/Plus/Pro, Claude Free/Pro/Max, personal Gemini',
+    description: 'Data may be used for training. No institutional agreement, even on a paid plan.',
     dataPolicy: 'Stored on third-party servers. May be used for model improvement.',
     forSensitivity: ['public'],
     prohibited: ['high', 'restricted'],
@@ -42,7 +42,7 @@ const toolCategories = [
     id: 'enterprise',
     name: 'Enterprise Cloud',
     icon: Building,
-    examples: 'ChatGPT Enterprise, Claude for Enterprise, Azure AI Foundry',
+    examples: 'Institution-licensed ChatGPT, Claude, Gemini, or Microsoft Copilot (Edu or Enterprise plans), Microsoft Foundry',
     description: 'Data not used for training. BAA possible; confirm yours covers this use.',
     dataPolicy: 'Enterprise agreements. Audit logs. Data isolation.',
     forSensitivity: ['public', 'internal', 'confidential'],
@@ -54,8 +54,8 @@ const toolCategories = [
     name: 'Institutionally Hosted',
     icon: Server,
     examples: 'University AI Portal (if available)',
-    description: 'Data stays within institution. Institutional policies apply.',
-    dataPolicy: 'No external transmission. Local governance.',
+    description: 'Run or contracted by your institution. Institutional policies apply.',
+    dataPolicy: 'Depends on how it\'s hosted: many campus AI portals pass your data to a commercial cloud API. Ask IT whether it runs on campus.',
     forSensitivity: ['public', 'internal', 'confidential', 'high'],
     prohibited: [],
     warning: 'Check if your institution offers this. May satisfy IRB "no external sharing" requirements.'
@@ -64,12 +64,12 @@ const toolCategories = [
     id: 'local',
     name: 'Local Models',
     icon: Laptop,
-    examples: 'Llama, Mistral via Ollama',
-    description: 'Data never leaves your machine. Full control.',
-    dataPolicy: 'No external transmission. You control everything.',
-    forSensitivity: ['public', 'internal', 'confidential', 'high', 'restricted'],
+    examples: 'Open-weight models (Gemma, Qwen, Llama, Mistral) via Ollama or LM Studio — local weights only, not Ollama\'s ":cloud" models',
+    description: 'Data stays on your machine, as long as the model really runs there.',
+    dataPolicy: 'No external transmission when run locally. Ollama\'s ":cloud" models run on Ollama\'s servers.',
+    forSensitivity: ['public', 'internal', 'confidential', 'high'],
     prohibited: [],
-    warning: 'Requires technical setup. See Model Selection Guide for help choosing.'
+    warning: 'Requires technical setup, and the machine itself must be approved for your data. For restricted data, ask your security office first. See Model Selection Guide for help choosing.'
   }
 ]
 
@@ -83,7 +83,9 @@ const availableTools = computed(() => {
 
 // prohibited beats available; a sensitivity in neither list is 'caution'. That
 // includes DataCheck's 'variable' (IRB-determined), which lands every category
-// on caution. FRE arrives as 'high', so it inherits High's gating.
+// on caution, and 'restricted' for local models: a laptop isn't an approved
+// environment for CUI or export-controlled data by default, so it's caution,
+// not available. FRE arrives as 'high', so it inherits High's gating.
 function getToolStatus(category) {
   const sensitivity = dataSensitivity.value
 
@@ -244,7 +246,22 @@ function getNextApplet() {
         🔒 Export Controlled Data
       </p>
       <p class="text-sm mt-1 text-red-700 dark:text-red-400">
-        Local models only, potentially air-gapped. Contact your Export Control Office before ANY AI use.
+        Only inside an environment your Export Control Office or Research Security approves for this data — a model on a
+        personal laptop doesn't qualify by default. Contact them before ANY AI use.
+      </p>
+    </div>
+
+    <div
+      v-if="allFlags.includes('peer-review')"
+      class="mt-6 p-4 rounded-lg border bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-800"
+    >
+      <p class="font-medium text-red-800 dark:text-red-300">
+        🔒 Peer Review Material
+      </p>
+      <p class="text-sm mt-1 text-red-700 dark:text-red-400">
+        No AI tool, local models included, unless the journal, funder, or committee explicitly allows it.
+        NIH bars reviewers from using generative AI on applications, and NSF bars uploading proposal content to
+        non-approved AI tools.
       </p>
     </div>
 

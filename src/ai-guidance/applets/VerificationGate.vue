@@ -277,11 +277,14 @@ function getLevelColorClasses(color) {
     :icon="ShieldCheck"
     :is-complete="isComplete"
   >
-    <!-- Quote -->
+    <!-- House rule (ours, not a quotation) -->
     <div class="p-4 rounded-lg border mb-6 bg-surface border-border">
-      <blockquote class="italic text-lg text-text-secondary">
+      <p class="text-xs font-semibold uppercase tracking-wide text-text-muted">
+        The rule
+      </p>
+      <p class="font-semibold text-lg text-text-secondary">
         If you can't verify it, you can't use it.
-      </blockquote>
+      </p>
       <p class="text-sm mt-2 text-text-muted">
         This is a hard gate, not a soft recommendation. AI tools produce confident output
         regardless of accuracy.

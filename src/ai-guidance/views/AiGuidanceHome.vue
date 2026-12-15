@@ -741,7 +741,8 @@ function getColorClasses(color) {
           <p
             class="text-sm text-text-secondary"
           >
-            <strong>Scope:</strong> This guide focuses on generative AI (LLMs, image generators).
+            <strong>Scope:</strong> This guide focuses on generative AI (LLMs, image generators), including
+            assistants and agents that connect to your files, email, or code.
             For research ML (training custom models, scientific computing), consult Research Computing directly.
           </p>
         </div>

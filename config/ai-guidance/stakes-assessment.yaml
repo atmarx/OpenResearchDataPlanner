@@ -6,7 +6,7 @@ meta:
   title: Stakes Assessment
   core_question: What happens if AI gets this wrong?
   version: "1.1"
-  last_updated: "2026-06-26"
+  last_updated: "2026-12-15"
 
 intro:
   why_first_title: Why This Comes First
@@ -16,7 +16,9 @@ intro:
     appropriate, not after. Stakes can veto other decisions—task fit can't veto stakes.
     This mirrors the risk-based approach of the NIST AI Risk Management Framework
     (<a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener noreferrer">AI RMF 1.0</a>,
-    NIST AI 100-1, Jan 2023): the rigor of your controls should scale with the potential for harm.
+    NIST AI 100-1, Jan 2023) and its
+    <a href="https://doi.org/10.6028/NIST.AI.600-1" target="_blank" rel="noopener noreferrer">Generative AI Profile</a>
+    (NIST AI 600-1, July 2024): the rigor of your controls should scale with the potential for harm.
 
 questions:
   - id: audience
@@ -195,9 +197,10 @@ critical_warning:
     any efficiency gains. If you proceed, implement maximum verification rigor,
     keep a qualified human in control of the final decision, and consider having
     all AI-assisted outputs reviewed by independent experts. Meaningful human
-    oversight is a core expectation of the NIST AI RMF, and Article 14 of the
-    EU AI Act (Regulation (EU) 2024/1689) requires it to be designed into
-    high-risk AI systems placed on the EU market.
+    oversight is a core expectation of the NIST AI RMF. The EU AI Act
+    (Regulation (EU) 2024/1689, Article 14) builds the same principle into its
+    rules for providers of high-risk AI systems, though those obligations are
+    not yet in effect.
 
 # Institutional customization
 institutional:
