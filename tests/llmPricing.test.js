@@ -126,13 +126,18 @@ describe('model list hygiene (2026-11-29 refresh)', () => {
     expect(byId['claude-mythos-5-2'].status).toBe('limited')
   })
 
-  it('12-04 addendum: Sol settled, Argon deprecated 2026-12-15, Carbon unchanged', () => {
+  it('12-04 addendum: Sol settled, Carbon unchanged; Argon pulled at its 2026-12-15 shutdown', () => {
     expect(byId['gpt-5.6-sol'].price_note).toBeUndefined()
     expect(byId['gemini-4-carbon'].price_note).toBeUndefined()
-    expect(byId['gemini-4-argon'].status).toBe('deprecated')
-    expect(byId['gemini-4-argon'].shutdown).toBe('2026-12-15')
-    expect(byId['gemini-4-argon'].input_per_million).toBe(byId['gemini-4-carbon'].input_per_million)
-    expect(byId['gemini-4-argon'].output_per_million).toBe(byId['gemini-4-carbon'].output_per_million)
+    expect(byId['gemini-4-argon']).toBeUndefined()
+  })
+
+  it('no model is listed past its shutdown date', () => {
+    // Red on the day a model retires, so the row comes out before a grant budgets it.
+    const today = new Date().toISOString().slice(0, 10)
+    for (const m of cfg.models.filter(x => x.shutdown)) {
+      expect(m.shutdown > today, `${m.label} shut down ${m.shutdown}: remove it`).toBe(true)
+    }
   })
 
   it('OpenAI specialized models: Healthcare and Law selectable at base price, Rosalind and Cyber disabled', () => {

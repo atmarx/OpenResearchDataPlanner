@@ -664,15 +664,6 @@ calculator_config:
         output_per_million: 20.00
         context_window: 1048576
         description: "No free tier"
-      - label: "Gemini 4 Argon"
-        api_id: "gemini-4-argon"
-        provider: "Google"
-        input_per_million: 4.00
-        output_per_million: 20.00
-        context_window: 1048576
-        description: "From 2026-12-15, calls to Argon are routed to Gemini 4 Carbon and billed at Carbon's rate (the same $4 / $20). Budget Carbon"
-        status: "deprecated"
-        shutdown: "2026-12-15"
       - label: "Gemini 4 Neon"
         api_id: "gemini-4-neon"
         provider: "Google"
