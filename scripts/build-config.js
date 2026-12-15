@@ -16,6 +16,7 @@ import path from 'path'
 import yaml from 'js-yaml'
 import { fileURLToPath } from 'url'
 import { resolveCalculatorTarget } from '../src/lib/calculatorTargets.js'
+import { validateNavigation } from '../src/lib/navigation.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -47,7 +48,8 @@ const CONFIG_FILES = [
   'help.yaml',
   'help-videos.yaml',
   'legal.yaml',
-  'explainers.yaml'
+  'explainers.yaml',
+  'navigation.yaml'
 ]
 
 /**
@@ -309,6 +311,12 @@ export function validateConfig(config) {
     }
   }
 
+  // Header navigation + the AI guidance catalog (shape, icons, counts, live
+  // kinds).  Route existence is checked by tests/navigation.test.js.
+  const nav = validateNavigation(config)
+  errors.push(...nav.errors)
+  warnings.push(...nav.warnings)
+
   return { errors, warnings }
 }
 
@@ -360,7 +368,7 @@ function buildConfig() {
   // Load AI guidance configs (general track)
   console.log('  Loading AI guidance configs...')
   config.aiGuidance = loadAiGuidance()
-  console.log(`    Found ${Object.keys(config.aiGuidance).length} AI guidance applets`)
+  console.log(`    Found ${Object.keys(config.aiGuidance).length} AI guidance configs`)
 
   // Load clinical guidance configs
   console.log('  Loading clinical guidance configs...')

@@ -1,0 +1,153 @@
+# AI guidance catalog — the table of contents for /ai.
+#
+# One source for two places: the AI Guidance home page renders these sections
+# as its card grid, and the header's "AI in Research" menu renders them as
+# columns.  Reorder, retitle, reword or drop guides here; both follow.
+#
+# Each guide's `id` is its route under /ai (a section's `path`, if set, is put
+# in front: path "clinical" + id "hipaa-deident" → /ai/clinical/hipaa-deident).
+# The guides themselves are app code — this file can't add a new one, only
+# arrange and describe the ones that ship.
+#
+# Fields
+#   sections[].id           stable key (used for page anchors)
+#   sections[].title        heading on the home page and in the menu
+#   sections[].description  one sentence under the heading
+#   sections[].path         optional route prefix under /ai
+#   sections[].home         optional page for the whole section (menu links it)
+#   sections[].on_home      false keeps a section out of the /ai card grid
+#                           (the clinical track has its own page)
+#   sections[].core         true marks the section the menu's "next step"
+#                           walks through, and whose progress it counts
+#   guides[].id             route segment (see above)
+#   guides[].title          card and menu title
+#   guides[].question       the one-line blurb: the question the guide answers
+#   guides[].icon           an icon name from the list in src/lib/navigation.js
+#   guides[].color          card accent: amber blue purple green indigo red
+#                           orange slate cyan violet teal rose yellow emerald
+#                           sky lime fuchsia
+
+sections:
+  - id: phase-1
+    title: "Start here"
+    description: "The core decisions, in order.  Most people need these six."
+    core: true
+    guides:
+      - id: stakes-assessment
+        title: "Stakes Assessment"
+        question: "What happens if AI gets this wrong?"
+        icon: gauge
+        color: amber
+      - id: data-check
+        title: "Data Check"
+        question: "What data will touch this AI tool?"
+        icon: database
+        color: blue
+      - id: irb-workflow
+        title: "IRB/Human Subjects"
+        question: "Does your IRB protocol cover AI use?"
+        icon: users
+        color: purple
+      - id: tool-picker
+        title: "Tool Picker"
+        question: "Which AI tools can you use?"
+        icon: wrench
+        color: green
+      - id: task-fit
+        title: "Task Fit"
+        question: "Is AI the right approach?"
+        icon: target
+        color: indigo
+      - id: verification-gate
+        title: "Verification Gate"
+        question: "Can you verify the output?"
+        icon: shield-check
+        color: red
+
+  - id: phase-2
+    title: "Go deeper"
+    description: "Guidance on specific parts of using AI well."
+    guides:
+      - id: common-pitfalls
+        title: "Common Pitfalls"
+        question: "What should you watch for?"
+        icon: alert-triangle
+        color: orange
+      - id: documentation-guide
+        title: "Documentation Guide"
+        question: "What do you need to record?"
+        icon: file-text
+        color: slate
+      - id: reproducibility-checkpoint
+        title: "Reproducibility"
+        question: "Can you reproduce this in 6 months?"
+        icon: clock
+        color: cyan
+      - id: disclosure-framework
+        title: "Disclosure Framework"
+        question: "Do you need to disclose AI use?"
+        icon: message-square
+        color: teal
+      - id: model-selection-guide
+        title: "Model Selection"
+        question: "Which local model should you use?"
+        icon: cpu
+        color: rose
+
+  - id: phase-3
+    title: "Teaching & technical"
+    description: "For instructors, students, and people building with AI."
+    guides:
+      - id: prompt-engineering
+        title: "Prompt Basics"
+        question: "How do you get good outputs?"
+        icon: lightbulb
+        color: yellow
+      - id: teaching-policy-builder
+        title: "Teaching Policy"
+        question: "How should you handle AI in your course?"
+        icon: graduation-cap
+        color: sky
+      - id: student-guidance
+        title: "Student Guidance"
+        question: "How should students use AI?"
+        icon: user-circle
+        color: lime
+      - id: pipeline-integration
+        title: "Pipeline Integration"
+        question: "Building an automated system?"
+        icon: workflow
+        color: violet
+      - id: ai-ethics
+        title: "Ethics Reference"
+        question: "What ethical guidelines apply?"
+        icon: book-open
+        color: emerald
+      - id: bias-assessment
+        title: "Bias Assessment"
+        question: "Could AI bias affect your results?"
+        icon: scale
+        color: fuchsia
+
+  - id: clinical
+    title: "Clinical"
+    description: "Health data, HIPAA, and clinical deployment."
+    path: clinical
+    home: /ai/clinical
+    on_home: false
+    guides:
+      - id: hipaa-deident
+        title: "HIPAA De-identification"
+        question: "Is your health data truly de-identified?"
+        icon: shield-check
+        color: blue
+      - id: irb-amendment
+        title: "IRB Amendment Guide"
+        question: "How do you amend your protocol for AI use?"
+        icon: users
+        color: purple
+      - id: clinical-validation
+        title: "Clinical Validation"
+        question: "Is your AI ready for clinical deployment?"
+        icon: file-check
+        color: green

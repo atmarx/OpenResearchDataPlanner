@@ -8,24 +8,10 @@ import { usePreferencesStore } from '@/stores/preferencesStore'
 import { useScrollSpy } from '@/composables/useScrollSpy'
 import { useMotion } from '@/composables/useMotion'
 import PageShell from '@/components/layout/PageShell.vue'
+import { catalogSections } from '@/lib/navigation'
+import { navIcon } from '@/components/layout/nav/icons'
 import {
-  Gauge,
-  Database,
-  Users,
-  Wrench,
-  Target,
   ShieldCheck,
-  AlertTriangle,
-  FileText,
-  Clock,
-  GitBranch,
-  MessageSquare,
-  Cpu,
-  Lightbulb,
-  BookOpen,
-  GraduationCap,
-  UserCircle,
-  Scale,
   CheckCircle,
   ArrowRight,
   RotateCcw,
@@ -33,8 +19,7 @@ import {
   ShieldAlert,
   Lock,
   HelpCircle,
-  X,
-  Workflow
+  X
 } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -136,160 +121,28 @@ function getTierIcon(color) {
   return tierIcons[color] || Shield
 }
 
-// Applet definitions organized by phase
-const phases = [
-  {
-    id: 'phase-1',
-    title: 'Phase 1: Core Flow',
-    description: 'Start here. These applets guide you through the essential decisions.',
-    applets: [
-      {
-        id: 'stakes-assessment',
-        title: 'Stakes Assessment',
-        question: 'What happens if AI gets this wrong?',
-        icon: Gauge,
-        color: 'amber'
-      },
-      {
-        id: 'data-check',
-        title: 'Data Check',
-        question: 'What data will touch this AI tool?',
-        icon: Database,
-        color: 'blue'
-      },
-      {
-        id: 'irb-workflow',
-        title: 'IRB/Human Subjects',
-        question: 'Does your IRB protocol cover AI use?',
-        icon: Users,
-        color: 'purple'
-      },
-      {
-        id: 'tool-picker',
-        title: 'Tool Picker',
-        question: 'Which AI tools can you use?',
-        icon: Wrench,
-        color: 'green'
-      },
-      {
-        id: 'task-fit',
-        title: 'Task Fit',
-        question: 'Is AI the right approach?',
-        icon: Target,
-        color: 'indigo'
-      },
-      {
-        id: 'verification-gate',
-        title: 'Verification Gate',
-        question: 'Can you verify the output?',
-        icon: ShieldCheck,
-        color: 'red'
-      }
-    ]
-  },
-  {
-    id: 'phase-2',
-    title: 'Phase 2: Supporting Guidance',
-    description: 'Deeper guidance on specific aspects of AI use.',
-    applets: [
-      {
-        id: 'common-pitfalls',
-        title: 'Common Pitfalls',
-        question: 'What should you watch for?',
-        icon: AlertTriangle,
-        color: 'orange'
-      },
-      {
-        id: 'documentation-guide',
-        title: 'Documentation Guide',
-        question: 'What do you need to record?',
-        icon: FileText,
-        color: 'slate'
-      },
-      {
-        id: 'reproducibility-checkpoint',
-        title: 'Reproducibility',
-        question: 'Can you reproduce this in 6 months?',
-        icon: Clock,
-        color: 'cyan'
-      },
-      {
-        id: 'disclosure-framework',
-        title: 'Disclosure Framework',
-        question: 'Do you need to disclose AI use?',
-        icon: MessageSquare,
-        color: 'teal'
-      },
-      {
-        id: 'model-selection-guide',
-        title: 'Model Selection',
-        question: 'Which local model should you use?',
-        icon: Cpu,
-        color: 'rose'
-      }
-    ]
-  },
-  {
-    id: 'phase-3',
-    title: 'Phase 3: Teaching & Technical',
-    description: 'Guidance for instructors, students, and technical users.',
-    applets: [
-      {
-        id: 'prompt-engineering',
-        title: 'Prompt Basics',
-        question: 'How do you get good outputs?',
-        icon: Lightbulb,
-        color: 'yellow'
-      },
-      {
-        id: 'teaching-policy-builder',
-        title: 'Teaching Policy',
-        question: 'How should you handle AI in your course?',
-        icon: GraduationCap,
-        color: 'sky'
-      },
-      {
-        id: 'student-guidance',
-        title: 'Student Guidance',
-        question: 'How should students use AI?',
-        icon: UserCircle,
-        color: 'lime'
-      },
-      {
-        id: 'pipeline-integration',
-        title: 'Pipeline Integration',
-        question: 'Building an automated system?',
-        icon: Workflow,
-        color: 'violet'
-      },
-      {
-        id: 'ai-ethics',
-        title: 'Ethics Reference',
-        question: 'What ethical guidelines apply?',
-        icon: BookOpen,
-        color: 'emerald'
-      },
-      {
-        id: 'bias-assessment',
-        title: 'Bias Assessment',
-        question: 'Could AI bias affect your results?',
-        icon: Scale,
-        color: 'fuchsia'
-      }
-    ]
-  }
-]
+// The guide catalog lives in config/ai-guidance/catalog.yaml — the same list
+// the header's "AI in Research" menu lays out, so the two can't drift.  The
+// clinical track (on_home: false) has its own page and isn't in this grid.
+const phases = computed(() =>
+  catalogSections(configStore.config)
+    .filter(s => s.on_home !== false)
+    .map(s => ({
+      ...s,
+      applets: (s.guides || []).map(g => ({ ...g, icon: navIcon(g.icon) || HelpCircle }))
+    }))
+)
 
 // All applets flat
 const allApplets = computed(() => {
-  return phases.flatMap(p => p.applets)
+  return phases.value.flatMap(p => p.applets)
 })
 
 // "On this page" rail nav — scroll-spy the phase sections so the rail shows
 // which phase you're reading. Section ids match the :id on each phase block.
 const { motionEnabled } = useMotion()
-const phaseNav = phases.map(p => ({ id: 'ai-phase-' + p.id, title: p.title }))
-const { activeId } = useScrollSpy(() => phaseNav.map(p => p.id))
+const phaseNav = computed(() => phases.value.map(p => ({ id: 'ai-phase-' + p.id, title: p.title })))
+const { activeId } = useScrollSpy(() => phaseNav.value.map(p => p.id))
 
 function goToSection(id) {
   const el = document.getElementById(id)
@@ -512,8 +365,8 @@ function getColorClasses(color) {
           class="text-text-secondary"
         >
           These applets help you make informed decisions about using AI in your research.
-          Start with <strong>Phase 1</strong> for the core decision flow, or jump to any
-          applet that addresses your specific question.
+          <strong>{{ phases[0]?.title }}</strong> walks through the core decisions in order;
+          or jump to any applet that answers your specific question.
           {{ hasTierContext ? 'Guidance is tailored to your ' + tierConfig?.short_name + ' data requirements.' : '' }}
         </p>
       </div>

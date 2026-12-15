@@ -1,0 +1,92 @@
+# Header navigation — the menus across the top of every page.
+#
+# Each group is one menu in the header bar (and one section of the phone
+# menu).  A group lists its own `items`, or pulls them from a catalog your
+# institution already maintains, or both: `catalog: ai_guidance` lays out
+# config/ai-guidance/catalog.yaml as columns, so a guide you retitle there is
+# retitled here too.
+#
+# Group fields
+#   id          stable key
+#   label       the menu's name in the header bar
+#   blurb       one sentence at the top of the open menu
+#   icon        optional, shown beside the label (see the icon list in
+#               src/lib/navigation.js)
+#   to          optional "see everything" link at the foot of the menu
+#   to_label    its text (default "See all")
+#   catalog     optional: ai_guidance
+#   items       the menu's entries (below)
+#
+# Item fields
+#   to          route in this app (/services, /ai/data-check, ...)
+#   label       entry title
+#   blurb       one line under the title — say what it's for, in the
+#               reader's words, not what it's called
+#   icon        optional
+#   count       optional live count from your own config, shown beside the
+#               label: services, categories, software, glossary, calculators,
+#               guides
+#   live        optional: makes this entry the menu's lead card, with its
+#               live state and the menu's one clear call to action.
+#                 plan    — start the planner, or continue it ("Step 5 of 8")
+#                 guides  — the next core AI guide not yet done
+#               At most one per group.
+#
+# A group or item whose route the app doesn't have fails `npm run
+# build:config`'s companion test (tests/navigation.test.js), not the page.
+
+navigation:
+  groups:
+    - id: plan
+      label: "Plan"
+      blurb: "Work out what your data needs, and what it will cost."
+      items:
+        - to: /
+          label: "Your plan"
+          blurb: "Pick services, set your grant dates, and get a budget and draft DMP text."
+          icon: compass
+          live: plan
+        - to: /tier-check
+          label: "Tier Check"
+          blurb: "Not sure how sensitive your data is?  A few questions will tell you."
+          icon: shield-question
+        - to: /calculators
+          label: "Estimate"
+          blurb: "Turn what you know about your project into storage and compute numbers."
+          icon: calculator
+          count: calculators
+
+    - id: ai
+      label: "AI in Research"
+      icon: sparkles
+      blurb: "Using AI in your research or teaching, and doing it well."
+      to: /ai
+      to_label: "All AI guidance"
+      catalog: ai_guidance
+      items:
+        - to: /ai
+          label: "AI guidance"
+          blurb: "Six short guides take you through the core decisions.  The rest are there when you need them."
+          icon: sparkles
+          count: guides
+          live: guides
+
+    - id: browse
+      label: "Browse"
+      blurb: "Everything on offer, and the words it's described in."
+      items:
+        - to: /services
+          label: "Services"
+          blurb: "Storage, compute, and research tools, compared side by side by tier."
+          icon: grid
+          count: services
+        - to: /software
+          label: "Software"
+          blurb: "Licensed software you can use, and what it costs your grant."
+          icon: package
+          count: software
+        - to: /glossary
+          label: "Glossary"
+          blurb: "Plain answers for the acronyms and jargon."
+          icon: book
+          count: glossary
