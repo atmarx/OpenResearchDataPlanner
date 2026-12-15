@@ -270,3 +270,74 @@ export function validateNavigation(config) {
 
   return { errors, warnings }
 }
+
+// ---------------------------------------------------------------- lead card
+
+/**
+ * What a lead card says, given its item and the live state: one heading, one
+ * detail line, one call to action, and the segmented strip.  The header menus
+ * and the home page's front doors both draw from this, so "where am I" and
+ * "what next" never disagree between them.
+ *
+ * plan:   { started, step, total, stepLabel, tierLabel }
+ * guides: nextCoreGuide()'s result
+ */
+export function leadView(item, { plan = null, guides = null } = {}) {
+  if (!item) return null
+  if (item.live === 'plan') {
+    if (!plan?.started) {
+      return {
+        eyebrow: item.label,
+        heading: 'Start a plan',
+        detail: item.blurb,
+        cta: 'Get started',
+        to: item.to,
+        segments: null
+      }
+    }
+    // Back on Welcome with choices made: the wizard doesn't remember how far
+    // you got, so say "in progress" rather than "Step 1 of 7 · Welcome".
+    const atStart = !plan.step || plan.step <= 1
+    return {
+      eyebrow: item.label,
+      heading: atStart || !plan.stepLabel ? 'Plan in progress' : `Step ${plan.step} of ${plan.total} · ${plan.stepLabel}`,
+      detail: plan.tierLabel ? `Data tier ${plan.tierLabel}` : 'No data tier chosen yet',
+      cta: 'Continue your plan',
+      to: item.to,
+      segments: atStart ? null : { total: plan.total, done: Math.max(plan.step - 1, 0), current: plan.step }
+    }
+  }
+  if (item.live === 'guides') {
+    const g = guides
+    if (!g) return null
+    if (!g.done) {
+      return {
+        eyebrow: item.label,
+        heading: g.guide ? `Start with ${g.guide.title}` : item.label,
+        detail: g.guide?.question || item.blurb,
+        cta: 'Start here',
+        to: g.to || item.to,
+        segments: { total: g.total, done: 0, current: 1 }
+      }
+    }
+    if (g.guide) {
+      return {
+        eyebrow: item.label,
+        heading: `${g.done} of ${g.total} core guides done`,
+        detail: `Next: ${g.guide.title} — ${g.guide.question}`,
+        cta: `Next: ${g.guide.title}`,
+        to: g.to,
+        segments: { total: g.total, done: g.done, current: g.done + 1 }
+      }
+    }
+    return {
+      eyebrow: item.label,
+      heading: `All ${g.total} core guides done`,
+      detail: 'The rest are here for when a question comes up.',
+      cta: 'See all AI guidance',
+      to: item.to,
+      segments: { total: g.total, done: g.total, current: 0 }
+    }
+  }
+  return null
+}

@@ -121,17 +121,17 @@ const aiFooterFeedback = computed(() => aiDisclosure.value?.footer?.feedback_lab
           <!-- AI Acknowledgment -->
           <div
             v-if="showAiFooter"
-            class="flex items-center gap-1.5 text-xs text-text-muted"
+            class="text-xs leading-relaxed text-text-muted"
           >
-            <Bot class="w-3 h-3" />
-            <span>{{ aiFooterText }}</span>
+            <Bot class="inline w-3 h-3 mr-1 -mt-0.5 align-middle" aria-hidden="true" />
+            <span>{{ aiFooterText }}</span>{{ ' ' }}
             <router-link
               to="/about"
               class="underline hover:text-text-secondary"
             >
               {{ aiFooterLearnMore }}
             </router-link>
-            <span aria-hidden="true" class="opacity-50">·</span>
+            <span aria-hidden="true" class="opacity-50 mx-1">·</span>
             <router-link
               to="/about#feedback"
               class="underline hover:text-text-secondary"

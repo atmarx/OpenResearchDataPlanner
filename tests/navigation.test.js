@@ -9,6 +9,7 @@ import {
   resolveNavigation,
   groupForPath,
   nextCoreGuide,
+  leadView,
   guideRoute,
   guideStoreKey,
   countFor
@@ -186,5 +187,37 @@ describe('nextCoreGuide', () => {
   it('routes and keys prefixed sections the way the clinical applets file them', () => {
     expect(guideRoute(sections[1], sections[1].guides[0])).toBe('/ai/clinical/z')
     expect(guideStoreKey(sections[1], sections[1].guides[0])).toBe('clinical-z')
+  })
+})
+
+describe('leadView', () => {
+  const planItem = { live: 'plan', label: 'Your plan', blurb: 'b', to: '/' }
+  const guideItem = { live: 'guides', label: 'AI guidance', blurb: 'b', to: '/ai' }
+
+  it('offers to start a plan, then to continue it at the step the stepper shows', () => {
+    expect(leadView(planItem, { plan: { started: false } }).cta).toBe('Get started')
+    const v = leadView(planItem, { plan: { started: true, step: 4, total: 7, stepLabel: 'Services', tierLabel: 'L2 · Medium Risk' } })
+    expect(v.heading).toBe('Step 4 of 7 · Services')
+    expect(v.cta).toBe('Continue your plan')
+    expect(v.segments).toEqual({ total: 7, done: 3, current: 4 })
+  })
+
+  it('says "in progress", not "Step 1 · Welcome", when a started plan is back at the start', () => {
+    const v = leadView(planItem, { plan: { started: true, step: 1, total: 7, stepLabel: 'Welcome', tierLabel: 'L2 · Medium Risk' } })
+    expect(v.heading).toBe('Plan in progress')
+    expect(v.detail).toBe('Data tier L2 · Medium Risk')
+    expect(v.segments).toBeNull()
+  })
+
+  it('walks the core guides: first, next, all done', () => {
+    const guide = { title: 'Data Check', question: 'q?' }
+    expect(leadView(guideItem, { guides: { done: 0, total: 6, guide, to: '/ai/data-check' } }).heading).toBe('Start with Data Check')
+    expect(leadView(guideItem, { guides: { done: 2, total: 6, guide, to: '/ai/data-check' } }).cta).toBe('Next: Data Check')
+    expect(leadView(guideItem, { guides: { done: 6, total: 6, guide: null } }).cta).toBe('See all AI guidance')
+  })
+
+  it('draws nothing for an entry that is not a lead', () => {
+    expect(leadView({ to: '/glossary' })).toBeNull()
+    expect(leadView(null)).toBeNull()
   })
 })

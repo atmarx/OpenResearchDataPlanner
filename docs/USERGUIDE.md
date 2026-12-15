@@ -63,7 +63,7 @@ Your progress is saved automatically in your browser.
 
 **Best for:** First-time users, anyone unsure where to start
 
-Click **"Get Started"** on the welcome page. The wizard walks you through:
+On the welcome page, click **"Get started"** under **Plan**. The wizard walks you through:
 
 1. **Data Classification** — What security tier fits your research?
 2. **Grant Period** — How long is your project?
@@ -79,10 +79,12 @@ At the end, your selections are added to your **Service Slate**.
 
 **Best for:** Experienced users, those who know what they need
 
-From the welcome page, click **"Estimate Needs"** or **"Browse Services"** to start exploring.
+The welcome page has the same three doors as the menus across the top of every page: **Plan**, **AI in Research**, and **Browse**.  Skip the wizard and go straight to what you need:
 
-- **Estimate Needs** — Use calculators to figure out storage, compute, and GPU requirements
-- **Browse Services** — See all available services in a matrix by security tier
+- **Estimate** (under Plan) — Use calculators to figure out storage, compute, and GPU requirements
+- **Tier Check** (under Plan) — A few questions about your data tell you its security tier
+- **Services** (under Browse) — See all available services in a matrix by security tier
+- **AI in Research** — Short guides for using AI in your research or teaching; start with the core six
 
 Add items directly to your slate, then review and submit when ready.
 
@@ -263,7 +265,7 @@ If you're using the guided wizard path, here's what to expect. The exact steps a
 
 ### Step 1: Welcome
 
-Click **Get Started** to begin. You can also explore calculators and services from here.
+Click **Get started** under **Plan** to begin.  The page also has doors to the AI guidance and to the service, software, and glossary catalogs.  Once a plan is under way, the Plan door shows which step you're on and offers **Continue your plan**.
 
 ### Step 2: Data Classification
 

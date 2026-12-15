@@ -7,6 +7,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ArrowRight, RotateCcw } from 'lucide-vue-next'
 import { navIcon } from './icons'
+import { leadView } from '@/lib/navigation'
 
 const props = defineProps({
   item: { type: Object, required: true },
@@ -18,63 +19,8 @@ const router = useRouter()
 
 const icon = computed(() => navIcon(props.item.icon))
 
-// One shape for both kinds: heading, detail line, strip, button.
-const view = computed(() => {
-  if (props.item.live === 'plan') {
-    const p = props.plan
-    if (!p?.started) {
-      return {
-        eyebrow: props.item.label,
-        heading: 'Start a plan',
-        detail: props.item.blurb,
-        cta: 'Get started',
-        to: props.item.to,
-        segments: null
-      }
-    }
-    return {
-      eyebrow: props.item.label,
-      heading: p.stepLabel ? `Step ${p.step} of ${p.total} · ${p.stepLabel}` : 'In progress',
-      detail: p.tierLabel ? `Data tier ${p.tierLabel}` : 'No data tier chosen yet',
-      cta: 'Continue your plan',
-      to: props.item.to,
-      segments: { total: p.total, done: Math.max(p.step - 1, 0), current: p.step }
-    }
-  }
-  if (props.item.live === 'guides') {
-    const g = props.guides
-    if (!g) return null
-    if (!g.done) {
-      return {
-        eyebrow: props.item.label,
-        heading: g.guide ? `Start with ${g.guide.title}` : props.item.label,
-        detail: g.guide?.question || props.item.blurb,
-        cta: 'Start here',
-        to: g.to || props.item.to,
-        segments: { total: g.total, done: 0, current: 1 }
-      }
-    }
-    if (g.guide) {
-      return {
-        eyebrow: props.item.label,
-        heading: `${g.done} of ${g.total} core guides done`,
-        detail: `Next: ${g.guide.title} — ${g.guide.question}`,
-        cta: `Next: ${g.guide.title}`,
-        to: g.to,
-        segments: { total: g.total, done: g.done, current: g.done + 1 }
-      }
-    }
-    return {
-      eyebrow: props.item.label,
-      heading: `All ${g.total} core guides done`,
-      detail: 'The rest are here for when a question comes up.',
-      cta: 'See all AI guidance',
-      to: props.item.to,
-      segments: { total: g.total, done: g.total, current: 0 }
-    }
-  }
-  return null
-})
+// One shape for both kinds: heading, detail line, strip, button (lib/navigation.js).
+const view = computed(() => leadView(props.item, { plan: props.plan, guides: props.guides }))
 
 function go() {
   emit('navigate')
