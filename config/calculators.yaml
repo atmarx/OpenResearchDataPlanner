@@ -367,7 +367,9 @@ calculator_config:
 
     # Prices checked 2026-12-04 against each provider's own pricing page
     # (OpenAI, Anthropic, Google AI Studio, DeepSeek), standard pay-as-you-go
-    # tier, USD per million tokens. Update periodically — and keep the date in
+    # tier, USD per million tokens. On the 1st of each month,
+    # `node scripts/llm-price-check.mjs` lists what moved; confirm each change
+    # on the provider's page before it goes here, and keep the date in
     # LLMApiCalculator.vue's pricing note in step with this one.
     # Azure Global Standard = OpenAI direct; Data Zone +10% (+20% GPT-6.x in EU).
     # No academic discount on per-token pricing; check institutional agreements.
