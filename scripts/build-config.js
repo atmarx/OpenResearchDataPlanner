@@ -17,7 +17,7 @@ import yaml from 'js-yaml'
 import { fileURLToPath } from 'url'
 import { resolveCalculatorTarget } from '../src/lib/calculatorTargets.js'
 import { validateNavigation } from '../src/lib/navigation.js'
-import { selectLayer, createConfigReader } from './lib/layers.js'
+import { selectLayer, createConfigReader, reviewMode, inCI } from './lib/layers.js'
 import { buildQueue } from './review-upstream.js'
 
 const __filename = fileURLToPath(import.meta.url)
@@ -342,12 +342,31 @@ function buildConfig() {
 
   console.log('  All validations passed!')
 
-  // The layer's review queue, in one line: base changes it hasn't decided on.
-  if (r.layer && fs.existsSync(path.join(r.layer.dir, 'reviewed.yaml'))) {
-    const { q } = buildQueue(r.layer)
-    const pending = q.decide.length + q.recheck.length
-    if (pending) {
-      console.warn(`\n  layers/${r.layer.name}: ${pending} base change${pending === 1 ? '' : 's'} to review (${q.decide.length} new, ${q.recheck.length} under an override).  Run: npm run review:upstream`)
+  // The layer's review queue: base changes it hasn't decided on.  layer.yaml
+  // review: audit (say so) | enforce (fail in CI) | off.  See LAYERS.md.
+  if (r.layer) {
+    const mode = reviewMode(r.layer)
+    if (mode !== 'off') {
+      const { q, ledger } = buildQueue(r.layer)
+      const pending = q.decide.length + q.recheck.length
+      const unseen = q.flowing.length + q.gone.length
+      // audit nags about decisions; enforce wants the ledger fully current —
+      // the layer has seen this exact base, flowing-in changes included.
+      const blocking = mode === 'enforce' ? pending + unseen : pending
+      if (blocking || unseen) {
+        const parts = []
+        if (!ledger.base_commit) parts.push(`never reviewed against the base (${pending} units)`)
+        else {
+          if (pending) parts.push(`${pending} base change${pending === 1 ? '' : 's'} to decide (${q.decide.length} new, ${q.recheck.length} under an override)`)
+          if (unseen) parts.push(`${unseen} flowing in as shipped, not yet marked seen`)
+        }
+        const msg = `layers/${r.layer.name}: ${parts.join('; ')}.  Run: npm run review:upstream`
+        if (mode === 'enforce' && blocking && inCI()) {
+          console.error(`\n  ${msg}\n  This layer enforces its review (layer.yaml review: enforce), so the build stops here.`)
+          process.exit(1)
+        }
+        console.warn(`\n  ${msg}${mode === 'enforce' && blocking ? '\n  (review: enforce — CI will fail until the review is recorded)' : ''}`)
+      }
     }
   }
 

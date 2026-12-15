@@ -13,6 +13,7 @@ At build time the planner lays your layer over the base.  When the project ships
 - [Writing a layer](#writing-a-layer)
 - [Starting your school's layer](#starting-your-schools-layer)
 - [Already edited config/ directly?](#already-edited-config-directly) — moving an existing fork onto a layer
+- [Keeping your layer current](#keeping-your-layer-current) — audit or enforce
 - [Reviewing an update](#reviewing-an-update) — the workflow
 - [How the queue sees your config](#how-the-queue-sees-your-config)
 - [What layers don't cover](#what-layers-dont-cover)
@@ -95,7 +96,8 @@ Lists whose entries have no identity (the help FAQ, footer links, office hours) 
 3. **Bring your catalog.**  The base has no services, so start from Northwinds' files as a worked example: copy `layers/northwinds/{services,mappings,bundles,software}.yaml` and `layers/northwinds/dmp-templates/` into your layer and rewrite them.  Or write them fresh.  [CUSTOMIZE.md](./CUSTOMIZE.md) documents every field.  Set `default_targets` in your `calculators.yaml` so the calculators can add their results to the slate.
 4. **Rebrand:** `meta.yaml`, `help.yaml`, `tier-workflow.yaml` contacts, and so on.  `npm run review:upstream` ends with a list of every base piece whose `example.edu` stand-in contact you still use.
 5. **Build:** `npm run build:config && npm run dev`.
-6. **First review.**  Run `npm run review:upstream`.  Because your layer has never reviewed anything, every base unit is "new: decide" (several hundred of them).  This is the one-time pass where your school reads the defaults and decides, piece by piece, what to keep.  Work it in batches by file; `--accept <unit> ...` records just the ones you've settled.  When you're through, `npm run review:upstream -- --accept` records the rest and writes `layers/<your-school>/reviewed.yaml`.  Commit it.
+6. **Choose a review mode.**  Add `layers/<your-school>/layer.yaml` with `review: audit` while you work through the first review, then switch it to `review: enforce` ([why](#keeping-your-layer-current)).
+7. **First review.**  Run `npm run review:upstream`.  Because your layer has never reviewed anything, every base unit is "new: decide" (several hundred of them).  This is the one-time pass where your school reads the defaults and decides, piece by piece, what to keep.  Work it in batches by file; `--accept <unit> ...` records just the ones you've settled.  When you're through, `npm run review:upstream -- --accept` records the rest and writes `layers/<your-school>/reviewed.yaml`.  Commit it.
 
 From then on, the queue only shows what changed.
 
@@ -127,6 +129,31 @@ What it does:
 - **Keeps your calculators' slate targets.**  If your copy predates `default_targets`, it writes the targets the app used to assume (`hpc-storage`, `hpc-compute`, `hpc-gpu`).
 
 Your new layer carries everything that differed from the base, including the demo content you inherited and never changed: Northwinds' wording that is now generic in the base.  The first review is where you sort those out: keep what's really yours, and delete the overrides you never meant to make.
+
+---
+
+## Keeping your layer current
+
+**Your layer has to keep up with our versions.**  The base keeps improving: regulations change, guidance gets corrected, and new features read new settings.  Your layer only stays correct if someone at your school looks at each update against what your layer says.  A layer that falls behind still builds.  It just quietly stops being true: an override can hide a correction we made, and a new default can go live without anyone at your school having read it.
+
+`reviewed.yaml` is the record of how far your layer has kept up.  Its `review` setting decides how hard the build holds you to it:
+
+```yaml
+# layers/<your-school>/layer.yaml
+review: enforce      # audit (the default) | enforce | off
+```
+
+| Mode | Locally | In CI |
+|---|---|---|
+| `audit` | `build:config` prints what's waiting: decisions, and changes flowing in that nobody has marked seen. | Same.  The build passes. |
+| `enforce` | Prints the same, plus a warning that CI will fail, so work in progress still runs. | **The build fails** until the review is fully recorded: every decision made, every flowing-in change marked seen.  In other words, until your layer has seen this exact version of the base. |
+| `off` | Silent. | Silent. |
+
+"In CI" means the `CI` environment variable is set, as Woodpecker, GitHub Actions and GitLab all do.  `ORDP_REVIEW=audit` (or `enforce`, or `off`) overrides the setting for one run.  For example, run a hotfix build with `audit` and do the review right after.
+
+**We recommend `enforce`** once your first review is done.  It turns "someone should look at what changed" into a step nobody can skip.  `audit` suits a school still doing its first pass, or one that reviews on a schedule rather than on every update.  The Northwinds layer runs `enforce`: any change to the base has to record its review of the demo in the same commit, so the project runs the same routine it asks of you.
+
+For other pipelines, `npm run review:upstream -- --check` exits non-zero while anything needs a decision, and `--check=all` while anything at all is unrecorded.
 
 ---
 
@@ -195,7 +222,7 @@ Update to upstream 2027-01-10: review the base changes
 
 ### 6. Merge and deploy
 
-Merge the branch the way you merge anything else.  `npm run review:upstream -- --check` exits non-zero while anything still needs a decision, if you want CI to hold the line.
+Merge the branch the way you merge anything else.  With `review: enforce` (see [Keeping your layer current](#keeping-your-layer-current)), CI won't build a version your layer hasn't reviewed.
 
 ---
 

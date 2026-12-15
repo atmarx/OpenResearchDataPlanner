@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { mergeLayer, unitsOf, layerTouch, hashUnit, identityFor } from '../scripts/lib/layers.js'
+import { mergeLayer, unitsOf, layerTouch, hashUnit, identityFor, reviewMode, inCI } from '../scripts/lib/layers.js'
 
 describe('mergeLayer', () => {
   it('merges maps key by key, the layer winning', () => {
@@ -156,5 +156,22 @@ describe('layer:from-config', () => {
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true })
     }
+  })
+})
+
+describe('review modes', () => {
+  it('reads layer.yaml, lets ORDP_REVIEW override it, and defaults to audit', () => {
+    const nw = { dir: path.join(ROOT, 'layers', 'northwinds') }
+    expect(reviewMode(nw, {})).toBe('enforce')
+    expect(reviewMode(nw, { ORDP_REVIEW: 'audit' })).toBe('audit')
+    expect(reviewMode({ dir: os.tmpdir() }, {})).toBe('audit')
+    expect(() => reviewMode(nw, { ORDP_REVIEW: 'strict' })).toThrow(/audit, enforce, off/)
+  })
+
+  it('knows CI when it sees it', () => {
+    expect(inCI({ CI: 'woodpecker' })).toBe(true)
+    expect(inCI({ CI: 'true' })).toBe(true)
+    expect(inCI({ CI: 'false' })).toBe(false)
+    expect(inCI({})).toBe(false)
   })
 })

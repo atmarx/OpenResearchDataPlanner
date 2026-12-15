@@ -71,7 +71,7 @@ The configuration is YAML in two parts:
 - **`config/` is the base.**  It holds the generic defaults the project ships, and names no institution.
 - **`layers/<your-school>/` is your layer.**  It holds only what your school changes, under the same file names.  It's merged over the base at build time.
 
-Upstream updates flow into the base.  `npm run review:upstream` lists every update that touches something your layer has changed, so your school decides.  `layers/northwinds/` is the demo university, built the same way.  See [Layers](docs/ADMIN-GUIDE/LAYERS.md).
+Upstream updates flow into the base.  `npm run review:upstream` lists every update that touches something your layer has changed, so your school decides.  Your layer has to keep up with each version: set `review: enforce` and CI won't build a version your layer hasn't reviewed.  `layers/northwinds/` is the demo university, built the same way.  See [Layers](docs/ADMIN-GUIDE/LAYERS.md).
 
 The files:
 

@@ -1,0 +1,8 @@
+# Northwinds, the demo university: the reference layer.
+#
+# review: how strictly the build holds this layer to its review queue
+# (npm run review:upstream).  audit prints what's waiting; enforce fails the
+# build in CI until it's reviewed; off says nothing.  Northwinds enforces:
+# whoever changes the base reviews what it does to the demo, in the same
+# commit — the same routine every school runs on an update.
+review: enforce

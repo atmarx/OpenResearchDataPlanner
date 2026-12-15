@@ -54,7 +54,7 @@ Review the upstream commit history with `git log upstream/main --oneline` for br
 
 ## Safe Upgrade Process
 
-Your config lives in your layer (`layers/<your-school>/`), and upstream ships the base (`config/`), so an update doesn't fight your config.  The full routine, including how to work the review queue, is in **[LAYERS.md → Reviewing an update](./LAYERS.md#reviewing-an-update)**.  In short:
+Your config lives in your layer (`layers/<your-school>/`), and upstream ships the base (`config/`), so an update doesn't fight your config.  But your layer still has to **keep up with each version**: every update needs a review, recorded in `reviewed.yaml`, and with `review: enforce` in your `layer.yaml`, CI won't build until it's done ([LAYERS.md → Keeping your layer current](./LAYERS.md#keeping-your-layer-current)).  The full routine, including how to work the review queue, is in **[LAYERS.md → Reviewing an update](./LAYERS.md#reviewing-an-update)**.  In short:
 
 ```bash
 git checkout -b update-$(date +%Y-%m-%d)

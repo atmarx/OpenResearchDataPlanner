@@ -275,6 +275,7 @@ Before going live:
 - [ ] `npm run build:config` passes without errors
 - [ ] Manual walkthrough of the wizard works
 - [ ] First review recorded: `npm run review:upstream -- --accept` once you've read the base defaults (see [LAYERS.md](./LAYERS.md#starting-your-schools-layer))
+- [ ] `review: enforce` in `layers/contoso/layer.yaml`, so every future update gets reviewed before CI builds it ([why](./LAYERS.md#keeping-your-layer-current))
 
 ---
 

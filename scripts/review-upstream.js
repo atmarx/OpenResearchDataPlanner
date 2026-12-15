@@ -7,6 +7,7 @@
  *   npm run review:upstream -- --all-diffs   diffs for adopted changes too
  *   npm run review:upstream -- --json        machine-readable
  *   npm run review:upstream -- --check       exit 1 while anything needs a decision
+ *   npm run review:upstream -- --check=all   exit 1 unless the ledger is fully current
  *   npm run review:upstream -- --accept      record the current base as reviewed
  *   npm run review:upstream -- --accept <unit> [<unit> ...]   just these
  *
@@ -240,5 +241,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   } else {
     print({ q, ledger, layer, allDiffs: args.includes('--all-diffs') })
   }
-  if (args.includes('--check') && q.decide.length + q.recheck.length) process.exit(1)
+  const pending = q.decide.length + q.recheck.length
+  if (args.includes('--check') && pending) process.exit(1)
+  if (args.includes('--check=all') && pending + q.flowing.length + q.gone.length) process.exit(1)
 }

@@ -192,6 +192,7 @@ planning/                    # Early specs and concept graph schema drafts
 1. Keep it generic — an institution-specific value goes in the Northwinds layer instead
 2. `npm run review:upstream` shows how the change lands on Northwinds (new / under its override / flowing in); re-check anything under an override
 3. `npm run review:upstream -- --accept` and commit `layers/northwinds/reviewed.yaml` with the change — this is the update workflow every school runs, dogfooded
+4. Northwinds is `review: enforce` (`layers/northwinds/layer.yaml`): **CI's `build:config` fails** if the ledger isn't current with the base — even for changes Northwinds uses as shipped.  Locally it only warns
 
 ### Building custom calculators
 See `docs/ADMIN-GUIDE/CALCULATOR-DEVELOPMENT.md` for the component interface.

@@ -63,6 +63,35 @@ export function selectLayer(root, env = process.env) {
   return { name, dir, from }
 }
 
+// ------------------------------------------------------------------ review mode
+
+export const REVIEW_MODES = ['audit', 'enforce', 'off']
+
+/**
+ * How strictly the build holds a layer to its review queue — layer.yaml's
+ * `review:` (ORDP_REVIEW overrides it):
+ *
+ *   audit    (default) the build prints what's waiting for review
+ *   enforce  the build FAILS in CI (CI is set, as Woodpecker, GitHub Actions
+ *            and GitLab all do) while anything needs a decision; locally it
+ *            warns, so a work in progress still runs
+ *   off      say nothing
+ */
+export function reviewMode(layer, env = process.env) {
+  let mode = env.ORDP_REVIEW?.trim()
+  if (!mode && layer?.dir) {
+    const f = path.join(layer.dir, 'layer.yaml')
+    if (fs.existsSync(f)) mode = yaml.load(fs.readFileSync(f, 'utf8'))?.review
+  }
+  mode = mode || 'audit'
+  if (!REVIEW_MODES.includes(mode)) {
+    throw new Error(`Unknown review mode "${mode}" (layer.yaml review: or ORDP_REVIEW) — use ${REVIEW_MODES.join(', ')}`)
+  }
+  return mode
+}
+
+export const inCI = (env = process.env) => !!env.CI && env.CI !== 'false' && env.CI !== '0'
+
 // ------------------------------------------------------------------ merge
 
 /** "path" for identity lookup: map keys joined by '.', list steps as []. */
