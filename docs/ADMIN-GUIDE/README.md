@@ -20,6 +20,7 @@ Welcome to the OpenResearchDataPlanner administration guide. This folder contain
 | [VALIDATION.md](./VALIDATION.md) | Troubleshooting config errors | When `npm run build:config` fails |
 | [DOCKER.md](./DOCKER.md) | Docker / Caddy deployment, feedback API | Container deployment |
 | [UPGRADING.md](./UPGRADING.md) | Version migration guide | Pulling upstream changes |
+| [MONTHLY-CHECKS.md](./MONTHLY-CHECKS.md) | LLM price check + outside-link check | The 1st of each month |
 
 ---
 
