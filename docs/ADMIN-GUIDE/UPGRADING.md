@@ -131,6 +131,7 @@ Notes for configs written against early 1.0 snapshots:
        detail: "SLURM batch queue"
    ```
 - `meta.yaml` `links` is now a list of `{ label, url }`. The legacy object form (`links: { privacy: url, ... }`) still renders.
+- The header menus come from two new files: `config/navigation.yaml` (the menus) and `config/ai-guidance/catalog.yaml` (the AI guide list, also read by the `/ai` home page).  Both are required, and the build stops with `Config file not found` without `navigation.yaml`.  Copy them from upstream, then adjust labels and blurbs to your institution.  See [CUSTOMIZE.md → navigation.yaml](./CUSTOMIZE.md#navigationyaml).
 
 ---
 

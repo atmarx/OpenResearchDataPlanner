@@ -32,6 +32,7 @@ This guide is the complete reference for customizing OpenResearchDataPlanner for
    - [services.yaml](#servicesyaml) - Service definitions
    - [bundles.yaml](#bundlesyaml) - Pre-configured combinations
    - [mappings.yaml](#mappingsyaml) - Tier-to-service availability
+   - [navigation.yaml](#navigationyaml) - Header menus
 4. [Help & Explanation System](#help--explanation-system)
    - [acronyms.yaml](#acronymsyaml) - Terminology definitions
    - [calculators.yaml](#calculatorsyaml) - Help Me Estimate calculators
@@ -91,6 +92,7 @@ config/
 ├── help-videos.yaml          # Help video catalog (not rendered yet)
 ├── legal.yaml                # Terms, disclaimers, per-tier legal notices
 ├── explainers.yaml           # Plain-language explainers + just-in-time nudges
+├── navigation.yaml           # Header menus: groups, entries, blurbs, lead cards
 ├── dmp-templates/            # Handlebars templates for DMP output
 │   ├── hpc-compute/
 │   ├── hpc-storage/
@@ -98,7 +100,7 @@ config/
 │   ├── cloud-storage/
 │   └── ...                   # any layout; mappings reference template paths
 ├── export-templates/         # slate-export.md.hbs (Markdown export)
-├── ai-guidance/              # AI guidance applet configs (/ai)
+├── ai-guidance/              # AI guidance applet configs + catalog.yaml (/ai contents)
 └── clinical/                 # Clinical guidance applet configs
 ```
 
@@ -852,6 +854,70 @@ Build rule: listing `hipaa` in `frameworks` requires `baa_status` of `in_place` 
 > **Note — schema changes from earlier versions:**
 >
 > Older drafts of this doc described a top-level `defaults:` block (per-tier defaults like `self_service` or `security_review_required`).  No such block exists in the current schema — all approval behavior is per-mapping, and tier-level rules live in `tiers.yaml` (e.g. `consultation_required`).  If you have an older config with a `defaults:` block, you can delete it.
+
+---
+
+## Header Navigation
+
+### navigation.yaml
+
+The menus across the top of every page.  Each **group** is one menu in the header bar (Plan, AI in Research, Browse in the example config) and one section of the phone menu.  Open a menu and you get the group's one-sentence blurb, its **lead card** (the clear next step), and its entries, each with a line saying what it's for.
+
+```yaml
+# config/navigation.yaml
+navigation:
+  groups:
+    - id: plan
+      label: "Plan"
+      blurb: "Work out what your data needs, and what it will cost."
+      items:
+        - to: /
+          label: "Your plan"
+          blurb: "Pick services, set your grant dates, and get a budget and draft DMP text."
+          icon: compass
+          live: plan            # the lead card: "Step 4 of 7 · Services" + Continue
+        - to: /tier-check
+          label: "Tier Check"
+          blurb: "Not sure how sensitive your data is?  A few questions will tell you."
+          icon: shield-question
+        - to: /calculators
+          label: "Estimate"
+          blurb: "Turn what you know about your project into storage and compute numbers."
+          icon: calculator
+          count: calculators    # shows "14 calculators", counted from calculators.yaml
+
+    - id: ai
+      label: "AI in Research"
+      icon: sparkles
+      blurb: "Using AI in your research or teaching, and doing it well."
+      to: /ai                   # "see everything" link at the foot of the menu
+      to_label: "All AI guidance"
+      catalog: ai_guidance      # lay out ai-guidance/catalog.yaml as columns
+      items:
+        - to: /ai
+          label: "AI guidance"
+          blurb: "Six short guides take you through the core decisions."
+          icon: sparkles
+          count: guides
+          live: guides          # the lead card: next core guide not yet done
+```
+
+| Field | Where | What it does |
+|---|---|---|
+| `id`, `label` | group | Required.  `label` is the menu's name in the bar. |
+| `blurb` | group, item | One line in the reader's words: what it's *for*, not what it's called. |
+| `icon` | group, item | Optional.  One of the names in `NAV_ICON_NAMES` (`src/lib/navigation.js`). |
+| `to` | group, item | An app route (`/services`, `/ai/data-check`).  On a group it's the "see all" link. |
+| `to_label` | group | Text for that link (default "See all"). |
+| `catalog` | group | `ai_guidance`: adds the AI catalog's sections as columns. |
+| `count` | item | Live count from your own config: `services`, `categories`, `software`, `glossary`, `calculators`, `guides`. |
+| `live` | item | Makes the entry the menu's lead card.  `plan` starts or continues the planner (and offers Start over); `guides` opens the next core AI guide.  One per group. |
+
+Groups appear in file order.  The menu treated as "where you are" is the one that lists the current page.  While `meta.ai_disclosure.enabled` is off, every `/ai` entry and the AI catalog drop out of the menus (the pages stay reachable by URL), and a group left empty disappears.
+
+**Checks.**  `npm run build:config` rejects unknown icons, counts, live kinds and catalogs, links that aren't app routes, and more than one lead per menu.  It warns on an entry with no blurb.  `npm test` (`tests/navigation.test.js`) checks that every link lands on a real page.
+
+**The AI catalog** lives in `config/ai-guidance/catalog.yaml` (see [ai-guidance/ and clinical/](#ai-guidance-and-clinical)).  The `/ai` home page reads the same file, so a guide you retitle or reorder there changes in both places.
 
 ---
 
@@ -2149,6 +2215,8 @@ Loaded into `config.json` but **not read by any component yet**. Editing it has 
 ### ai-guidance/ and clinical/
 
 Each `*.yaml` file becomes an entry keyed by filename: `ai-guidance/stakes-assessment.yaml` → `config.aiGuidance['stakes-assessment']`, `clinical/irb-amendment.yaml` → `config.clinicalGuidance['irb-amendment']`. Each applet component looks up its own filename, so keep the existing names. Renaming a file silently drops that applet's content. See [AI-GUIDANCE-APPLETS.md](../AI-GUIDANCE-APPLETS.md).
+
+**`ai-guidance/catalog.yaml`** is different: it isn't an applet's content but the table of contents for `/ai`.  Its `sections` (each with `title`, `description` and a list of `guides`) are the card grid on the AI home page and the columns in the header's AI menu.  Each guide's `id` is its route under `/ai`; a section's `path` goes in front (`path: clinical` + `id: hipaa-deident` → `/ai/clinical/hipaa-deident`).  `core: true` marks the section the menu's "next step" walks through; `on_home: false` keeps a section off the home grid.  You can retitle, reword, reorder or drop guides.  You can't add one here: the guides themselves are app code.
 
 ---
 
