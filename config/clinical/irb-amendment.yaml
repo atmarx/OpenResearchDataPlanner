@@ -214,6 +214,16 @@ outcomes:
       - Keep records in case of future audit
       - Still follow all other protocol requirements
 
+  ask-irb-first:
+    title: Ask Your IRB First
+    color: yellow
+    icon: alert-triangle
+    description: Whether your protocol covers this use is the IRB's call, not yours.  Don't start the AI work until they answer.
+    next_steps:
+      - Send your IRB a determination request describing the AI tool and how you'll use it
+      - Wait for their written answer before using AI on study data
+      - If they say an amendment is needed, come back here for sample language
+
   needs-minor-amendment:
     title: Minor Amendment Recommended
     color: yellow

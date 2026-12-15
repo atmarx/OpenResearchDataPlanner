@@ -3,7 +3,8 @@ import { ref, computed } from 'vue'
 import { useAiGuidanceStore } from '../stores/aiGuidanceStore'
 import AppletFrame from '../components/AppletFrame.vue'
 import DecisionFlow from '../components/DecisionFlow.vue'
-import { DATA_CHECK_QUESTIONS as questions, FRE_RESULT } from '@/lib/dataCheckQuestions'
+import { DATA_CHECK_QUESTIONS as questions, FRE_RESULT, SENSITIVITY_LEVELS } from '@/lib/dataCheckQuestions'
+import { withIcons } from '@/lib/flows/withIcons'
 import {
   Database,
   AlertTriangle,
@@ -21,45 +22,15 @@ const APPLET_ID = 'data-check'
 const result = ref(null)
 const isComplete = computed(() => result.value !== null)
 
-// Sensitivity level metadata
-const sensitivityLevels = {
-  public: {
-    label: 'Public',
-    description: 'All AI tools are available. No special restrictions.',
-    color: 'green',
-    icon: CheckCircle
-  },
-  internal: {
-    label: 'Internal',
-    description: 'Enterprise or local AI tools preferred. Consumer tools with caution.',
-    color: 'blue',
-    icon: Info
-  },
-  confidential: {
-    label: 'Confidential',
-    description: 'Enterprise tools with proper agreements OR local models only. Consumer tools NOT recommended.',
-    color: 'yellow',
-    icon: Shield
-  },
-  high: {
-    label: 'High Sensitivity',
-    description: 'Regulated or high-risk data. Enterprise tools with the right agreement (a Business Associate Agreement for HIPAA PHI, 45 CFR § 164.502(e); for student records, an institutional contract under FERPA\'s school-official exception), institutionally hosted, or local only. Consumer tools PROHIBITED.',
-    color: 'orange',
-    icon: AlertTriangle
-  },
-  restricted: {
-    label: 'Restricted',
-    description: 'No consumer or enterprise cloud tools. Use AI only inside an environment approved for this data — a model on a personal laptop doesn\'t qualify by default. Consult your security office (for export-controlled data or CUI, your Export Control Office or Research Security) before ANY AI use.',
-    color: 'red',
-    icon: Lock
-  },
-  variable: {
-    label: 'Depends on IRB',
-    description: 'Sensitivity determined by your IRB protocol and consent terms.',
-    color: 'purple',
-    icon: Info
-  }
-}
+// Sensitivity level metadata: SENSITIVITY_LEVELS in src/lib/dataCheckQuestions.js
+const sensitivityLevels = withIcons(SENSITIVITY_LEVELS, {
+  public: CheckCircle,
+  internal: Info,
+  confidential: Shield,
+  high: AlertTriangle,
+  restricted: Lock,
+  variable: Info
+})
 
 // Handle completion
 function handleComplete({ output, flags }) {

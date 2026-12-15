@@ -4,6 +4,7 @@ import { useAiGuidanceStore } from '../../stores/aiGuidanceStore'
 import { useConfigStore } from '@/stores/configStore'
 import AppletFrame from '../../components/AppletFrame.vue'
 import DecisionFlow from '../../components/DecisionFlow.vue'
+import { yamlToFlowQuestions, resolveHipaaOutcome } from '@/lib/flows/yamlFlows'
 import {
   ShieldCheck,
   XCircle,
@@ -20,29 +21,8 @@ const appletConfig = computed(() => {
   return configStore.config?.clinicalGuidance?.['hipaa-deidentification'] || {}
 })
 
-// Transform YAML structure to DecisionFlow format
-const questions = computed(() => {
-  const yamlQuestions = appletConfig.value.questions || []
-
-  return yamlQuestions.map(q => ({
-    id: q.id,
-    question: q.question,
-    helpText: q.help_text,
-    learnMore: q.learn_more ? {
-      title: q.learn_more.title,
-      content: q.learn_more.content
-    } : undefined,
-    options: (q.options || []).map(opt => ({
-      value: opt.value,
-      label: opt.label,
-      description: opt.description,
-      setsOutput: opt.sets_output || {},
-      setsFlags: opt.sets_flags || [],
-      clearsFlags: opt.clears_flags || [],
-      next: opt.next
-    }))
-  }))
-})
+// Transform YAML structure to DecisionFlow format (src/lib/flows/yamlFlows.js)
+const questions = computed(() => yamlToFlowQuestions(appletConfig.value.questions || []))
 
 const outcomes = computed(() => appletConfig.value.outcomes || {})
 const intro = computed(() => appletConfig.value.intro || {})
@@ -50,21 +30,10 @@ const intro = computed(() => appletConfig.value.intro || {})
 const result = ref(null)
 const isComplete = computed(() => result.value !== null)
 
-// Outcome keys must match `outcomes` in config/clinical/hipaa-deidentification.yaml.
-// First match wins: a confirmed-compliant method beats the genomic special
-// case, and anything unmatched falls through to not-compliant.
+// Outcome keys must match `outcomes` in config/clinical/hipaa-deidentification.yaml;
+// the precedence lives in resolveHipaaOutcome.
 function handleComplete({ output, flags }) {
-  let outcome = 'not-compliant'
-
-  if (output.method === 'safe-harbor' && output.compliant) {
-    outcome = 'safe-harbor-compliant'
-  } else if (output.method === 'expert-determination' && output.compliant) {
-    outcome = 'expert-determination'
-  } else if (output.data_type === 'genomic') {
-    outcome = 'genomic-special'
-  } else if (flags.includes('expert-determination-recommended')) {
-    outcome = 'expert-needed'
-  }
+  const outcome = resolveHipaaOutcome(output, flags)
 
   const outcomeData = outcomes.value[outcome] || outcomes.value['not-compliant']
 

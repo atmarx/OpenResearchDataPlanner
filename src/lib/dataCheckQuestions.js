@@ -331,3 +331,38 @@ export const FRE_RESULT = {
   label: `High — ${flagLabel('fre')}`,
   description: 'Publishable fundamental research is excluded from export control, but only once your Export Control Officer confirms it — you cannot self-certify. Until then, use institutionally hosted or local AI tools, and keep any sponsor-provided controlled inputs out of AI tools entirely. Consumer tools PROHIBITED.'
 }
+
+// Result card per sensitivity value the answers write.  Icons are attached in
+// DataCheck.vue.
+export const SENSITIVITY_LEVELS = {
+  public: {
+    label: 'Public',
+    description: 'All AI tools are available. No special restrictions.',
+    color: 'green'
+  },
+  internal: {
+    label: 'Internal',
+    description: 'Enterprise or local AI tools preferred. Consumer tools with caution.',
+    color: 'blue'
+  },
+  confidential: {
+    label: 'Confidential',
+    description: 'Enterprise tools with proper agreements OR local models only. Consumer tools NOT recommended.',
+    color: 'yellow'
+  },
+  high: {
+    label: 'High Sensitivity',
+    description: 'Regulated or high-risk data. Enterprise tools with the right agreement (a Business Associate Agreement for HIPAA PHI, 45 CFR § 164.502(e); for student records, an institutional contract under FERPA\'s school-official exception), institutionally hosted, or local only. Consumer tools PROHIBITED.',
+    color: 'orange'
+  },
+  restricted: {
+    label: 'Restricted',
+    description: 'No consumer or enterprise cloud tools. Use AI only inside an environment approved for this data — a model on a personal laptop doesn\'t qualify by default. Consult your security office (for export-controlled data or CUI, your Export Control Office or Research Security) before ANY AI use.',
+    color: 'red'
+  },
+  variable: {
+    label: 'Depends on IRB',
+    description: 'Sensitivity determined by your IRB protocol and consent terms.',
+    color: 'purple'
+  }
+}

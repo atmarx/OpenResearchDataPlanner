@@ -4,6 +4,7 @@ import { useAiGuidanceStore } from '../../stores/aiGuidanceStore'
 import { useConfigStore } from '@/stores/configStore'
 import AppletFrame from '../../components/AppletFrame.vue'
 import DecisionFlow from '../../components/DecisionFlow.vue'
+import { yamlToFlowQuestions, resolveIrbAmendmentOutcome } from '@/lib/flows/yamlFlows'
 import NarrativeGuide from '../../components/clinical/NarrativeGuide.vue'
 import {
   Users,
@@ -26,24 +27,8 @@ const appletConfig = computed(() => {
   return configStore.config?.clinicalGuidance?.['irb-amendment'] || {}
 })
 
-// Transform YAML to DecisionFlow format
-const questions = computed(() => {
-  const yamlQuestions = appletConfig.value.questions || []
-  return yamlQuestions.map(q => ({
-    id: q.id,
-    question: q.question,
-    helpText: q.help_text,
-    learnMore: q.learn_more,
-    options: (q.options || []).map(opt => ({
-      value: opt.value,
-      label: opt.label,
-      description: opt.description,
-      setsOutput: opt.sets_output || {},
-      setsFlags: opt.sets_flags || [],
-      next: opt.next
-    }))
-  }))
-})
+// Transform YAML to DecisionFlow format (src/lib/flows/yamlFlows.js)
+const questions = computed(() => yamlToFlowQuestions(appletConfig.value.questions || []))
 
 const outcomes = computed(() => appletConfig.value.outcomes || {})
 const sampleLanguage = computed(() => appletConfig.value.sample_language || {})
@@ -64,13 +49,7 @@ function toggleSection(sectionName) {
 }
 
 function handleComplete({ output, flags }) {
-  let outcome = 'no-amendment-needed'
-
-  if (output.needs_amendment && output.amendment_type === 'full') {
-    outcome = 'needs-full-amendment'
-  } else if (output.needs_amendment) {
-    outcome = 'needs-minor-amendment'
-  }
+  const outcome = resolveIrbAmendmentOutcome(output)
 
   const outcomeData = outcomes.value[outcome] || {}
 
@@ -218,6 +197,16 @@ ${consent}
               </div>
             </div>
           </div>
+        </div>
+
+        <div
+          v-if="result.outcome === 'no-amendment-needed' && flags.includes('likely-needs-amendment')"
+          class="p-3 rounded-lg mb-6 bg-yellow-50 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300"
+        >
+          <p class="text-sm font-medium">
+            ⚠️ Your protocol was approved before late 2022, before generative AI tools were common.  Even if
+            the wording seems to fit, confirm with your IRB before you start.
+          </p>
         </div>
 
         <!-- Sample Language (shown when amendment needed) -->
