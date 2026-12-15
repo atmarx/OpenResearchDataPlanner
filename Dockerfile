@@ -9,11 +9,16 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 
-# Copy source (config will be overwritten at runtime, but needed for default build)
+# Copy source: the base config/ and every layer in layers/
 COPY . .
 
+# Which school layer to build with (layers/<name>/).  Unset: the .ordp-layer
+# file at the repo root, else "northwinds" (the demo).  See
+# docs/ADMIN-GUIDE/LAYERS.md.
+ARG ORDP_LAYER=
+
 # Build config and app
-RUN npm run build:config && npm run build
+RUN ORDP_LAYER="$ORDP_LAYER" npm run build:config && npm run build
 
 # Stage 2: Serve
 FROM caddy:2-alpine

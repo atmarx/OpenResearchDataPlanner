@@ -67,7 +67,13 @@ This is a "fork and own" project. Clone it, customize the configuration for your
 
 ### Configuration
 
-All institution-specific content lives in YAML files under `config/`:
+The configuration is YAML in two parts:
+- **`config/` is the base.**  It holds the generic defaults the project ships, and names no institution.
+- **`layers/<your-school>/` is your layer.**  It holds only what your school changes, under the same file names.  It's merged over the base at build time.
+
+Upstream updates flow into the base.  `npm run review:upstream` lists every update that touches something your layer has changed, so your school decides.  `layers/northwinds/` is the demo university, built the same way.  See [Layers](docs/ADMIN-GUIDE/LAYERS.md).
+
+The files:
 
 | File | Purpose |
 |------|---------|
@@ -97,7 +103,8 @@ See [Customization Guide](docs/ADMIN-GUIDE/CUSTOMIZE.md) for complete schemas an
 
 ```bash
 npm run dev              # Start dev server (port 4000)
-npm run validate:config  # Validate YAML files
+npm run validate:config  # Validate YAML files (base + your layer)
+npm run review:upstream  # What changed in the base since your layer last reviewed it
 npm run build:config     # Compile YAML → config.json
 npm run build            # Production build to dist/
 npm test                 # Vitest unit suite

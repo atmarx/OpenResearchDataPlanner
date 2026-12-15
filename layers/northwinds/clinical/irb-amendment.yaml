@@ -1,0 +1,7 @@
+# Northwinds: what this layer changes in the base config/clinical/irb-amendment.yaml.
+
+institutional:
+  irb_office_contact: irb@northwinds.edu
+  irb_portal_url: https://irb.northwinds.edu
+  irb_help_email: irb-help@northwinds.edu
+  amendment_form_url: https://irb.northwinds.edu/forms/amendment

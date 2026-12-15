@@ -5,7 +5,8 @@ node_modules
 dist
 public/config.json
 
-# Local config (mounted at runtime for dev)
+# Local layer (mounted at runtime for dev)
+layer-local
 config-local
 
 # Git

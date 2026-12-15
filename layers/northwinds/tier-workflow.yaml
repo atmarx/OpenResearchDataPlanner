@@ -1,0 +1,142 @@
+# Northwinds: what this layer changes in the base config/tier-workflow.yaml.
+
+workflows:
+  high:
+    steps:
+      - step: Complete planner
+        description: Finish selecting your services and estimates
+        time: ~10 min
+        self_service: true
+        icon: clipboard-check
+      - step: Research IT consultation
+        description: Brief call to verify data classification and requirements
+        time: 1-3 business days
+        self_service: false
+        contact: rc-help@northwinds.edu
+        icon: phone
+        details: |
+          We'll review your data types, confirm service compatibility,
+          and identify any additional requirements. Usually a 15-30
+          minute call.
+      - step: Export Control Officer review
+        description: ECO confirms the Fundamental Research Exclusion applies
+        time: 3-5 business days
+        self_service: false
+        show_if: fre
+        contact: export-control@northwinds.edu
+        icon: shield-alert
+        details: |
+          You've asserted the Fundamental Research Exclusion (EAR 15 CFR 734.8;
+          ITAR 22 CFR 120.34(a)(8)) — results intended for open publication,
+          with no publication or personnel restrictions. The Export Control
+          Officer reviews your award terms and confirms it. If confirmed, your
+          published results are not export-controlled and the project stays on
+          standard secured infrastructure — no enclave, no US-persons-only
+          access. Any controlled inputs or hardware still need an approved
+          environment, and the ECO will route those to the Restricted path.
+      - step: BAA verification
+        description: Confirm institutional agreement covers your use case
+        time: Same day to 1 week
+        self_service: false
+        skip_if:
+          - using_preapproved_service
+          - fre
+        icon: file-check
+        details: |
+          For cloud services (StratusQuo), we verify the BAA terms in our
+          existing agreement cover your use case. For new vendors, this may require
+          additional agreements.
+      - step: Environment setup
+        description: Configure encryption, access controls, audit logging
+        time: 1-3 business days
+        self_service: false
+        icon: settings
+        details: |
+          We provision your environment with appropriate security
+          controls including encryption at rest, access logging,
+          and network isolation.
+      - step: Training
+        description: Complete required compliance training
+        time: ~30 min
+        self_service: true
+        training_url: https://training.northwinds.edu/hipaa
+        skip_if: fre
+        icon: book-open
+        details: |
+          Annual HIPAA training is required for all users handling
+          PHI. Training is online and self-paced.
+      - step: Access granted
+        description: Credentials and access instructions delivered
+        time: Same day
+        self_service: false
+        icon: key
+  restricted:
+    steps:
+      - step: Complete planner
+        description: Finish selecting your services (preliminary)
+        time: ~10 min
+        self_service: true
+        icon: clipboard-check
+        details: |
+          Your selections help us understand your requirements, but
+          final services may be adjusted during review.
+      - step: Research IT consultation
+        description: Review requirements with compliance team
+        time: 1-3 business days
+        self_service: false
+        contact: rc-help@northwinds.edu
+        icon: phone
+      - step: Export control determination
+        description: Research Security confirms data classification
+        time: 3-5 business days
+        self_service: false
+        contact: export-control@northwinds.edu
+        icon: shield-alert
+        details: |
+          Our Export Control office reviews your research to confirm
+          the applicable regulations (ITAR, EAR, CUI) and any license
+          requirements.
+      - step: Security assessment
+        description: Architecture review for NIST 800-171 / CMMC compliance
+        time: 1-2 weeks
+        self_service: false
+        icon: search
+        details: |
+          Information Security reviews the proposed environment against
+          applicable security frameworks and documents any required
+          controls.
+      - step: Enclave provisioning
+        description: Dedicated isolated environment with required controls
+        time: 1-2 weeks
+        self_service: false
+        icon: server
+        details: |
+          We provision a dedicated environment separate from shared
+          infrastructure, with network isolation, access controls,
+          and audit logging meeting federal requirements.
+      - step: Certification
+        description: Security team certifies environment meets requirements
+        time: 3-5 business days
+        self_service: false
+        icon: badge-check
+      - step: Training
+        description: Export control handling and personnel restrictions
+        time: ~2 hours
+        self_service: true
+        training_url: https://training.northwinds.edu/export-control
+        icon: book-open
+      - step: Access granted
+        description: Credentials for isolated enclave
+        time: Same day
+        self_service: false
+        icon: key
+contacts:
+  self-service:
+    email: rc-help@northwinds.edu
+  consultation:
+    email: rc-help@northwinds.edu
+    calendar: https://calendly.com/northwinds-rc/consult
+  security_review:
+    email: research-security@northwinds.edu
+  export_control:
+    email: export-control@northwinds.edu

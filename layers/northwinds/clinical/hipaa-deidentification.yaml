@@ -1,0 +1,23 @@
+# Northwinds: what this layer changes in the base config/clinical/hipaa-deidentification.yaml.
+
+questions:
+  - id: genomic-warning
+    help_text: >-
+      DNA is unique to each individual (except identical twins). Northwinds treats genomic data as
+      not de-identifiable under Safe Harbor.
+outcomes:
+  genomic-special:
+    implications:
+      - DNA is biologically unique — Northwinds does not accept Safe Harbor for it
+      - Can be re-identified through public genealogy databases
+      - Usually requires explicit, informed consent for data sharing
+      - May require NIH dbGaP controlled-access repository
+      - Expert Determination possible but complex for genomic data
+institutional:
+  privacy_office_contact: privacy@northwinds.edu
+  privacy_office_url: https://compliance.northwinds.edu/hipaa
+  irb_contact: irb@northwinds.edu
+  local_resources:
+    - title: Northwinds HIPAA Compliance Guide
+      url: /institutional/hipaa-guide
+      description: Internal compliance procedures

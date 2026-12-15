@@ -17,6 +17,8 @@ import yaml from 'js-yaml'
 import { fileURLToPath } from 'url'
 import { resolveCalculatorTarget } from '../src/lib/calculatorTargets.js'
 import { validateNavigation } from '../src/lib/navigation.js'
+import { selectLayer, createConfigReader } from './lib/layers.js'
+import { buildQueue } from './review-upstream.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -27,6 +29,14 @@ const OUTPUT_DIR = path.join(ROOT_DIR, 'public')
 const OUTPUT_FILE = path.join(OUTPUT_DIR, 'config.json')
 
 const VALIDATE_ONLY = process.argv.includes('--validate-only')
+
+// The base config/ plus the active school layer (layers/<name>/), merged.
+// See scripts/lib/layers.js and docs/ADMIN-GUIDE/LAYERS.md.
+let reader = null
+function getReader() {
+  if (!reader) reader = createConfigReader({ baseDir: CONFIG_DIR, layer: selectLayer(ROOT_DIR) })
+  return reader
+}
 
 // Config files to load. Order only sets load/log order and key order in
 // config.json — validation runs after everything is loaded. Each file becomes
@@ -53,127 +63,58 @@ const CONFIG_FILES = [
 ]
 
 /**
- * Load a YAML file and return parsed content
+ * Load a YAML file (base + layer) and return parsed content
  */
 function loadYamlFile(filename) {
-  const filepath = path.join(CONFIG_DIR, filename)
-
-  if (!fs.existsSync(filepath)) {
-    throw new Error(`Config file not found: ${filepath}`)
-  }
-
-  const content = fs.readFileSync(filepath, 'utf8')
-  return yaml.load(content)
+  return getReader().yaml(filename)
 }
 
 /**
- * Load all DMP templates from the dmp-templates directory
+ * Load all DMP templates from dmp-templates/ (base + layer).
+ * Key format: "hpc-slurm/low" (path without .md).
  */
 function loadDmpTemplates() {
   const templates = {}
-  const templatesDir = path.join(CONFIG_DIR, 'dmp-templates')
-
-  if (!fs.existsSync(templatesDir)) {
-    console.warn('Warning: dmp-templates directory not found')
-    return templates
+  const r = getReader()
+  const files = r.files('dmp-templates').filter(f => f.endsWith('.md'))
+  if (!files.length) console.warn('Warning: no DMP templates found (dmp-templates/)')
+  for (const rel of files) {
+    templates[rel.replace(/^dmp-templates\//, '').replace(/\.md$/, '')] = r.text(rel)
   }
-
-  function walkDir(dir, prefix = '') {
-    const files = fs.readdirSync(dir)
-
-    for (const file of files) {
-      const filepath = path.join(dir, file)
-      const stat = fs.statSync(filepath)
-
-      if (stat.isDirectory()) {
-        walkDir(filepath, `${prefix}${file}/`)
-      } else if (file.endsWith('.md')) {
-        // Key format: "hpc-slurm/low" (without .md extension)
-        const key = `${prefix}${file}`.replace(/\.md$/, '')
-        templates[key] = fs.readFileSync(filepath, 'utf8')
-      }
-    }
-  }
-
-  walkDir(templatesDir)
   return templates
 }
 
 /**
- * Load export templates from the export-templates directory
+ * Load export templates from export-templates/ (base + layer).
+ * Key format: "slate-export" (without .md.hbs).
  */
 function loadExportTemplates() {
   const templates = {}
-  const templatesDir = path.join(CONFIG_DIR, 'export-templates')
-
-  if (!fs.existsSync(templatesDir)) {
-    console.warn('Warning: export-templates directory not found')
-    return templates
+  const r = getReader()
+  for (const rel of r.files('export-templates').filter(f => f.endsWith('.md.hbs') && !f.slice('export-templates/'.length).includes('/'))) {
+    templates[rel.replace(/^export-templates\//, '').replace(/\.md\.hbs$/, '')] = r.text(rel)
   }
-
-  const files = fs.readdirSync(templatesDir)
-
-  for (const file of files) {
-    if (file.endsWith('.md.hbs')) {
-      // Key format: "slate-export" (without .md.hbs extension)
-      const key = file.replace(/\.md\.hbs$/, '')
-      templates[key] = fs.readFileSync(path.join(templatesDir, file), 'utf8')
-    }
-  }
-
   return templates
 }
 
-/**
- * Load AI guidance applet configs from the ai-guidance directory (general track)
- */
-function loadAiGuidance() {
-  const aiGuidance = {}
-  const guidanceDir = path.join(CONFIG_DIR, 'ai-guidance')
-
-  if (!fs.existsSync(guidanceDir)) {
-    console.warn('Warning: config/ai-guidance/ directory not found')
-    return aiGuidance
-  }
-
-  const files = fs.readdirSync(guidanceDir)
-
-  for (const file of files) {
-    if (file.endsWith('.yaml')) {
-      const key = file.replace(/\.yaml$/, '')
-      const filepath = path.join(guidanceDir, file)
-      const content = fs.readFileSync(filepath, 'utf8')
-      aiGuidance[key] = yaml.load(content)
-    }
-  }
-
-  return aiGuidance
+/** Every top-level .yaml in a config subdirectory, keyed by basename. */
+function loadYamlDir(sub) {
+  const out = {}
+  const r = getReader()
+  const files = r.files(sub).filter(f => f.endsWith('.yaml') && !f.slice(sub.length + 1).includes('/'))
+  if (!files.length) console.warn(`Warning: no configs found in ${sub}/`)
+  for (const rel of files) out[path.basename(rel, '.yaml')] = r.yaml(rel)
+  return out
 }
 
-/**
- * Load clinical guidance applet configs from the clinical directory
- */
+/** AI guidance applet configs (general track) */
+function loadAiGuidance() {
+  return loadYamlDir('ai-guidance')
+}
+
+/** Clinical guidance applet configs */
 function loadClinicalGuidance() {
-  const clinical = {}
-  const clinicalDir = path.join(CONFIG_DIR, 'clinical')
-
-  if (!fs.existsSync(clinicalDir)) {
-    console.warn('Warning: config/clinical/ directory not found')
-    return clinical
-  }
-
-  const files = fs.readdirSync(clinicalDir)
-
-  for (const file of files) {
-    if (file.endsWith('.yaml')) {
-      const key = file.replace(/\.yaml$/, '')
-      const filepath = path.join(clinicalDir, file)
-      const content = fs.readFileSync(filepath, 'utf8')
-      clinical[key] = yaml.load(content)
-    }
-  }
-
-  return clinical
+  return loadYamlDir('clinical')
 }
 
 /**
@@ -300,7 +241,7 @@ export function validateConfig(config) {
     for (const id of ids || []) {
       const calcConfig = calculators.calculator_config?.[id]
       const targets = [
-        resolveCalculatorTarget(calcConfig, category),
+        resolveCalculatorTarget(calcConfig, category, calculators.default_targets),
         ...(calcConfig?.target_services?.alternatives || [])
       ].filter(Boolean)
       for (const slug of targets) {
@@ -325,6 +266,11 @@ export function validateConfig(config) {
  */
 function buildConfig() {
   console.log('Building OpenResearchDataPlanner configuration...\n')
+  let r
+  try { r = getReader() } catch (e) { console.error(`  ${e.message}`); process.exit(1) }
+  console.log(r.layer
+    ? `  Base: config/   Layer: layers/${r.layer.name}/ (from ${r.layer.from})\n`
+    : '  Base: config/   Layer: none (ORDP_LAYER=none)\n')
 
   const config = {}
 
@@ -395,6 +341,15 @@ function buildConfig() {
   }
 
   console.log('  All validations passed!')
+
+  // The layer's review queue, in one line: base changes it hasn't decided on.
+  if (r.layer && fs.existsSync(path.join(r.layer.dir, 'reviewed.yaml'))) {
+    const { q } = buildQueue(r.layer)
+    const pending = q.decide.length + q.recheck.length
+    if (pending) {
+      console.warn(`\n  layers/${r.layer.name}: ${pending} base change${pending === 1 ? '' : 's'} to review (${q.decide.length} new, ${q.recheck.length} under an override).  Run: npm run review:upstream`)
+    }
+  }
 
   if (VALIDATE_ONLY) {
     console.log('\n--validate-only flag set, skipping build.')

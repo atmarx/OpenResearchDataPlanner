@@ -54,62 +54,22 @@ Review the upstream commit history with `git log upstream/main --oneline` for br
 
 ## Safe Upgrade Process
 
-### Before You Start
-
-1. **Commit your changes** - Ensure your working tree is clean
-2. **Back up your config** - Copy `config/` somewhere safe
-3. **Note your schema version** - Check `config/meta.yaml`
-
-### Step 1: Create an Upgrade Branch
+Your config lives in your layer (`layers/<your-school>/`), and upstream ships the base (`config/`), so an update doesn't fight your config.  The full routine, including how to work the review queue, is in **[LAYERS.md → Reviewing an update](./LAYERS.md#reviewing-an-update)**.  In short:
 
 ```bash
-git checkout -b upgrade-to-vX.Y
-```
-
-### Step 2: Merge Upstream
-
-```bash
-git fetch upstream
-git merge upstream/main
-```
-
-### Step 3: Resolve Conflicts
-
-Git will flag conflicts. Common conflict locations:
-
-- `config/*.yaml` - Your customizations vs. schema changes
-- `package.json` - Dependency updates
-- `src/` - If you modified core components
-
-For config conflicts, prefer **your content** but adopt **new schema structure**.
-
-### Step 4: Validate
-
-```bash
+git checkout -b update-$(date +%Y-%m-%d)
+git fetch upstream && git merge upstream/main
 npm install
-npm run validate:config
+npm run review:upstream > review.md      # what changed in the base, and what needs your decision
+#   ...make the decisions in layers/<your-school>/...
+npm run build:config && npm test && npm run dev
+npm run review:upstream -- --accept      # record the review
+git commit -am "Update: review the base changes"   # say what you decided and why
 ```
 
-Fix any validation errors (see [VALIDATION.md](./VALIDATION.md)).
+Git conflicts, when they happen, come from code: `package.json` and `src/` if you changed components.  If `config/` conflicts, someone edited the base directly.  Take upstream's version of the base file, then move your edit into your layer.
 
-### Step 5: Test
-
-```bash
-npm run dev
-```
-
-Walk through the wizard manually. Verify:
-- Your services appear correctly
-- Cost calculations work
-- DMP generation includes your templates
-- Bundles load properly
-
-### Step 6: Merge to Main
-
-```bash
-git checkout main
-git merge upgrade-to-vX.Y
-```
+Still customizing `config/` in place?  [LAYERS.md → Already edited config/ directly?](./LAYERS.md#already-edited-config-directly) moves you onto a layer in one command.
 
 ---
 
@@ -131,6 +91,8 @@ Notes for configs written against early 1.0 snapshots:
        detail: "SLURM batch queue"
    ```
 - `meta.yaml` `links` is now a list of `{ label, url }`. The legacy object form (`links: { privacy: url, ... }`) still renders.
+- **Config layers.**  `config/` is now the generic base, and a school's changes live in `layers/<name>/`.  The Northwinds demo moved to `layers/northwinds/`: its services, mappings, bundles, software list and DMP templates, plus its name, contacts and branding.  Forks that edited `config/` in place: see [LAYERS.md → Already edited config/ directly?](./LAYERS.md#already-edited-config-directly).
+- **Calculator slate targets** moved from code into `calculators.yaml` `default_targets` (`storage` / `cpu` / `gpu` → a service slug).  The base leaves them null.  Before this, the app assumed `hpc-storage`, `hpc-compute` and `hpc-gpu`; set them in your layer, or `layer:from-config` sets them for you.
 - The header menus come from two new files: `config/navigation.yaml` (the menus) and `config/ai-guidance/catalog.yaml` (the AI guide list, also read by the `/ai` home page).  Both are required, and the build stops with `Config file not found` without `navigation.yaml`.  Copy them from upstream, then adjust labels and blurbs to your institution.  See [CUSTOMIZE.md → navigation.yaml](./CUSTOMIZE.md#navigationyaml).
 
 ---
@@ -171,33 +133,15 @@ For complex changes, you may need to:
 
 ## Preserving Customizations
 
-### Files You've Modified
+Config customizations belong in your layer: see [LAYERS.md](./LAYERS.md).  The review queue keeps track of them across updates, so you don't need a hand-kept list.
 
-Keep a list of files you've customized beyond basic configuration:
+Code customizations (`src/`) aren't layered.  Keep a short `CUSTOMIZATIONS.md` listing the components you changed and why, and expect to review those files during an update:
 
 ```
 CUSTOMIZATIONS.md
 ----------------
 - src/components/wizard/CustomStep.vue (added custom step)
-- public/images/logo.svg (institution logo, referenced from meta.yaml institution.logo)
-- config/dmp-templates/custom/ (custom DMP templates)
 ```
-
-Review these during upgrades for conflicts.
-
-### Local Overrides Pattern
-
-For significant component customizations, consider:
-
-```
-src/
-├── components/
-│   └── wizard/
-│       ├── TierSelectStep.vue       # Upstream
-│       └── TierSelectStep.local.vue # Your override
-```
-
-Then in your local code, import from `.local.vue` files when present.
 
 ---
 

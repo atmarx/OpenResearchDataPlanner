@@ -5,6 +5,7 @@ import yaml from 'js-yaml'
 import { DATA_CHECK_QUESTIONS, FRE_RESULT } from '../src/lib/dataCheckQuestions.js'
 import { FLAG_LABELS } from '../src/lib/classificationFlags.js'
 import { resolveWorkflowSteps, stepApplies } from '../src/lib/workflowSteps.js'
+import { loadConfigYaml, reader } from './helpers/config.js'
 
 // Walk the flow exactly as DecisionFlow.vue does: setsOutput merges,
 // setsFlags accumulates, `next` routes until 'complete'.
@@ -87,9 +88,7 @@ describe('workflow step gating (show_if / skip_if)', () => {
 })
 
 describe('High tier workflow — FRE path gets an ECO step, not HIPAA steps', () => {
-  const wf = yaml.load(
-    fs.readFileSync(path.resolve(__dirname, '..', 'config', 'tier-workflow.yaml'), 'utf8')
-  ).workflows.high
+  const wf = loadConfigYaml('tier-workflow.yaml').workflows.high
   const names = (conditions) => resolveWorkflowSteps(wf, conditions).map((s) => s.step)
 
   it('FRE projects see the Export Control Officer review and skip BAA + HIPAA training', () => {

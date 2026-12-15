@@ -26,6 +26,18 @@ enabled_calculators:
     - llm-api-costs
 
 # Calculator-specific configuration
+# Which of your services each category's result lands on in the slate.  The
+# unit must match: storage → TB, cpu → SU (CPU-core-hours), gpu → GPU-hours.
+# A calculator can override its category with
+# calculator_config.<id>.target_services.default.  Left null, a calculator
+# still estimates but can't add its result to the slate.  The base ships
+# none: they name your services (layers/northwinds/calculators.yaml sets the
+# demo's).
+default_targets:
+  storage: null
+  cpu: null
+  gpu: null
+
 calculator_config:
   # ============================================================
   # STORAGE CALCULATORS
@@ -356,13 +368,13 @@ calculator_config:
   llm-api-costs:
     name: "LLM API Costs"
     icon: "message-square-text"
-    description: "Estimate costs for commercial LLM APIs (OpenAI, Anthropic, Google, DeepSeek). Many of these models are also available through StratusQuo AI (Thought Bubble)."
+    description: "Estimate costs for commercial LLM APIs (OpenAI, Anthropic, Google, DeepSeek). Your institution may also offer some of these models through an approved service."
 
     # PHI/BAA guardrail surfaced as a callout in the calculator UI (fork-customizable).
     phi_notice: >
-      PHI must not be sent to a standard LLM API. At Northwinds, PHI is permitted
-      only via StratusQuo AI (Thought Bubble, under the StratusQuo DPA's BAA terms) and requires review
-      and approval before use. Other endpoints — DeepSeek especially (foreign-hosted,
+      PHI must not be sent to a standard LLM API. Send PHI only to a service your
+      institution has approved for it under a BAA, and only after review
+      and approval. Other endpoints — DeepSeek especially (foreign-hosted,
       not BAA-eligible) — must never receive PHI.
 
     # Prices checked 2026-12-04 against each provider's own pricing page
@@ -857,7 +869,7 @@ calculator_config:
       - "Prompt caching saves 50-90% on repeated content (e.g., system prompts, few-shot examples)"
       - "Reasoning models use hidden 'thinking tokens' billed as output—actual costs may be 2-5× visible tokens"
       - "DeepSeek charges half price off-peak; peak is 01:00–04:00 and 06:00–10:00 UTC, Mon–Fri"
-      - "StratusQuo AI: check the institutional agreement for negotiated rates"
+      - "Institutionally contracted AI services may have negotiated rates: check the agreement"
       - "Prices change frequently - verify with IT before finalizing grants"
 
     # Factors that affect cost

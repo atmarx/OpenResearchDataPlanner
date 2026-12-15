@@ -3,9 +3,9 @@
 # Use this when iterating on config - changes rebuild automatically.
 #
 # Setup:
-# 1. Create your config directory: mkdir -p ./config-local
-# 2. Copy and edit config files: cp -r config/* ./config-local/
-# 3. Run: docker-compose -f docker-compose.dev.yml up
+# 1. Make your layer: mkdir -p ./layer-local  (docs/ADMIN-GUIDE/LAYERS.md —
+#    it holds only what you change from the base config/)
+# 2. Run: docker-compose -f docker-compose.dev.yml up
 #
 # Config changes require container restart to rebuild.
 
@@ -17,12 +17,11 @@ services:
     ports:
       - "4000:3000"
     volumes:
-      # Mount your institution config (overwrites default config)
-      - ./config-local:/app/config:ro
-      # Mount DMP templates if customized
-      - ./config-local/dmp-templates:/app/config/dmp-templates:ro
+      # Your school's layer, laid over the base config/ at build
+      - ./layer-local:/app/layers/local:ro
     environment:
       - NODE_ENV=production
+      - ORDP_LAYER=local
     restart: unless-stopped
 
     healthcheck:

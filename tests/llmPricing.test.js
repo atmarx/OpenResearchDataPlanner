@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import yaml from 'js-yaml'
 import { tiersForModel, ratesFor, llmCost, STANDARD_TIER } from '../src/lib/llmPricing.js'
+import { loadConfigYaml, reader } from './helpers/config.js'
 
 // Real calculators.yaml, so a price-sheet refresh that breaks the processing
 // options (a typo'd api_id, a provider key that doesn't match) fails here.
@@ -10,8 +11,7 @@ let cfg
 let byId
 
 beforeAll(() => {
-  const file = path.resolve(__dirname, '..', 'config', 'calculators.yaml')
-  cfg = yaml.load(fs.readFileSync(file, 'utf8')).calculator_config['llm-api-costs']
+  cfg = loadConfigYaml('calculators.yaml').calculator_config['llm-api-costs']
   byId = Object.fromEntries(cfg.models.filter(m => m.api_id).map(m => [m.api_id, m]))
 })
 

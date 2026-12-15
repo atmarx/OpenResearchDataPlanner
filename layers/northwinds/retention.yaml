@@ -1,0 +1,21 @@
+# Northwinds: what this layer changes in the base config/retention.yaml.
+
+schedules:
+  - slug: nih-gds
+    description: >-
+      Northwinds policy: keep NIH-funded genomic data accessible for 10 years after the grant.  The
+      NIH Genomic Data Sharing Policy requires you to share it (usually through a repository such as
+      dbGaP); check your award terms for the sharing period.
+    regulation: Northwinds policy; NIH GDS Policy (sharing)
+  - slug: irb-human-subjects
+    description: >-
+      Northwinds policy: keep human-subjects research records for 20 years, to support audits and
+      follow-up studies.  The federal floor is shorter: IRB records for 3 years after the research
+      ends (45 CFR 46.115(b)), and HIPAA documentation for 6 years (45 CFR 164.530(j)).
+    regulation: Northwinds policy; federal floor 45 CFR 46.115(b)
+  - slug: ferpa
+    description: >-
+      Northwinds policy: keep research data drawn from student educational records for 7 years, with
+      access controls in place.  FERPA itself governs access and disclosure; it sets no general
+      retention period.
+    regulation: Northwinds policy; FERPA (20 U.S.C. § 1232g) governs access

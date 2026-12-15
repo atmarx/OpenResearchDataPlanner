@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import yaml from 'js-yaml'
 import { FLAG_LABELS, FLAG_GUIDANCE, flagLabel, flagGuidance } from '../src/lib/classificationFlags.js'
+import { loadConfigYaml, reader } from './helpers/config.js'
 
 // Collect every flag the questionnaire can emit. A new sets_flags value without
 // a matching human label should fail here, not ship a raw_snake slug into a
@@ -10,8 +11,7 @@ import { FLAG_LABELS, FLAG_GUIDANCE, flagLabel, flagGuidance } from '../src/lib/
 let questionnaireFlags
 
 beforeAll(() => {
-  const yamlPath = path.resolve(__dirname, '..', 'config', 'tier-questionnaire.yaml')
-  const q = yaml.load(fs.readFileSync(yamlPath, 'utf8'))
+  const q = loadConfigYaml('tier-questionnaire.yaml')
   const flags = new Set()
   for (const question of q.questions || []) {
     for (const option of question.options || []) {

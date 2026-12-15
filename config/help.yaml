@@ -34,7 +34,7 @@ contact_options:
     primary: true
     action:
       type: "email"
-      address: "rc-help@northwinds.edu"
+      address: "research-computing@example.edu"
       subject_template: "Data Planner Help Request"
       # Include wizard state in email body
       include_state: true
@@ -46,7 +46,7 @@ contact_options:
     primary: false
     action:
       type: "external_link"
-      url: "https://calendly.com/northwinds-rc/consult"
+      url: "https://www.example.edu/research-computing/consult"
 
   - type: "ticket"
     label: "Submit a Ticket"
@@ -55,7 +55,7 @@ contact_options:
     primary: false
     action:
       type: "external_link"
-      url: "https://northwinds.service-now.com/rc"
+      url: "https://www.example.edu/research-computing/ticket"
 
   - type: "save"
     label: "Save & Continue Later"
@@ -152,7 +152,7 @@ export_state:
   shareable_link:
     enabled: true
     expiry_days: 30
-    base_url: "https://planner.rc.northwinds.edu/restore"
+    base_url: "https://planner.example.edu/restore"
 
 # Quick FAQ shown in help modal
 faq:
@@ -190,7 +190,7 @@ office_hours:
     - day: "Tuesday"
       time: "2:00 PM - 4:00 PM"
       location: "Virtual (Zoom)"
-      link: "https://northwinds.zoom.us/j/123456789"
+      link: "https://www.example.edu/research-computing/office-hours"
     - day: "Thursday"
       time: "10:00 AM - 12:00 PM"
       location: "Library 302"
@@ -201,5 +201,5 @@ urgent:
   enabled: true
   title: "Urgent Issue?"
   description: "For production system outages or security incidents"
-  contact: "rc-urgent@northwinds.edu"
+  contact: "research-computing-urgent@example.edu"
   phone: "(555) 123-4567"

@@ -1,0 +1,5 @@
+# Northwinds: what this layer changes in the base config/tiers.yaml.
+
+tiers:
+  - slug: restricted
+    consultation_contact: research-security@northwinds.edu

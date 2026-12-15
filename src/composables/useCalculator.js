@@ -79,7 +79,7 @@ export function useCalculator(calculatorId) {
   /**
    * Get the target service for this calculator's output
    */
-  const targetService = computed(() => resolveCalculatorTarget(config.value, category.value))
+  const targetService = computed(() => resolveCalculatorTarget(config.value, category.value, configStore.config?.calculators?.default_targets))
 
   // Whether the result has a real service to land on in the slate
   const canAddToSlate = computed(() => !!configStore.servicesBySlug[targetService.value])

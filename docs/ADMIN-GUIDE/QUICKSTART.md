@@ -29,14 +29,25 @@ npm run dev
 
 Visit http://localhost:4000 - you should see the Northwinds University demo.
 
+### Make your layer
+
+The project's `config/` is the base: generic defaults that you don't edit.  Your school's changes go in a **layer**, a folder holding only what you change, laid over the base at build time.  That's what lets you take upstream updates without hand-merging them ([LAYERS.md](./LAYERS.md) has the whole story).
+
+```bash
+mkdir layers/contoso
+echo contoso > .ordp-layer     # build with your layer instead of the Northwinds demo
+```
+
+Every file below goes in `layers/contoso/`, under the same name as the base file it changes, and holds only your changes.  `layers/northwinds/` is a complete worked example to crib from.
+
 ---
 
 ## Step 2: Rebrand (3 min)
 
-Edit `config/meta.yaml`:
+Create `layers/contoso/meta.yaml`:
 
 ```yaml
-# config/meta.yaml
+# layers/contoso/meta.yaml
 
 institution:
   name: "Contoso College"           # Your institution name
@@ -54,22 +65,18 @@ contact:
     label: "research-it@contoso.edu"    # Display text for the link
   security: "data-security@contoso.edu"
   consultation_url: "https://contoso.edu/research-it/consult"
-
-version: "1.0.0"
-schema_version: "1.0"               # For upgrade compatibility
-last_updated: "2026-04-17"
 ```
 
-If you have a logo, add it to `public/images/logo.svg`.
+Everything you leave out (feature flags, the AI disclosure, the cost disclaimer) comes from the base.  If you have a logo, add it to `public/images/logo.svg`.
 
 ---
 
 ## Step 3: Define Your Tiers (3 min)
 
-Most institutions use 3-4 tiers. Edit `config/tiers.yaml`. Change the names, descriptions, and examples freely, but **keep the demo's tier slugs** (`low`, `medium`, `high`, `restricted`) unless you're ready to chase them through the rest of the config — see the note below.
+Most institutions use 3-4 tiers. The base ships four (`low`, `medium`, `high`, `restricted`); your `layers/contoso/tiers.yaml` changes them by slug.  Change the names, descriptions, and examples freely, but **keep the demo's tier slugs** (`low`, `medium`, `high`, `restricted`) unless you're ready to chase them through the rest of the config — see the note below.
 
 ```yaml
-# config/tiers.yaml
+# layers/contoso/tiers.yaml — entries merge into the base's by slug
 
 tiers:
   - slug: low
@@ -110,18 +117,21 @@ tiers:
     # the tier has self-service options (approval is set per mapping instead).
     consultation_required: false
     retention_questions_required: true
+
+  - slug: restricted          # we don't have a fourth tier
+    _remove: true
 ```
 
-> **Tier slugs are referenced elsewhere.** `bundles.yaml` (`recommended_tiers`), `retention.yaml` (`applies_to_tiers`), `mappings.yaml`, `legal.yaml` (`tier_notices`), and `tier-questionnaire.yaml` (`sets_tier`) all name tiers by slug, and the questionnaire's tier ranking in `src/lib/classifyTier.js` only knows `low`/`medium`/`high`/`restricted`. The example above drops the demo's `restricted` tier, so also remove `restricted` from the `applies_to_tiers` lists in `config/retention.yaml` — otherwise `npm run validate:config` fails with `Retention schedule "export-control" references unknown tier: "restricted"`.
+> **Tier slugs are referenced elsewhere.** `bundles.yaml` (`recommended_tiers`), `retention.yaml` (`applies_to_tiers`), `mappings.yaml`, `legal.yaml` (`tier_notices`), and `tier-questionnaire.yaml` (`sets_tier`) all name tiers by slug, and the questionnaire's tier ranking in `src/lib/classifyTier.js` only knows `low`/`medium`/`high`/`restricted`. The example above drops the base's `restricted` tier, so also take `restricted` out of the `applies_to_tiers` lists in your layer's `retention.yaml` — otherwise `npm run validate:config` fails with `Retention schedule "export-control" references unknown tier: "restricted"`.
 
 ---
 
 ## Step 4: Add Your First Services (5 min)
 
-Replace the demo services in `config/services.yaml` with your own. Define each service once — tier availability is wired separately in `mappings.yaml`.
+The base ships no services: your catalog is yours.  Write them in `layers/contoso/services.yaml` (`layers/northwinds/services.yaml` shows every field in use).  Define each service once — tier availability is wired separately in `mappings.yaml`.
 
 ```yaml
-# config/services.yaml
+# layers/contoso/services.yaml
 
 services:
   # ===================
@@ -194,10 +204,10 @@ services:
     documentation_url: "https://storage.contoso.edu/hipaa"
 ```
 
-Now wire each service to the tiers that can use it in `config/mappings.yaml`:
+Now wire each service to the tiers that can use it in `layers/contoso/mappings.yaml`:
 
 ```yaml
-# config/mappings.yaml
+# layers/contoso/mappings.yaml
 # If a service-tier pair isn't listed here, that service is hidden for that tier.
 
 mappings:
@@ -225,11 +235,14 @@ mappings:
 
 See [CUSTOMIZE.md](./CUSTOMIZE.md#mappingsyaml) for optional mapping fields (`notes`, `dmp_template`, `compliance` metadata).
 
-Finally, the demo `config/bundles.yaml` references the Northwinds services you just replaced, so validation will fail until you clear it. Start with an empty list and add your own bundles later (see [Create Bundles](#create-bundles)):
+Finally, point the Help Me Estimate calculators at your services, so their results can go on the slate (the unit must match: storage → TB, cpu → CPU-core-hours, gpu → GPU-hours):
 
 ```yaml
-# config/bundles.yaml
-bundles: []
+# layers/contoso/calculators.yaml
+default_targets:
+  storage: research-storage
+  cpu: hpc-compute
+  gpu: null          # no GPU service yet: the GPU calculators still estimate
 ```
 
 ---
@@ -253,13 +266,15 @@ Fix any validation errors (see [VALIDATION.md](./VALIDATION.md) for common issue
 
 Before going live:
 
-- [ ] Institution name and contact info updated in `meta.yaml`
+- [ ] Institution name and contact info set in your layer's `meta.yaml`
+- [ ] `npm run review:upstream` shows no example.edu placeholders you meant to replace
 - [ ] Logo added (optional)
 - [ ] Tiers match your data classification policy
 - [ ] At least 2-3 services defined with accurate pricing
 - [ ] Service tier mappings make sense
 - [ ] `npm run build:config` passes without errors
 - [ ] Manual walkthrough of the wizard works
+- [ ] First review recorded: `npm run review:upstream -- --accept` once you've read the base defaults (see [LAYERS.md](./LAYERS.md#starting-your-schools-layer))
 
 ---
 
@@ -275,7 +290,7 @@ See [CUSTOMIZE.md](./CUSTOMIZE.md) for the complete service schema including:
 
 ### Create Bundles
 
-Pre-configured service combinations in `config/bundles.yaml`:
+Pre-configured service combinations in `layers/contoso/bundles.yaml`:
 
 ```yaml
 bundles:
@@ -294,7 +309,7 @@ bundles:
 
 ### Add Software Catalog
 
-List licensed software available on your systems in `config/software.yaml`.
+List licensed software available on your systems in `layers/contoso/software.yaml` (the base supplies the categories and license vocabulary).
 
 ### Build Custom Calculators
 

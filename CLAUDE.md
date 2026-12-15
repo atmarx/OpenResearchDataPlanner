@@ -72,7 +72,9 @@ When making implementation choices, prefer approaches that:
 - **No backend for researcher UI**: Fully client-side, localStorage persistence (V1.x)
 - **Feedback API**: Lightweight Node.js service (`services/feedback-api/`) for collecting user feedback
 - **Config-driven**: All institution content in YAML config files
-- **YAML → JSON build step**: Config files compile to `public/config.json`
+- **Base + layer**: `config/` is the generic base; a school's changes live in `layers/<name>/` (only what differs), merged at build — map keys merge, list entries merge by identity (slug/id/term, service@tier for mappings), `_remove`/`_replace` directives.  Active layer: `ORDP_LAYER`, else `.ordp-layer`, else `northwinds`.  See `docs/ADMIN-GUIDE/LAYERS.md`
+- **Write the base generically**: no Northwinds (or its fictional vendors) in `config/` — that's the Northwinds layer's job.  `tests/layers.test.js` enforces it.  Base contacts use `example.edu`
+- **YAML → JSON build step**: Config files (base + layer) compile to `public/config.json`
 - **Handlebars for DMP**: Templates in `config/dmp-templates/` and `config/export-templates/`
 - **Caddy reverse proxy**: Serves the SPA + proxies feedback API
 
@@ -88,7 +90,7 @@ When making implementation choices, prefer approaches that:
 ## File Structure
 
 ```
-config/                      # YAML configuration (edit these!)
+config/                      # The BASE: generic defaults upstream ships (no institution named; catalogs empty)
   meta.yaml                  # Institution info, feature flags, schema_version
   tiers.yaml                 # Data security tiers (L1-L4)
   categories.yaml            # Service categories + comparison features
@@ -106,10 +108,14 @@ config/                      # YAML configuration (edit these!)
   explainers.yaml            # Concept explainers (modals + just-in-time nudges)
   legal.yaml                 # Terms text: footer fine print, DMP legal framing
   navigation.yaml            # Header menus: groups, entries, blurbs, lead cards
-  dmp-templates/             # Handlebars templates for DMP output
+  dmp-templates/             # Handlebars templates for DMP output (base ships none; per-service, in a layer)
   export-templates/          # Handlebars templates for slate/export
   ai-guidance/               # AI applet configs + catalog.yaml (the /ai guide list, shared with the header menu)
   clinical/                  # Clinical track configs (HIPAA, IRB, etc.)
+
+layers/                      # School layers laid over the base at build (scripts/lib/layers.js)
+  northwinds/                # The demo university: catalogs, contacts, branding — the reference layer
+    reviewed.yaml            # Review ledger: which base version each unit was last reviewed at
 
 src/
   ai-guidance/               # AI guidance applet system
@@ -171,16 +177,21 @@ planning/                    # Early specs and concept graph schema drafts
 > **Full documentation:** See `docs/ADMIN-GUIDE/` for comprehensive guides.
 > Start with `QUICKSTART.md` for new setups, `CUSTOMIZE.md` for full reference.
 
-### Adding a new service
-1. Add to `config/services.yaml`
-2. Add tier mappings in `config/mappings.yaml`
+### Adding a new service (to the demo)
+1. Add to `layers/northwinds/services.yaml` (the base ships no services)
+2. Add tier mappings in `layers/northwinds/mappings.yaml`
 3. Add comparison features (if applicable) - values are `full`, `partial`, or `none`
-4. Create DMP template(s) in `config/dmp-templates/`
+4. Create DMP template(s) in `layers/northwinds/dmp-templates/`
 5. Run `npm run build:config` to validate
 
 ### Adding terminology
-1. Add term to `config/acronyms.yaml`
+1. Generic term → `config/acronyms.yaml`; Northwinds-specific → `layers/northwinds/acronyms.yaml`
 2. Terms are auto-annotated throughout the app
+
+### Changing the base (config/)
+1. Keep it generic — an institution-specific value goes in the Northwinds layer instead
+2. `npm run review:upstream` shows how the change lands on Northwinds (new / under its override / flowing in); re-check anything under an override
+3. `npm run review:upstream -- --accept` and commit `layers/northwinds/reviewed.yaml` with the change — this is the update workflow every school runs, dogfooded
 
 ### Building custom calculators
 See `docs/ADMIN-GUIDE/CALCULATOR-DEVELOPMENT.md` for the component interface.
@@ -191,7 +202,7 @@ See `docs/ADMIN-GUIDE/CALCULATOR-DEVELOPMENT.md` for the component interface.
 
 ### Testing config changes
 ```bash
-npm run build:config  # Validates and builds
+npm run build:config  # Merges base + layer, validates, builds (ORDP_LAYER=none: base alone)
 npm run dev           # Start dev server on port 4000
 ```
 
@@ -224,9 +235,9 @@ See `docs/ADMIN-GUIDE/VALIDATION.md` for common errors and fixes.
 - Policy concept graph (`docs/CONCEPT-GRAPH.md`) — V1.3
 
 ### Tests
-- Vitest unit suite in `tests/` (`npm test`) — tier classification, classification flags, cost math + F&A exemption + BYOL licence cost + archive horizon, wizard navigation + tier-change pruning, slate/Results budget agreement (archive, subsidy, F&A, software), LLM processing options + model-list hygiene, export/DMP template rendering, calculator slate targets, AI applet next-routes, config validation, skin contrast, AI disclosure, DataCheck FRE flow + workflow step gating, header navigation (routes, icons, lead-card logic), service details (price wording, tier availability, compliance merge), persona-session harness
+- Vitest unit suite in `tests/` (`npm test`) — tier classification, classification flags, cost math + F&A exemption + BYOL licence cost + archive horizon, wizard navigation + tier-change pruning, slate/Results budget agreement (archive, subsidy, F&A, software), LLM processing options + model-list hygiene, export/DMP template rendering, calculator slate targets, AI applet next-routes, config validation, skin contrast, AI disclosure, DataCheck FRE flow + workflow step gating, header navigation (routes, icons, lead-card logic), service details (price wording, tier availability, compliance merge), persona-session harness, config layers (merge rules, review units, base builds alone + names no Northwinds, layer:from-config round-trip)
 - CI runs the suite first (`.woodpecker/build.yml` `test` step: `npm ci`, `build:config`, `npm test`); a failure blocks the image push and the deploy
 - No end-to-end suite; Playwright persona-session specs (`tests/persona-sessions/*.spec.mjs`, driven by `npm run persona-session`) run browser sessions against a live target
 
 ### Config
-17 YAML config files + 4 subdirectories in `config/` with example data for "Northwinds University".
+17 YAML config files + 4 subdirectories in `config/` (the generic base), with the "Northwinds University" demo as `layers/northwinds/`.

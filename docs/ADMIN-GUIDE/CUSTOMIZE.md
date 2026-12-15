@@ -6,6 +6,8 @@ This guide is the complete reference for customizing OpenResearchDataPlanner for
 
 **Design principle:** Only concepts and workflows are hard-coded. All data and explanatory language stems from YAML configuration.
 
+> **Where these edits go.**  This reference names each file by its base path (`config/services.yaml`), but your edits go in **your layer**, at the same name: `layers/<your-school>/services.yaml`, holding only what you change.  The base `config/` is what upstream ships, and leaving it alone is what makes updates painless.  [LAYERS.md](./LAYERS.md) covers the merge rules (list entries match by `slug`/`id`/`term`, and `_remove: true` declines one) and the update review workflow.
+
 ---
 
 ## Related Guides

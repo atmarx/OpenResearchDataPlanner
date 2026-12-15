@@ -325,10 +325,10 @@ sample_language:
 
 # Institutional customization
 institutional:
-  irb_office_contact: irb@northwinds.edu
-  irb_portal_url: https://irb.northwinds.edu
-  irb_help_email: irb-help@northwinds.edu
-  amendment_form_url: https://irb.northwinds.edu/forms/amendment
+  irb_office_contact: irb@example.edu
+  irb_portal_url: https://irb.example.edu
+  irb_help_email: irb-help@example.edu
+  amendment_form_url: https://irb.example.edu/forms/amendment
   typical_turnaround:
     minor: "2-4 weeks"
     full: "4-8 weeks"

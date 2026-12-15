@@ -179,39 +179,6 @@ acronyms:
     related: ["backup", "version control"]
     category: "storage"
 
-  - term: "Fauxbus"
-    expansion: null
-    short_def: "Northwinds' Globus-compatible transfer endpoint"
-    long_def: |
-      Globus is the research world's standard data transfer service. A
-      fictional university can't hold a Globus subscription, so Northwinds
-      runs Fauxbus, an open-source implementation of the Globus API. Tools
-      and scripts written for Globus work with it unmodified.
-
-      At a real institution, read "Fauxbus" as "Globus."
-    examples:
-      - "Transferring 10 TB of sequencing data"
-      - "Sharing data with collaborators at other universities"
-    related: ["data transfer", "research storage", "StratusQuo"]
-    category: "tools"
-
-  - term: "StratusQuo"
-    expansion: null
-    short_def: "Northwinds' cloud provider (fictional)"
-    long_def: |
-      StratusQuo is a made-up cloud provider, run by the equally made-up
-      Foggy Bottom Server Co. Northwinds rents its cloud compute, storage,
-      and hosted AI models from StratusQuo, so this demo can show realistic
-      cloud cost lines without naming a real vendor.
-
-      Its prices here are illustrative. At a real institution, substitute
-      your own cloud provider and its current price list.
-    examples:
-      - "StratusQuo Compute for burst or GPU workloads"
-      - "Permafrost archive storage for post-grant retention"
-    related: ["cloud", "BAA", "cold storage"]
-    category: "tools"
-
   - term: "GPFS"
     expansion: "General Parallel File System"
     short_def: "High-performance shared filesystem for HPC"
@@ -236,8 +203,8 @@ acronyms:
       lab results, billing information, and even appointment schedules
       when linked to an individual.
 
-      PHI requires storage and handling that meet HIPAA's safeguards. At Northwinds,
-      this means using High-tier services with BAAs in place.
+      PHI requires storage and handling that meet HIPAA's safeguards. In practice
+      this means High-tier services with BAAs in place.
 
       **Note:** If you've replaced names with codes but kept a linking key,
       the data is still considered identifiable PHI.
@@ -271,8 +238,8 @@ acronyms:
       ensures the vendor will appropriately safeguard the information.
 
       Before storing PHI on any service, verify a BAA is in place.
-      Our cloud provider (StratusQuo) offers BAA terms under its data
-      processing agreement; check with Research IT.
+      Many cloud providers offer BAA terms under their data processing
+      agreements; check with Research IT which ones your institution has.
     related: ["HIPAA", "PHI"]
     category: "compliance"
 
@@ -730,11 +697,11 @@ acronyms:
     short_def: "Open-source electronic lab notebook (ELN), run on campus"
     long_def: |
       eLabFTW is an open-source electronic lab notebook used to document
-      experiments, protocols, and lab resources. Northwinds runs it on
-      campus, so notebooks stay on university servers.
+      experiments, protocols, and lab resources. Run on campus, notebooks
+      stay on university servers.
 
-      Note: it's a notebook, not a data store. Uploads are capped at 4GB
-      per file on the Northwinds instance. For large datasets, use research
+      Note: it's a notebook, not a data store. Instances usually cap upload
+      size per file. For large datasets, use research
       storage and link to the files from your entries.
     examples:
       - "Documenting wet lab protocols and observations"
@@ -749,8 +716,8 @@ acronyms:
     short_def: "Collaborative LaTeX editor for papers and proposals"
     long_def: |
       Overleaf is a browser-based editor for writing LaTeX documents with
-      co-authors in real time. Northwinds runs the open-source Community
-      Edition on campus for papers, grant proposals, and theses.
+      co-authors in real time. The open-source Community Edition can be run
+      on campus for papers, grant proposals, and theses.
     examples:
       - "Co-writing a journal article with a collaborator at another university"
       - "Drafting a dissertation from the university thesis template"

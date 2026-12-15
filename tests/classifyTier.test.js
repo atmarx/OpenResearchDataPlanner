@@ -3,12 +3,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import yaml from 'js-yaml'
 import { classifyTier } from '../src/lib/classifyTier.js'
+import { loadConfigYaml, reader } from './helpers/config.js'
 
 let questionnaire
 
 beforeAll(() => {
-  const yamlPath = path.resolve(__dirname, '..', 'config', 'tier-questionnaire.yaml')
-  questionnaire = yaml.load(fs.readFileSync(yamlPath, 'utf8'))
+  questionnaire = loadConfigYaml('tier-questionnaire.yaml')
 })
 
 // Helper: run classification and return result

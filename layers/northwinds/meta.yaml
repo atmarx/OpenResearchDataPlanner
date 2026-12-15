@@ -1,0 +1,39 @@
+# Northwinds: what this layer changes in the base config/meta.yaml.
+
+institution:
+  name: Northwinds University
+  short_name: Northwinds
+  logo: /images/northwinds_horizontal.png
+  footer_logo: /images/northwinds_logo.png
+branding:
+  hero_backgrounds:
+    - image: /images/backgrounds/college.webp
+      thumb: /images/backgrounds/thumbs/college.webp
+      caption: Northwinds University
+      credit: Northwinds University
+  default_skin: northwinds
+  custom_css: |
+    :root { --site-bar-height: var(--xram-bar-height, 0px); }
+contact:
+  security: research-security@northwinds.edu
+  consultation_url: https://northwinds.edu/research-computing/consult
+links:
+  - label: Privacy Notice
+    url: https://northwinds.edu/privacy
+  - label: Accessibility
+    url: https://northwinds.edu/accessibility
+  - label: Terms of Use
+    url: https://northwinds.edu/terms
+  - label: Nondiscrimination / Title IX
+    url: https://northwinds.edu/nondiscrimination
+  - label: Data Classification Policy
+    url: https://rcd.northwinds.edu/policies/data-classification
+  - label: Research Data Management Policy
+    url: https://rcd.northwinds.edu/policies/data-management
+  - label: Data Sharing & Public Access
+    url: https://rcd.northwinds.edu/policies/public-access
+  - label: Acceptable Use Policy
+    url: https://rcd.northwinds.edu/policies/acceptable-use
+governance_corpus_url: https://rcd.northwinds.edu
+indirect_costs:
+  policy_url: https://northwinds.edu/research/indirect-costs

@@ -1,9 +1,9 @@
 # Site-wide metadata
 institution:
-  name: "Northwinds University"
-  short_name: "Northwinds"
-  logo: "/images/northwinds_horizontal.png"
-  footer_logo: "/images/northwinds_logo.png"  # Crest for footer
+  name: "Your University"
+  short_name: "Your University"
+  logo: null          # e.g. "/custom/logo-horizontal.png" (header)
+  footer_logo: null   # e.g. "/custom/crest.png" (footer)
 
 site:
   title: "Research Data Planner"
@@ -23,17 +23,17 @@ branding:
   hero_backgrounds:
     - image: "/images/backgrounds/college.webp"
       thumb: "/images/backgrounds/thumbs/college.webp"
-      caption: "Northwinds University"   # set your real caption
-      credit: "Northwinds University"    # set your real photo credit
+      caption: "Campus"   # set your real caption
+      credit: null        # set your real photo credit
   # Overlay darkness (0 = none, 1 = fully dark). Keeps text readable.
   hero_overlay: 0.4
 
   # Institution skin — the built-in design.md token block booted as the
   # default welcome theme. Users can switch in-app or drag in their own.
-  # 'northwinds' = the demo-sandbox look (this deployment); a real fork
-  # sets its own institutional skin. Wayfinding: the chrome says which world
-  # you're standing in. Options: northwinds | highcontrast | (omit for ODP default)
-  default_skin: northwinds
+  # The Northwinds demo layer sets 'northwinds' (the demo-sandbox look); a
+  # school sets its own institutional skin. Wayfinding: the chrome says which
+  # world you're standing in. Options: northwinds | highcontrast | null (ODP default)
+  default_skin: null
 
   # Custom CSS overrides (inline)
   # Use CSS custom properties to override theme colors, or add any custom styles
@@ -51,13 +51,11 @@ branding:
   # away with the page doesn't need this.  Fixed height:
   #     :root { --site-bar-height: 48px; }
   # Or pass through a variable the bar's own script sets.  The public demo
-  # does this for the xram.net bar, which publishes --xram-bar-height; with
-  # no bar on the page it falls back to 0 and does nothing.
-  custom_css: |
-    :root { --site-bar-height: var(--xram-bar-height, 0px); }
+  # does this (layers/northwinds/meta.yaml) for the xram.net bar.
+  custom_css: null
 
   # External stylesheet URL (loaded after main styles)
-  # Example: "/custom/northwinds-theme.css"
+  # Example: "/custom/your-theme.css"
   custom_css_url: null
 
 # Contact information
@@ -65,9 +63,7 @@ branding:
 # Set type to "email" or "url" depending on your contact method.  A url may be
 # an in-app path ("/about#feedback") or an external link (opens a new tab).
 #
-# The public demo points at its own feedback form: northwinds.edu is fiction,
-# nobody reads mail there, and the feedback form is the channel someone does
-# read.  A fork sets its real address here:
+# The base points at the in-app feedback form; set your real address:
 #   type: "email"
 #   value: "research-computing@your-university.edu"
 contact:
@@ -77,10 +73,10 @@ contact:
     label: "Research Computing"                      # Display text for the link
     # Alternative ticket-based setup:
     # type: "url"
-    # value: "https://tickets.northwinds.edu/submit"
+    # value: "https://tickets.your-university.edu/submit"
     # label: "Submit a ticket"
-  security: "research-security@northwinds.edu"       # Security-specific contact
-  consultation_url: "https://northwinds.edu/research-computing/consult"
+  security: "research-security@example.edu"       # Security-specific contact
+  consultation_url: "https://www.example.edu/research-computing/consult"
 
 # Institutional policy links (typically required for university websites)
 # Leave blank or remove any links you don't need - they'll be hidden automatically
@@ -93,31 +89,32 @@ contact:
 # Keep tier-specific regs (HIPAA, FERPA, export control) OUT — they're surfaced
 # where they bite (tier descriptions, the export-control modal), not as global noise.
 # (Legacy object form { privacy: url, ... } still renders, but prefer this list.)
-links:
-  # Bucket 1 — university web boilerplate
-  - label: "Privacy Notice"
-    url: "https://northwinds.edu/privacy"
-  - label: "Accessibility"
-    url: "https://northwinds.edu/accessibility"
-  - label: "Terms of Use"
-    url: "https://northwinds.edu/terms"
-  - label: "Nondiscrimination / Title IX"
-    url: "https://northwinds.edu/nondiscrimination"
-  # Bucket 2 — the research-data policies this tool interprets
-  - label: "Data Classification Policy"
-    url: "https://rcd.northwinds.edu/policies/data-classification"
-  - label: "Research Data Management Policy"
-    url: "https://rcd.northwinds.edu/policies/data-management"
-  - label: "Data Sharing & Public Access"
-    url: "https://rcd.northwinds.edu/policies/public-access"
-  - label: "Acceptable Use Policy"
-    url: "https://rcd.northwinds.edu/policies/acceptable-use"
+links: []
+# For example:
+#   # Bucket 1 — university web boilerplate
+#   - label: "Privacy Notice"
+#     url: "https://www.your-university.edu/privacy"
+#   - label: "Accessibility"
+#     url: "https://www.your-university.edu/accessibility"
+#   - label: "Terms of Use"
+#     url: "https://www.your-university.edu/terms"
+#   - label: "Nondiscrimination / Title IX"
+#     url: "https://www.your-university.edu/nondiscrimination"
+#   # Bucket 2 — the research-data policies this tool interprets
+#   - label: "Data Classification Policy"
+#     url: "https://research.your-university.edu/policies/data-classification"
+#   - label: "Research Data Management Policy"
+#     url: "https://research.your-university.edu/policies/data-management"
+#   - label: "Data Sharing & Public Access"
+#     url: "https://research.your-university.edu/policies/public-access"
+#   - label: "Acceptable Use Policy"
+#     url: "https://research.your-university.edu/policies/acceptable-use"
 
 # Governance corpus base URL — where the statute-grounded "full guide" pages
 # live (the research-data-governance docs site). config/explainers.yaml
 # full_guide.corpus_path values resolve against this base. Set to null to hide
 # the "read the full guide" links until your corpus is published.
-governance_corpus_url: "https://rcd.northwinds.edu"
+governance_corpus_url: null
 
 # Cost-estimate disclaimer — shown wherever dollar figures appear (slate, wizard
 # results, exported budget + DMP). These are PLANNING estimates, never a quote.
@@ -156,7 +153,7 @@ indirect_costs:
     for sponsor-specific requirements.
 
   # Link to institution's F&A policy
-  policy_url: "https://northwinds.edu/research/indirect-costs"
+  policy_url: null
 
 # AI Disclosure (transparency about AI assistance in development)
 # Shown in a dismissable banner on first visit and in the footer

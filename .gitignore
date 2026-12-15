@@ -51,3 +51,4 @@ docs/.obsidian/
 # hostnames / knowledge-base collections. Those two don't belong in a public fork.
 .claude/settings.local.json
 .mcp.json
+layer-local/

@@ -3,14 +3,14 @@ import fs from 'node:fs'
 import path from 'node:path'
 import yaml from 'js-yaml'
 import { computeServiceCost, computeServiceLineItem, computeEstimate, computeFanda, softwareLicenseCost, archiveYearsFor, effectiveArchiveEstimate, sessionPricingContext } from '../src/lib/pricing.js'
+import { loadConfigYaml, reader } from './helpers/config.js'
 
 // Load the REAL price list so these tests fail if the cost_model / subsidies
 // schema ever drifts from what the engine reads (the $0-slate regression).
 let services
 
 beforeAll(() => {
-  const yamlPath = path.resolve(__dirname, '..', 'config', 'services.yaml')
-  services = yaml.load(fs.readFileSync(yamlPath, 'utf8')).services
+  services = loadConfigYaml('services.yaml').services
 })
 
 function svc(slug) {
@@ -222,8 +222,7 @@ describe('computeFanda — F&A skips fa_exempt services', () => {
 describe('softwareLicenseCost — BYOL cost reaches the slate (real software.yaml)', () => {
   let software
   beforeAll(() => {
-    const p = path.resolve(__dirname, '..', 'config', 'software.yaml')
-    software = yaml.load(fs.readFileSync(p, 'utf8')).software
+    software = loadConfigYaml('software.yaml').software
   })
   const sw = (slug) => software.find((s) => s.slug === slug)
 
@@ -253,7 +252,7 @@ describe('softwareLicenseCost — BYOL cost reaches the slate (real software.yam
 describe('archive horizon + blank archive field (Results showed "Archive (7.0 yr) $0")', () => {
   let schedules
   beforeAll(() => {
-    schedules = yaml.load(fs.readFileSync(path.resolve(__dirname, '..', 'config', 'retention.yaml'), 'utf8')).schedules
+    schedules = loadConfigYaml('retention.yaml').schedules
   })
 
   it('post-grant schedules run their full term after the grant, whatever its length', () => {

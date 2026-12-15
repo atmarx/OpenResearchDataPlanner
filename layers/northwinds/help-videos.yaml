@@ -1,0 +1,6 @@
+# Northwinds: what this layer changes in the base config/help-videos.yaml.
+
+settings:
+  base_url: https://vimeo.com/northwindsrc/
+  fallback_contact:
+    email: rc-help@northwinds.edu

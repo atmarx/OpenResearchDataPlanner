@@ -9,6 +9,8 @@
     "build": "npm run build:config && vite build",
     "build:config": "node scripts/build-config.js",
     "validate:config": "node scripts/build-config.js --validate-only",
+    "review:upstream": "node scripts/review-upstream.js",
+    "layer:from-config": "node scripts/layer-from-config.js",
     "optimize:images": "node scripts/optimize-images.mjs",
     "preview": "vite preview",
     "test": "vitest run",

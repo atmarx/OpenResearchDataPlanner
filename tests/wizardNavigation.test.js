@@ -5,6 +5,7 @@ import yaml from 'js-yaml'
 import { createPinia, setActivePinia } from 'pinia'
 import { planTierChange, planRemovesSomething, resolveStep } from '../src/lib/tierChange.js'
 import { useSessionStore } from '../src/stores/sessionStore.js'
+import { loadConfigYaml, reader } from './helpers/config.js'
 
 // Real config, so a mappings.yaml / retention.yaml change that breaks the
 // tier-change rules fails here rather than in a researcher's session.
@@ -12,7 +13,7 @@ let mappings
 let schedules
 
 function load(file) {
-  return yaml.load(fs.readFileSync(path.resolve(__dirname, '..', 'config', file), 'utf8'))
+  return loadConfigYaml(file)
 }
 
 beforeAll(() => {

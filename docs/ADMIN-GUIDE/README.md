@@ -19,6 +19,7 @@ Welcome to the OpenResearchDataPlanner administration guide. This folder contain
 | [CALCULATOR-DEVELOPMENT.md](./CALCULATOR-DEVELOPMENT.md) | Build custom "Help Me Estimate" calculators | Domain-specific estimation tools |
 | [VALIDATION.md](./VALIDATION.md) | Troubleshooting config errors | When `npm run build:config` fails |
 | [DOCKER.md](./DOCKER.md) | Docker / Caddy deployment, feedback API | Container deployment |
+| [LAYERS.md](./LAYERS.md) | Your school's layer over the base config, and the update review workflow | Setting up, and every update |
 | [UPGRADING.md](./UPGRADING.md) | Version migration guide | Pulling upstream changes |
 
 ---
@@ -28,12 +29,12 @@ Welcome to the OpenResearchDataPlanner administration guide. This folder contain
 ### Directory Structure
 
 ```
-config/
+config/                       # The base: generic defaults upstream ships (don't edit)
 ├── meta.yaml                 # Institution identity & branding
 ├── tiers.yaml                # Data security classifications
-├── services.yaml             # Service definitions with pricing
-├── bundles.yaml              # Pre-configured service combinations
-├── mappings.yaml             # Tier-to-service availability
+├── services.yaml             # Service definitions with pricing (empty in the base)
+├── bundles.yaml              # Pre-configured service combinations (empty in the base)
+├── mappings.yaml             # Tier-to-service availability (empty in the base)
 ├── categories.yaml           # Service categories & comparison features
 ├── acronyms.yaml             # Terminology for auto-annotation
 ├── calculators.yaml          # Help Me Estimate settings
@@ -45,19 +46,28 @@ config/
 ├── help-videos.yaml          # Embedded help video configuration
 ├── legal.yaml                # Terms, disclaimers, per-tier legal notices
 ├── explainers.yaml           # Concept explainers + just-in-time nudges
-├── dmp-templates/            # Handlebars templates for DMP output
+├── navigation.yaml           # Header menus
+├── dmp-templates/            # Handlebars templates for DMP output (in your layer)
 ├── export-templates/         # Handlebars template for the slate export
 ├── ai-guidance/              # AI guidance applet configs (/ai)
 └── clinical/                 # Clinical guidance applet configs
+
+layers/
+├── northwinds/               # The demo university: the reference layer
+└── <your-school>/            # Yours: same file names, only what you change
+    └── reviewed.yaml         # The review ledger (written by review:upstream --accept)
 ```
 
-Every top-level `.yaml` above must exist — `npm run build:config` exits with `Config file not found` if one is missing.
+Every top-level `.yaml` above must exist in the base or your layer: `npm run build:config` exits with `Config file not found` if one is missing.  Edit your layer, not `config/`.  See [LAYERS.md](./LAYERS.md).
 
 ### Essential Commands
 
 ```bash
-# Validate configuration
+# Validate configuration (base + your layer)
 npm run validate:config
+
+# What changed in the base since your layer last reviewed it
+npm run review:upstream
 
 # Build config + preview
 npm run build:config && npm run dev

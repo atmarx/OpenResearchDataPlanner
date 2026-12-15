@@ -102,7 +102,7 @@ workflows:
         description: "Brief call to verify data classification and requirements"
         time: "1-3 business days"
         self_service: false
-        contact: "rc-help@northwinds.edu"
+        contact: "research-computing@example.edu"
         icon: "phone"
         details: |
           We'll review your data types, confirm service compatibility,
@@ -118,7 +118,7 @@ workflows:
         time: "3-5 business days"
         self_service: false
         show_if: "fre"
-        contact: "export-control@northwinds.edu"
+        contact: "export-control@example.edu"
         icon: "shield-alert"
         details: |
           You've asserted the Fundamental Research Exclusion (EAR 15 CFR 734.8;
@@ -139,8 +139,8 @@ workflows:
           - "fre"
         icon: "file-check"
         details: |
-          For cloud services (StratusQuo), we verify the BAA terms in our
-          existing agreement cover your use case. For new vendors, this may require
+          For cloud services, we verify the BAA terms in our existing
+          agreement cover your use case. For new vendors, this may require
           additional agreements.
 
       - step: "Environment setup"
@@ -157,7 +157,7 @@ workflows:
         description: "Complete required compliance training"
         time: "~30 min"
         self_service: true
-        training_url: "https://training.northwinds.edu/hipaa"
+        training_url: "https://www.example.edu/training/hipaa"
         skip_if: "fre"
         icon: "book-open"
         details: |
@@ -216,14 +216,14 @@ workflows:
         description: "Review requirements with compliance team"
         time: "1-3 business days"
         self_service: false
-        contact: "rc-help@northwinds.edu"
+        contact: "research-computing@example.edu"
         icon: "phone"
 
       - step: "Export control determination"
         description: "Research Security confirms data classification"
         time: "3-5 business days"
         self_service: false
-        contact: "export-control@northwinds.edu"
+        contact: "export-control@example.edu"
         icon: "shield-alert"
         details: |
           Our Export Control office reviews your research to confirm
@@ -260,7 +260,7 @@ workflows:
         description: "Export control handling and personnel restrictions"
         time: "~2 hours"
         self_service: true
-        training_url: "https://training.northwinds.edu/export-control"
+        training_url: "https://www.example.edu/training/export-control"
         icon: "book-open"
 
       - step: "Access granted"
@@ -360,21 +360,21 @@ timeline:
 # Contact information for each process
 contacts:
   self-service:
-    email: "rc-help@northwinds.edu"
+    email: "research-computing@example.edu"
     response_time: "1 business day"
 
   consultation:
-    email: "rc-help@northwinds.edu"
+    email: "research-computing@example.edu"
     phone: "(555) 123-4567"
-    calendar: "https://calendly.com/northwinds-rc/consult"
+    calendar: "https://www.example.edu/research-computing/consult"
     response_time: "1 business day"
 
   security_review:
-    email: "research-security@northwinds.edu"
+    email: "research-security@example.edu"
     phone: "(555) 123-4568"
     response_time: "2 business days"
 
   export_control:
-    email: "export-control@northwinds.edu"
+    email: "export-control@example.edu"
     phone: "(555) 123-4569"
     response_time: "2 business days"

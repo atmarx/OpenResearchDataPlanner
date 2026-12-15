@@ -4,9 +4,9 @@ import path from 'node:path'
 // Only the shared helper module — NOT useDMPGenerator. This is the fresh-tab
 // /services → Export → Markdown path that threw `Missing helper: "number"`.
 import Handlebars from '../src/lib/handlebars.js'
+import { loadConfigYaml, reader } from './helpers/config.js'
 
-const root = path.resolve(__dirname, '..', 'config')
-const read = (p) => fs.readFileSync(path.join(root, p), 'utf8')
+const read = (p) => reader.text(p)
 
 describe('Handlebars helpers register without the DMP generator', () => {
   it('every helper the templates use is present', () => {

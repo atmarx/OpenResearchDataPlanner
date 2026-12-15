@@ -1,0 +1,75 @@
+# Northwinds: what this layer changes in the base config/acronyms.yaml.
+
+acronyms:
+  - term: Fauxbus
+    expansion: null
+    short_def: Northwinds' Globus-compatible transfer endpoint
+    long_def: |
+      Globus is the research world's standard data transfer service. A
+      fictional university can't hold a Globus subscription, so Northwinds
+      runs Fauxbus, an open-source implementation of the Globus API. Tools
+      and scripts written for Globus work with it unmodified.
+
+      At a real institution, read "Fauxbus" as "Globus."
+    examples:
+      - Transferring 10 TB of sequencing data
+      - Sharing data with collaborators at other universities
+    related:
+      - data transfer
+      - research storage
+      - StratusQuo
+    category: tools
+  - term: StratusQuo
+    expansion: null
+    short_def: Northwinds' cloud provider (fictional)
+    long_def: |
+      StratusQuo is a made-up cloud provider, run by the equally made-up
+      Foggy Bottom Server Co. Northwinds rents its cloud compute, storage,
+      and hosted AI models from StratusQuo, so this demo can show realistic
+      cloud cost lines without naming a real vendor.
+
+      Its prices here are illustrative. At a real institution, substitute
+      your own cloud provider and its current price list.
+    examples:
+      - StratusQuo Compute for burst or GPU workloads
+      - Permafrost archive storage for post-grant retention
+    related:
+      - cloud
+      - BAA
+      - cold storage
+    category: tools
+  - term: PHI
+    long_def: |
+      Protected Health Information (PHI) includes any individually
+      identifiable health information. This includes medical records,
+      lab results, billing information, and even appointment schedules
+      when linked to an individual.
+
+      PHI requires storage and handling that meet HIPAA's safeguards. At Northwinds,
+      this means using High-tier services with BAAs in place.
+
+      **Note:** If you've replaced names with codes but kept a linking key,
+      the data is still considered identifiable PHI.
+  - term: BAA
+    long_def: |
+      A Business Associate Agreement (BAA) is a contract between a
+      HIPAA-covered entity and a vendor who will handle PHI. The BAA
+      ensures the vendor will appropriately safeguard the information.
+
+      Before storing PHI on any service, verify a BAA is in place.
+      Our cloud provider (StratusQuo) offers BAA terms under its data
+      processing agreement; check with Research IT.
+  - term: eLabFTW
+    long_def: |
+      eLabFTW is an open-source electronic lab notebook used to document
+      experiments, protocols, and lab resources. Northwinds runs it on
+      campus, so notebooks stay on university servers.
+
+      Note: it's a notebook, not a data store. Uploads are capped at 4GB
+      per file on the Northwinds instance. For large datasets, use research
+      storage and link to the files from your entries.
+  - term: Overleaf
+    long_def: |
+      Overleaf is a browser-based editor for writing LaTeX documents with
+      co-authors in real time. Northwinds runs the open-source Community
+      Edition on campus for papers, grant proposals, and theses.

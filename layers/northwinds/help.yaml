@@ -1,0 +1,52 @@
+# Northwinds: what this layer changes in the base config/help.yaml.
+
+contact_options:
+  - type: email
+    label: Email Us
+    description: Get a response within 1 business day
+    icon: mail
+    primary: true
+    action:
+      type: email
+      address: rc-help@northwinds.edu
+      subject_template: Data Planner Help Request
+      include_state: true
+  - type: schedule
+    label: Schedule a Call
+    description: 30-minute consultation with RC staff
+    icon: calendar
+    primary: false
+    action:
+      type: external_link
+      url: https://calendly.com/northwinds-rc/consult
+  - type: ticket
+    label: Submit a Ticket
+    description: For tracking longer requests
+    icon: ticket
+    primary: false
+    action:
+      type: external_link
+      url: https://northwinds.service-now.com/rc
+  - type: save
+    label: Save & Continue Later
+    description: Get a link to return to your progress
+    icon: bookmark
+    primary: false
+    action:
+      type: save_state
+      email_link: true
+export_state:
+  shareable_link:
+    base_url: https://planner.rc.northwinds.edu/restore
+office_hours:
+  schedule:
+    - day: Tuesday
+      time: 2:00 PM - 4:00 PM
+      location: Virtual (Zoom)
+      link: https://northwinds.zoom.us/j/123456789
+    - day: Thursday
+      time: 10:00 AM - 12:00 PM
+      location: Library 302
+      link: null
+urgent:
+  contact: rc-urgent@northwinds.edu

@@ -1,0 +1,28 @@
+# Northwinds: what this layer changes in the base config/calculators.yaml.
+
+default_targets:
+  storage: hpc-storage
+  cpu: hpc-compute
+  gpu: hpc-gpu
+calculator_config:
+  llm-api-costs:
+    description: >-
+      Estimate costs for commercial LLM APIs (OpenAI, Anthropic, Google, DeepSeek). Many of these
+      models are also available through StratusQuo AI (Thought Bubble).
+    phi_notice: >
+      PHI must not be sent to a standard LLM API. At Northwinds, PHI is permitted only via
+      StratusQuo AI (Thought Bubble, under the StratusQuo DPA's BAA terms) and requires review and
+      approval before use. Other endpoints — DeepSeek especially (foreign-hosted, not BAA-eligible)
+      — must never receive PHI.
+    tips:
+      - Token count ≈ words × 1.3 for English text
+      - Code typically uses more tokens than prose
+      - Input tokens are usually cheaper than output
+      - Batch processing (about half price) suits work where nobody is waiting on the answer
+      - Prompt caching saves 50-90% on repeated content (e.g., system prompts, few-shot examples)
+      - >-
+        Reasoning models use hidden 'thinking tokens' billed as output—actual costs may be 2-5×
+        visible tokens
+      - DeepSeek charges half price off-peak; peak is 01:00–04:00 and 06:00–10:00 UTC, Mon–Fri
+      - 'StratusQuo AI: check the institutional agreement for negotiated rates'
+      - Prices change frequently - verify with IT before finalizing grants

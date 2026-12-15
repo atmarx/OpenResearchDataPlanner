@@ -102,7 +102,7 @@ questions:
 
   - id: genomic-warning
     question: Understand that genomic data is inherently identifying?
-    help_text: DNA is unique to each individual (except identical twins). Northwinds treats genomic data as not de-identifiable under Safe Harbor.
+    help_text: DNA is unique to each individual (except identical twins). Treat genomic data as not de-identifiable under Safe Harbor.
     learn_more:
       title: Why genomic data cannot be de-identified with Safe Harbor
       content: |
@@ -384,7 +384,7 @@ outcomes:
     icon: alert-triangle
     description: Genomic data cannot be de-identified using HIPAA Safe Harbor. Special handling required.
     implications:
-      - DNA is biologically unique — Northwinds does not accept Safe Harbor for it
+      - DNA is biologically unique — Safe Harbor should not be relied on for it
       - Can be re-identified through public genealogy databases
       - Usually requires explicit, informed consent for data sharing
       - May require NIH dbGaP controlled-access repository
@@ -416,14 +416,14 @@ outcomes:
 # Institutional customization
 # Fork owners: add your institution-specific contacts and resources here
 institutional:
-  privacy_office_contact: privacy@northwinds.edu
-  privacy_office_url: https://compliance.northwinds.edu/hipaa
-  irb_contact: irb@northwinds.edu
+  privacy_office_contact: privacy@example.edu
+  privacy_office_url: https://www.example.edu/compliance/hipaa
+  irb_contact: irb@example.edu
   expert_determination_vendors:
     - name: Privacy Analytics (example)
       url: https://privacy-analytics.com
       notes: Third-party de-identification service
   local_resources:
-    - title: Northwinds HIPAA Compliance Guide
+    - title: HIPAA Compliance Guide
       url: /institutional/hipaa-guide
       description: Internal compliance procedures
