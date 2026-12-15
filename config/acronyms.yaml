@@ -410,6 +410,7 @@ acronyms:
   # ============================================================
 
   - term: "identified data"
+    display: "Identified Data"
     expansion: null
     short_def: "Data with names, SSNs, or other direct identifiers"
     long_def: |
@@ -509,6 +510,7 @@ acronyms:
         calculator: "data-identification"
 
   - term: "quasi-identifier"
+    display: "Quasi-identifier"
     expansion: null
     short_def: "Data that can identify someone when combined"
     long_def: |
