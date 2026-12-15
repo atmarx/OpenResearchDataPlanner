@@ -60,7 +60,7 @@ const checklistCategories = [
     items: [
       { id: 'prompts-versioned', label: 'Are prompts version-controlled like code?', helpText: 'Git, change history, rollback capability' },
       { id: 'log-versions', label: 'Do you log which prompt version produced each output?', helpText: 'Traceability for debugging' },
-      { id: 'reproduce-runs', label: 'Can you reproduce historical runs?', helpText: 'Same inputs → same process' }
+      { id: 'reproduce-runs', label: 'Can you reproduce historical runs?', helpText: 'AI output can differ even with identical inputs, so pin the exact model snapshot ID (not an alias), log every parameter, and archive the raw outputs' }
     ]
   },
   {
@@ -78,7 +78,8 @@ const checklistCategories = [
     name: 'Security',
     icon: Shield,
     items: [
-      { id: 'prompt-injection', label: 'Is user input sanitized before including in prompts?', helpText: 'Prompt injection prevention' },
+      { id: 'data-classification', label: 'Is this data allowed in this tool at its security tier?', helpText: 'Check the data classification, whether the vendor keeps or trains on what you send, and whether a BAA or data agreement is in place' },
+      { id: 'prompt-injection', label: 'Do you treat outside content as untrusted?', helpText: 'Filtering input can\'t fully prevent prompt injection (OWASP LLM01). Keep documents, web pages and user text separate from instructions, give the pipeline the least access it needs, and have a person approve consequential actions' },
       { id: 'output-validation', label: 'Is AI output validated before use?', helpText: 'Don\'t trust AI for security decisions' },
       { id: 'secrets-handling', label: 'Are API keys and secrets properly managed?', helpText: 'Environment variables, secret managers' }
     ]

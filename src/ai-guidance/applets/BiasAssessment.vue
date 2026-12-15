@@ -35,12 +35,19 @@ const useCaseRelevance = [
   { useCase: 'Pure math/logic tasks', relevance: 'lower', icon: FileText }
 ]
 
-// Where bias enters
+// Where bias enters.  Stages adapted from Suresh & Guttag, "A Framework for
+// Understanding Sources of Harm throughout the Machine Learning Life Cycle"
+// (EAAMO 2021); automation bias is from the human-factors literature.
 const biasStages = [
   {
     stage: 'Training data',
     source: 'Historical patterns in data',
     example: 'Models reflecting societal biases'
+  },
+  {
+    stage: 'Measurement & labels',
+    source: 'A stand-in variable measures something other than what you mean',
+    example: 'Using health-care cost as a proxy for health need (Obermeyer et al., 2019)'
   },
   {
     stage: 'Model design',
@@ -56,6 +63,11 @@ const biasStages = [
     stage: 'User interaction',
     source: 'How you prompt and interpret',
     example: 'Confirmation of existing assumptions'
+  },
+  {
+    stage: 'Automation bias',
+    source: 'Trusting the system over your own judgment',
+    example: 'Accepting a confident AI answer you would have questioned from a person'
   }
 ]
 
@@ -176,9 +188,10 @@ function getNextApplet() {
     <!-- Intro -->
     <div class="p-4 rounded-lg border mb-6 bg-surface border-border">
       <p class="text-sm text-text-secondary">
-        Every AI system has biases baked into its training data. This is not a bug to be fixed later — it is fundamental.
+        Every AI system carries bias: from its training data, from how it was built and measured, and from the people and institutions using it. This is not a bug to be fixed later — it is fundamental.
         Different use cases have different bias relevance. Select yours below to see tailored guidance.
-        Framework: NIST SP 1270, "Towards a Standard for Identifying and Managing Bias in Artificial Intelligence" (2022).
+        Framework: NIST SP 1270, "Towards a Standard for Identifying and Managing Bias in Artificial Intelligence" (2022), which treats bias as systemic and human as well as statistical.
+        The "where bias enters" stages follow Suresh &amp; Guttag (EAAMO 2021).
       </p>
     </div>
 

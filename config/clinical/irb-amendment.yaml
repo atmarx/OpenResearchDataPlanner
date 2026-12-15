@@ -6,28 +6,28 @@ meta:
   title: IRB Amendment Guide
   core_question: How do I amend my protocol for AI use?
   version: "1.1"
-  last_updated: "2026-06-26"
+  last_updated: "2026-12-15"
 
 intro:
   text: |
-    Most IRB protocols approved before 2023 don't explicitly mention AI tools. This guide helps
+    Most IRB protocols approved before late 2022, when generative AI tools became widely available, don't explicitly mention AI tools. This guide helps
     you determine if you need an amendment and provides sample language for your submission.
     Amendments and consent changes are governed by the revised Common Rule (45 CFR Part 46).
-  source_note: "Sources: revised Common Rule (45 CFR Part 46, 2018 Requirements) — esp. § 46.116 (informed consent), § 46.116(d) (broad consent), and § 46.108(a)(3)(iii) (changes to approved research need IRB approval before they start); SACHRP advisory recommendations on AI in human-subjects research (HHS, advisory only). Related NIH policy: NOT-OD-25-132 (eff. Sept 25, 2025) limits AI-generated grant applications, and NOT-OD-23-149 prohibits generative AI in NIH peer review — neither is an IRB rule, but both affect AI use in NIH-funded work."
+  source_note: "Sources: revised Common Rule (45 CFR Part 46, 2018 Requirements) — esp. § 46.116 (informed consent), § 46.116(d) (broad consent), and § 46.108(a)(3)(iii) (changes to approved research need IRB approval before they start); SACHRP, \"IRB Considerations on the Use of Artificial Intelligence in Human Subjects Research\" (approved Oct 2022; HHS advisory recommendations, not regulation). Minor changes to approved research can go through expedited review under § 46.110(b)(1)(ii) (21 CFR 56.110 for FDA-regulated studies). Related NIH policy: NOT-OD-25-132 (eff. Sept 25, 2025) limits AI-generated grant applications, and NOT-OD-23-149 prohibits generative AI in NIH peer review — neither is an IRB rule, but both affect AI use in NIH-funded work."
 
 # Decision tree
 questions:
   - id: protocol-date
     question: When was your IRB protocol originally approved?
-    help_text: Protocols approved before 2023 rarely anticipated AI use
+    help_text: Protocols approved before late 2022 rarely anticipated generative AI use
     options:
       - value: recent
-        label: After 2020
+        label: Late 2022 or later
         description: May have contemplated AI
         next: protocol-mentions-ai
 
       - value: older
-        label: Before 2020
+        label: Before late 2022
         description: Likely did not anticipate AI tools
         sets_flags:
           - likely-needs-amendment
@@ -121,7 +121,7 @@ questions:
         **Likely NOT covered if:**
         - Protocol was very specific about other analysis methods
         - AI represents a fundamentally different approach than described
-        - Protocol predates widespread AI availability (pre-2020)
+        - Protocol predates widespread generative AI availability (before late 2022)
 
         **When uncertain:** Submit a determination request to your IRB. Better to ask than assume.
 
@@ -187,8 +187,8 @@ questions:
     help_text: Amendment type determines timeline and review process
     options:
       - value: minor
-        label: Minor modification (administrative change)
-        description: Adding analysis method, no consent changes needed
+        label: Minor modification
+        description: Adding analysis method, no consent changes needed. Minor changes are usually eligible for expedited review (45 CFR 46.110(b)(1)(ii); 21 CFR 56.110 for FDA-regulated studies)
         sets_output:
           amendment_type: minor
           needs_amendment: true
@@ -319,7 +319,7 @@ sample_language:
       - Recruitment materials (if mentioning AI in outreach)
 
     expected_timelines:
-      - "Minor administrative amendment: 2-4 weeks"
+      - "Minor amendment: 2-4 weeks"
       - "Full amendment with consent changes: 4-8 weeks"
       - "If participants must be re-consented: Add 2-6 months"
 

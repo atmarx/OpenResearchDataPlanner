@@ -47,7 +47,7 @@ const principles = [
   {
     id: 'beneficence',
     name: 'Beneficence',
-    description: 'AI use should aim to benefit, not harm',
+    description: 'AI use should aim to benefit, not harm (the Belmont Report\'s principle for research with people, 1979)',
     icon: Heart
   }
 ]
@@ -61,7 +61,7 @@ const disciplineResources = [
   },
   {
     discipline: 'Medicine',
-    guidelines: 'AMA augmented-intelligence policy; FDA GMLP (2021); WHO AI-for-health ethics (2021, LMM update 2024)',
+    guidelines: 'AMA augmented-intelligence policy; FDA GMLP (2021); WHO AI-for-health ethics (2021) and large multi-modal models guidance (2025)',
     focus: 'Patient safety, clinical validation, informed consent'
   },
   {
@@ -76,12 +76,12 @@ const disciplineResources = [
   },
   {
     discipline: 'Education',
-    guidelines: 'US Dept. of Education OET, "AI and the Future of Teaching and Learning" (2023)',
+    guidelines: 'UNESCO, "Guidance for generative AI in education and research" (2023)',
     focus: 'Academic integrity, equitable access'
   },
   {
     discipline: 'Law',
-    guidelines: 'ABA Resolution 604 (2023); state bar AI ethics opinions',
+    guidelines: 'ABA Formal Opinion 512 on generative AI tools (July 2024); state bar AI ethics opinions',
     focus: 'Confidentiality, competence, supervision'
   }
 ]
@@ -97,7 +97,7 @@ const researchEthics = [
   {
     id: 'environmental',
     title: 'Environmental Impact',
-    description: 'Large model training has significant carbon footprint',
+    description: 'Training large models and running them at scale both use significant energy and water',
     icon: Shield
   },
   {
@@ -109,7 +109,7 @@ const researchEthics = [
   {
     id: 'authorship',
     title: 'Authorship & Citations',
-    description: 'AI can\'t be an author. Open and confirm every source you cite.',
+    description: 'AI can\'t be an author (COPE, ICMJE). Open and confirm every source you cite.',
     icon: Users
   },
   {
@@ -118,6 +118,18 @@ const researchEthics = [
     description: 'Who controls the AI systems you depend on?',
     icon: Lock
   }
+]
+
+// Further reading (every entry links to the publisher's own page)
+const furtherReading = [
+  { label: 'NIST AI Risk Management Framework 1.0 (NIST AI 100-1, 2023)', href: 'https://www.nist.gov/itl/ai-risk-management-framework' },
+  { label: 'NIST Generative AI Profile (NIST AI 600-1, 2024)', href: 'https://doi.org/10.6028/NIST.AI.600-1' },
+  { label: 'WHO — Ethics and governance of artificial intelligence for health (2021)', href: 'https://www.who.int/publications/i/item/9789240029200' },
+  { label: 'WHO — Guidance on large multi-modal models (2025)', href: 'https://www.who.int/publications/i/item/9789240084759' },
+  { label: 'OECD AI Principles (2019, updated 2024)', href: 'https://oecd.ai/en/ai-principles' },
+  { label: 'UNESCO Recommendation on the Ethics of AI (2021)', href: 'https://www.unesco.org/en/artificial-intelligence/recommendation-ethics' },
+  { label: 'UNESCO — Guidance for generative AI in education and research (2023)', href: 'https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research' },
+  { label: 'The Belmont Report (1979)', href: 'https://www.hhs.gov/ohrp/regulations-and-policy/belmont-report/index.html' }
 ]
 
 // Red flags
@@ -184,7 +196,7 @@ function getNextApplet() {
       <p class="text-sm text-text-muted">
         A reference linking to discipline-specific ethics guidelines for AI development and deployment,
         separate from academic integrity concerns. The cross-cutting principles below align with the
-        NIST AI Risk Management Framework (2023) and the WHO guidance on AI for health (2021, updated 2024).
+        NIST AI Risk Management Framework (2023) and the WHO guidance on AI for health (2021, updated 2025).
       </p>
     </div>
 
@@ -335,20 +347,11 @@ function getNextApplet() {
         Further Reading
       </h4>
       <ul class="text-sm space-y-1 text-primary">
-        <li class="flex items-center gap-1">
-          <ExternalLink class="w-3 h-3" />
-          <span>NIST AI Risk Management Framework 1.0 (NIST AI 100-1, 2023) + Generative AI Profile (NIST AI 600-1, 2024)</span>
+        <li v-for="link in furtherReading" :key="link.href" class="flex items-start gap-1">
+          <ExternalLink class="w-3 h-3 mt-1 flex-shrink-0" />
+          <a :href="link.href" target="_blank" rel="noopener noreferrer" class="hover:underline">{{ link.label }}</a>
         </li>
-        <li class="flex items-center gap-1">
-          <ExternalLink class="w-3 h-3" />
-          <span>WHO — Ethics & governance of AI for health (2021); large multi-modal models guidance (2024)</span>
-        </li>
-        <li class="flex items-center gap-1">
-          <ExternalLink class="w-3 h-3" />
-          <span>OECD AI Principles (2019, updated 2024); UNESCO Recommendation on the Ethics of AI (2021)</span>
-        </li>
-        <li class="flex items-center gap-1">
-          <ExternalLink class="w-3 h-3" />
+        <li class="pl-4">
           <span>Your professional organization's AI guidelines and your institution's AI policy</span>
         </li>
       </ul>

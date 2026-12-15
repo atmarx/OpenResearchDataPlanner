@@ -1,15 +1,15 @@
 # Clinical AI Validation Checklist
 # Comprehensive checklist for clinical deployment readiness
 # Aligned with FDA Good Machine Learning Practice (2021), FDA AI device guidances (2024-2025),
-# and clinical-AI reporting standards (TRIPOD+AI, CONSORT-AI, DECIDE-AI, STARD-AI, PROBAST+AI)
+# and clinical-AI reporting standards (TRIPOD+AI, TRIPOD-LLM, CHART, CONSORT-AI, DECIDE-AI, STARD-AI, PROBAST+AI)
 
 meta:
   applet_id: clinical-validation
   title: Clinical Validation Checklist
   core_question: Is my AI ready for clinical deployment?
   version: "1.1"
-  last_updated: "2026-06-26"
-  regulatory_basis: "FDA GMLP Guiding Principles (Oct 2021); FDA PCCP final guidance (Dec 2024, current Aug 2025); FDA/HC/MHRA Transparency Principles (June 2024); reporting standards TRIPOD+AI (2024), CONSORT-AI (2020), DECIDE-AI (2022), STARD-AI (2025)"
+  last_updated: "2026-12-15"
+  regulatory_basis: "FDA GMLP Guiding Principles (Oct 2021), adopted internationally as IMDRF GMLP final principles (Jan 2025); FDA AI-enabled device lifecycle draft guidance (Jan 2025); FDA PCCP final guidance (Dec 2024, current Aug 2025); FDA/HC/MHRA Transparency Principles (June 2024); reporting standards TRIPOD+AI (2024), TRIPOD-LLM (2025), CHART (2025), CONSORT-AI (2020), DECIDE-AI (2022), STARD-AI (2025)"
 
 intro:
   text: |
@@ -17,7 +17,7 @@ intro:
     helps you track readiness for clinical deployment or publication in medical journals. It is
     organized around FDA's Good Machine Learning Practice and the AI-specific reporting guidelines
     now expected by major medical journals.
-  source_note: "Sources: FDA/Health Canada/MHRA, Good Machine Learning Practice for Medical Device Development — Guiding Principles (Oct 2021); FDA Marketing Submission Recommendations for a Predetermined Change Control Plan for AI-Enabled Device Software Functions (final Dec 2024; current version Aug 2025); FDA/HC/MHRA Transparency for ML-Enabled Medical Devices (June 2024); EQUATOR reporting guidelines TRIPOD+AI (BMJ 2024), CONSORT-AI & SPIRIT-AI (Nat Med 2020), DECIDE-AI (Nat Med 2022), STARD-AI (Nat Med 2025)."
+  source_note: "Sources: FDA/Health Canada/MHRA, Good Machine Learning Practice for Medical Device Development — Guiding Principles (Oct 2021), and the IMDRF final GMLP guiding principles that build on them (N88, Jan 2025); FDA draft guidance, Artificial Intelligence-Enabled Device Software Functions: Lifecycle Management and Marketing Submission Recommendations (Jan 2025, still a draft); FDA Marketing Submission Recommendations for a Predetermined Change Control Plan for AI-Enabled Device Software Functions (final Dec 2024; current version Aug 2025); FDA/HC/MHRA Transparency for ML-Enabled Medical Devices (June 2024); EQUATOR reporting guidelines TRIPOD+AI (BMJ 2024), TRIPOD-LLM for studies of large language models (Nat Med 2025), CHART for studies of chatbot health advice (2025), CONSORT-AI & SPIRIT-AI (Nat Med 2020), DECIDE-AI (Nat Med 2022), STARD-AI (Nat Med 2025)."
 
 # Validation sections with items
 sections:
@@ -34,7 +34,7 @@ sections:
 
           Report: sensitivity, specificity, AUC, PPV, NPV (as appropriate for your task)
 
-          Source: TRIPOD+AI statement (Collins et al., BMJ 2024;385:e078378, DOI 10.1136/bmj-2023-078378) — report discrimination, calibration, and clinical-utility metrics on an independent test set.
+          Source: TRIPOD+AI statement (Collins et al., BMJ 2024;385:e078378, DOI 10.1136/bmj-2023-078378) — report discrimination, calibration, and clinical-utility metrics on an independent test set.  If the model is a large language model, follow TRIPOD-LLM (Gallifant et al., Nat Med 2025;31:60-69, DOI 10.1038/s41591-024-03425-5); for studies of chatbot health advice, the CHART statement (2025).
 
       - id: confidence-intervals
         text: Performance metrics reported with confidence intervals
@@ -130,7 +130,7 @@ sections:
         text: Performance disaggregated by race, ethnicity, sex, age
         required: true
         details: |
-          **Report performance across demographic subgroups.** Disaggregated performance is expected by FDA's Good Machine Learning Practice (representative datasets), and reinforced by the FDA/HC/MHRA transparency principles.  ONC's HTI-1 rule also made it a required "source attribute" disclosure for certified predictive decision support, but HTI-5 removes that requirement on Dec 28, 2026.  Report it anyway: it's how you find the problem.
+          **Report performance across demographic subgroups.** Disaggregated performance is expected by FDA's Good Machine Learning Practice (representative datasets), and reinforced by the FDA/HC/MHRA transparency principles.  ONC's HTI-1 rule also made it a required "source attribute" disclosure for certified predictive decision support, but the HTI-5 final rule removes that requirement, effective Dec 28, 2026 (https://www.healthit.gov/hti5).  Report it anyway: it's how you find the problem.
 
           Stratify results by:
           - Race/ethnicity
@@ -178,7 +178,7 @@ sections:
 
           Proves generalizability beyond your institution.
 
-          Source: TRIPOD+AI (BMJ 2024) emphasizes external/independent validation; WHO, Ethics and governance of AI for health — guidance on large multi-modal models (Jan 2024), calls for multi-site evaluation before deployment.
+          Source: TRIPOD+AI (BMJ 2024) emphasizes external/independent validation; WHO's guidance on large multi-modal models (2025) calls for independent auditing of performance after release.
 
   - id: deployment
     title: Deployment Readiness
@@ -214,7 +214,7 @@ sections:
           - Frequency of monitoring?
           - Who receives alerts?
 
-          Source: FDA GMLP Principle 10 (deployed models are monitored for performance); FDA Predetermined Change Control Plan guidance (final Dec 2024) governs pre-specified model updates; CHAI Assurance Standards Guide (2024) covers deployment and ongoing monitoring across the AI lifecycle.
+          Source: FDA GMLP Principle 10 (deployed models are monitored for performance); FDA Predetermined Change Control Plan guidance (final Dec 2024) governs pre-specified model updates; FDA's draft guidance on AI-enabled device software functions (Jan 2025, not yet final) covers lifecycle monitoring and subgroup performance; CHAI Assurance Standards Guide (2024) covers deployment and ongoing monitoring across the AI lifecycle.
 
       - id: adverse-event-reporting
         text: Adverse event reporting mechanism in place

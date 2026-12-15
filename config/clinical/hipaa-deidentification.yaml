@@ -1,14 +1,14 @@
 # HIPAA De-identification Decision Tree
 # Based on the HIPAA Privacy Rule de-identification standard (45 CFR § 164.514(a)-(b))
 # and HHS OCR "Guidance Regarding Methods for De-identification of PHI" (issued Nov 2012, still current)
-# Last reviewed: June 2026
+# Last reviewed: December 2026
 
 meta:
   applet_id: hipaa-deidentification
   title: HIPAA De-identification
   core_question: Is your health data truly de-identified?
   version: "1.1"
-  last_updated: "2026-06-26"
+  last_updated: "2026-12-15"
   regulatory_basis: "45 CFR § 164.514(a)-(b); HHS OCR De-identification Guidance (Nov 2012)"
   official_guidance_url: "https://www.hhs.gov/hipaa/for-professionals/privacy/special-topics/de-identification/index.html"
 
@@ -18,7 +18,7 @@ intro:
     <strong>Safe Harbor</strong> (remove 18 specific identifiers) and <strong>Expert Determination</strong>
     (documented statistical risk analysis by a qualified expert). Both are defined at 45 CFR § 164.514(b).
     This applet helps you determine your de-identification status.
-  source_note: "Sources: HIPAA Privacy Rule, 45 CFR § 164.514(a)-(b); HHS OCR, Guidance Regarding Methods for De-identification of PHI (issued Nov 2012, still the current OCR guidance as of June 2026)."
+  source_note: "Sources: HIPAA Privacy Rule, 45 CFR § 164.514(a)-(b); HHS OCR, Guidance Regarding Methods for De-identification of PHI (issued Nov 2012, still the current OCR guidance as of December 2026)."
 
 # Decision tree questions
 questions:
@@ -117,7 +117,7 @@ questions:
 
         **What to do instead:**
         - Expert Determination may be appropriate with specific controls
-        - Consider NIH dbGaP controlled-access repository
+        - Consider NIH dbGaP controlled-access repository. Since January 2025, approved users must attest that their systems meet NIST SP 800-171 security (NOT-OD-24-157), and since April 2025 access from countries of concern is barred (NOT-OD-25-160)
         - Federated analysis (computation goes to data, not vice versa)
         - Consent forms must explicitly address genomic data sharing and re-identification risk
 
@@ -371,7 +371,7 @@ outcomes:
       - OR obtain Expert Determination from a qualified professional
       - OR treat as identified PHI with full protections
       - Consult your institutional privacy/compliance office before proceeding
-      - Plan ahead for stricter ePHI security — HHS/OCR has proposed strengthening the HIPAA Security Rule (NPRM, 90 FR 898, Jan 6, 2025; still proposed, with a final rule on the Unified Agenda for about July 2027), which would add mandatory encryption, MFA, and audit controls
+      - Plan ahead for stricter ePHI security — HHS/OCR has proposed strengthening the HIPAA Security Rule (NPRM, 90 FR 898, Jan 6, 2025; no final rule had been issued as of December 2026), which would add mandatory encryption, MFA, and audit controls
     warnings:
       - Do NOT use consumer AI tools (ChatGPT Free, Claude.ai, etc.) with this data
       - Do NOT paste any portion of this data into non-BAA-covered AI services
@@ -387,7 +387,7 @@ outcomes:
       - DNA is biologically unique — Northwinds does not accept Safe Harbor for it
       - Can be re-identified through public genealogy databases
       - Usually requires explicit, informed consent for data sharing
-      - May require NIH dbGaP controlled-access repository
+      - May require NIH dbGaP controlled-access repository (users must meet NIST SP 800-171 security, NOT-OD-24-157; no access from countries of concern, NOT-OD-25-160)
       - Expert Determination possible but complex for genomic data
     recommendations:
       - Work with your IRB on genomic data consent language
