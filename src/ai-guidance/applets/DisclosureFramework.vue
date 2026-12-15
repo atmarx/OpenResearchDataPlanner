@@ -66,6 +66,14 @@ const questions = [
         description: 'Blog, social media, outreach',
         setsOutput: { context: 'public' },
         next: 'ai-role'
+      },
+      {
+        value: 'review',
+        label: 'Reviewing someone else\'s work',
+        description: 'Peer review of a manuscript or grant proposal',
+        setsOutput: { context: 'review', requirement: 'review-confidential' },
+        setsFlags: ['confidential-review'],
+        next: 'complete'
       }
     ]
   },
@@ -178,16 +186,30 @@ const questions = [
     helpText: 'Check the RFP and sponsor policies.',
     options: [
       {
+        value: 'nih',
+        label: 'NIH',
+        description: 'NIH has an explicit rule on AI-developed applications',
+        setsOutput: { policyExists: true, sponsor: 'nih', requirement: 'nih' },
+        next: 'ai-role'
+      },
+      {
+        value: 'nsf',
+        label: 'NSF',
+        description: 'NSF encourages disclosure in the Project Description',
+        setsOutput: { policyExists: true, sponsor: 'nsf', requirement: 'nsf' },
+        next: 'ai-role'
+      },
+      {
         value: 'has-guidance',
-        label: 'Yes — sponsor addresses AI',
+        label: 'Another sponsor that addresses AI',
         description: 'RFP or sponsor policy mentions AI',
         setsOutput: { policyExists: true, requirement: 'per-sponsor' },
         next: 'ai-role'
       },
       {
         value: 'no-guidance',
-        label: 'No explicit guidance',
-        description: 'Sponsor silent on AI use',
+        label: 'Another sponsor, no explicit guidance',
+        description: 'Sponsor silent on AI use (check the RFP first)',
         setsOutput: { policyExists: false, requirement: 'emerging' },
         next: 'ai-role'
       }
@@ -234,10 +256,18 @@ const questions = [
         next: 'complete'
       },
       {
-        value: 'figures',
-        label: 'Figures / visualizations',
-        description: 'AI created visual content',
-        setsOutput: { aiRole: 'figures', disclosureLevel: 'usually-required' },
+        value: 'figures-research',
+        label: 'Research images',
+        description: 'AI made or altered images that are your data: micrographs, gels, scans, photos',
+        setsOutput: { aiRole: 'figures-research', disclosureLevel: 'usually-prohibited', requirement: 'research-images' },
+        setsFlags: ['research-images'],
+        next: 'complete'
+      },
+      {
+        value: 'figures-illustration',
+        label: 'Illustrations / schematics',
+        description: 'AI helped make diagrams or concept art that aren\'t data',
+        setsOutput: { aiRole: 'figures-illustration', disclosureLevel: 'usually-required' },
         next: 'complete'
       }
     ]
@@ -321,9 +351,53 @@ const disclosureGuidance = {
     color: 'blue',
     icon: FileText,
     action: 'Talk to your advisor about appropriate AI use and disclosure.'
+  },
+  'review-confidential': {
+    label: 'Don\'t Put It Into an AI Tool',
+    description: 'A manuscript or proposal under review is confidential. NIH treats putting it into an AI tool as a breach of confidentiality, NSF bars reviewers from uploading proposal content to non-approved AI tools, and many journals have the same rule.',
+    color: 'red',
+    icon: XCircle,
+    action: 'Don\'t upload or paste the work, or your notes on it, into an AI tool. Follow the venue\'s or sponsor\'s reviewer rules.',
+    links: [
+      { label: 'NIH: Using AI in peer review is a breach of confidentiality', url: 'https://www.csr.nih.gov/reviewmatters/2023/06/23/using-ai-in-peer-review-is-a-breach-of-confidentiality/' },
+      { label: 'NSF: AI in merit review', url: 'https://www.nsf.gov/policies/ai/merit-review' }
+    ]
+  },
+  nih: {
+    label: 'NIH: The Application Has to Be Yours',
+    description: 'NIH won\'t consider applications substantially developed by AI, or with sections substantially developed by AI, to be the applicant\'s original ideas. The same notice limits each PI to six applications per calendar year.',
+    color: 'yellow',
+    icon: AlertTriangle,
+    action: 'Write the application yourself. If AI touched it at all, be ready to show the ideas and the words are your own.',
+    links: [
+      { label: 'NIH NOT-OD-25-132', url: 'https://grants.nih.gov/grants/guide/notice-files/NOT-OD-25-132.html' }
+    ]
+  },
+  nsf: {
+    label: 'NSF: Disclosure Encouraged',
+    description: 'NSF encourages proposers to say in the Project Description whether and how they used generative AI. You remain responsible for the accuracy and authenticity of everything in the proposal.',
+    color: 'blue',
+    icon: FileText,
+    action: 'Add a short statement on AI use to the Project Description.',
+    links: [
+      { label: 'NSF: AI in proposals and merit review', url: 'https://www.nsf.gov/policies/ai/merit-review' }
+    ]
+  },
+  'research-images': {
+    label: 'AI-Made Research Images: Usually Not Allowed',
+    description: 'Major publishers, including Elsevier and Nature Portfolio, don\'t allow generative AI to create or alter images that are research data. The narrow exceptions include AI that is itself part of the research method, described in Methods.',
+    color: 'red',
+    icon: XCircle,
+    action: 'Don\'t use AI to make or edit images that are your data. If AI is part of your method, describe it in Methods and check the venue\'s image policy.',
+    links: [
+      { label: 'Elsevier: Generative AI policies for journals', url: 'https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals' },
+      { label: 'Nature Portfolio: AI editorial policy', url: 'https://www.nature.com/nature-portfolio/editorial-policies/ai' }
+    ]
   }
 }
 
+// Adapted from Elsevier's generative AI declaration template (linked in the
+// template below), with the house rule's own-the-output wording added.
 const sampleDisclosureLanguage = `The authors used [Tool Name, version/date] for [specific purpose, e.g., initial draft generation, code scaffolding, literature organization]. The authors read and checked all AI-assisted material, rewrote it in their own words, confirmed that every cited source exists and supports the claim made, and take full responsibility for the work.`
 
 function handleComplete({ output, flags }) {
@@ -408,6 +482,17 @@ function getNextApplet() {
                 </p>
               </div>
 
+              <ul v-if="result.links" class="text-sm mb-4 space-y-1">
+                <li v-for="link in result.links" :key="link.url">
+                  <a
+                    :href="link.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline hover:no-underline"
+                  >{{ link.label }}</a>
+                </li>
+              </ul>
+
               <div v-if="flags.length > 0" class="flex flex-wrap gap-2">
                 <span
                   v-for="flag in flags"
@@ -423,7 +508,7 @@ function getNextApplet() {
 
         <!-- Sample Disclosure Language -->
         <div
-          v-if="['required', 'recommended', 'emerging'].includes(result.requirement)"
+          v-if="['required', 'recommended', 'emerging', 'nsf', 'nih', 'per-sponsor'].includes(result.requirement)"
           class="mt-6 p-4 rounded-lg border bg-surface border-border"
         >
           <div class="flex items-center justify-between mb-3">
@@ -446,20 +531,30 @@ function getNextApplet() {
           </blockquote>
           <p class="text-xs mt-2 text-text-muted">
             Edit this to match what you actually did, and only sign it if it's true.
+            Adapted from
+            <a
+              href="https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline hover:no-underline"
+            >Elsevier's declaration template</a>.
           </p>
         </div>
 
         <!-- Where to Include Disclosure -->
         <div
-          v-if="result.requirement !== 'prohibited'"
+          v-if="!['prohibited', 'review-confidential'].includes(result.requirement)"
           class="mt-6 p-4 rounded-lg border bg-surface-alt border-border"
         >
           <h4 class="font-medium mb-2 text-primary">
             Where to Include Disclosure
           </h4>
           <ul class="text-sm space-y-1 text-primary">
+            <li v-if="output.context === 'publication'">• A dedicated AI declaration section, if the venue has one (Elsevier asks for it just before the references)</li>
             <li v-if="output.context === 'publication'">• Methods section (for research methodology)</li>
-            <li v-if="output.context === 'publication'">• Acknowledgments (for writing assistance)</li>
+            <li v-if="output.context === 'publication'">• Acknowledgments, if the venue asks for writing help to go there</li>
+            <li v-if="output.aiRole === 'figures-illustration'">• The figure caption, as well as your AI statement</li>
+            <li v-if="output.sponsor === 'nsf'">• The Project Description (where NSF encourages it)</li>
             <li v-if="output.context === 'thesis'">• Acknowledgments or methodology chapter</li>
             <li v-if="output.context === 'grant'">• As appropriate per sponsor requirements</li>
             <li v-if="output.context === 'course'">• Per instructor's specified format</li>

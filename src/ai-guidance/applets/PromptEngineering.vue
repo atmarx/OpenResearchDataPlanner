@@ -73,6 +73,13 @@ Output: [example output]
 // Key parameters
 const parameters = [
   {
+    name: 'Reasoning Effort / Thinking',
+    description: 'How much the model reasons before answering. On current models this is the main quality control, more than temperature.',
+    lowUse: 'Lookups, formatting, simple classification',
+    highUse: 'Multi-step analysis, math, code, hard judgment calls',
+    default: 'Varies by provider and model'
+  },
+  {
     name: 'Temperature',
     description: 'Higher = more creative/random; Lower = more deterministic. Some reasoning models ignore or lock this.',
     lowUse: 'Factual tasks, code, consistent outputs (0-0.3)',
@@ -81,8 +88,8 @@ const parameters = [
   },
   {
     name: 'Max Tokens',
-    description: 'Limits response length',
-    lowUse: 'Short answers, classifications',
+    description: 'Limits response length. On reasoning models, thinking tokens usually count toward it, so a low cap can cut off the answer or leave it empty.',
+    lowUse: 'Short answers on non-reasoning models; leave headroom when thinking is on',
     highUse: 'Long-form content, detailed analysis',
     default: 'Varies by model'
   },
@@ -404,7 +411,7 @@ function getNextApplet() {
       </h4>
       <ul class="text-sm space-y-1 text-text-secondary">
         <li>• Save your prompts exactly as used</li>
-        <li>• Document temperature and other parameters</li>
+        <li>• Document reasoning effort, temperature and other parameters</li>
         <li>• Use system prompts for consistent behavior</li>
         <li>• For APIs: use same model version string when possible</li>
         <li>• Expect variation — same prompt won't give identical outputs</li>
@@ -420,14 +427,26 @@ function getNextApplet() {
             Prompt Injection Awareness
           </h4>
           <p class="text-sm mt-1 text-yellow-700 dark:text-yellow-400">
-            If building applications that include user input in prompts:
+            Text the model reads can carry instructions: a user's input, but also a PDF, web page or
+            email you ask it to summarize. That applies to you even if you never build an application.
+            There's no known foolproof prevention, so limit the damage:
           </p>
           <ul class="text-sm mt-2 space-y-1 text-yellow-700 dark:text-yellow-400">
-            <li>• User input can override your instructions</li>
+            <li>• Treat retrieved documents and web pages as untrusted</li>
+            <li>• Give the tool the least access it needs (files, email, accounts)</li>
+            <li>• Have a human approve anything consequential it wants to do</li>
             <li>• Never trust AI output for security decisions</li>
-            <li>• Sanitize/validate user inputs</li>
-            <li>• Consider output validation</li>
+            <li>• Filtering inputs and checking outputs helps, but won't stop every attack</li>
           </ul>
+          <p class="text-xs mt-2 text-yellow-700 dark:text-yellow-400">
+            Source:
+            <a
+              href="https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline hover:no-underline"
+            >OWASP Top 10 for LLM Applications, LLM01: Prompt Injection</a>
+          </p>
         </div>
       </div>
     </div>

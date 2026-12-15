@@ -71,6 +71,7 @@ const pitfallChecklists = {
       'Verify behavior at array boundaries (empty, single, max)',
       'Check numerical precision for floating-point operations',
       'Check for security vulnerabilities (injection, etc.)',
+      'Confirm every package or import actually exists before you install it. Models invent package names, and attackers register them (Spracklen et al., USENIX Security 2025)',
       'Verify error handling is appropriate',
       'Don\'t trust AI comments — they may describe wrong behavior',
       'Run linters and static analysis',
@@ -98,6 +99,7 @@ const pitfallChecklists = {
       'Check that key points weren\'t omitted',
       'Verify direct quotes if any are included',
       'Be alert to subtle reframing of arguments',
+      'Documents and web pages can hide instructions aimed at the AI (prompt injection); if the summary seems off, go back to the source',
       'Write the summary in your own words from your own reading'
     ]
   },
@@ -174,7 +176,7 @@ const pitfallChecklists = {
     name: 'Clinical Applications',
     icon: AlertTriangle,
     items: [
-      'If it informs patient care, check whether it\'s a regulated device (FDA SaMD)',
+      'If it informs patient care, check whether it\'s a regulated device (see FDA\'s Clinical Decision Support Software guidance, January 2026)',
       'Patient safety is paramount',
       'Plan for clinical validation before it touches care',
       'Consult regulatory affairs early',
@@ -193,7 +195,9 @@ const pipelinePitfalls = {
     'How do you validate outputs at scale (spot-checking, automated checks)?',
     'What is your alerting strategy for unexpected outputs?',
     'How do you version your prompts alongside your code?',
-    'Have you budgeted for API costs at scale?'
+    'Have you budgeted for API costs at scale?',
+    'Does the model read documents, web pages or email? Treat that content as untrusted. It can carry instructions (OWASP LLM01: prompt injection), and filtering won\'t catch everything',
+    'Does the pipeline give the model the least access it needs, and does a human approve consequential actions?'
   ]
 }
 
