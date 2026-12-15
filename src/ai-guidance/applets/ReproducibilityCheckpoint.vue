@@ -23,7 +23,7 @@ const checklistItems = [
   {
     id: 'model-version',
     question: 'Did you save the exact model version?',
-    helpText: 'Exact model ID string, not just the product name',
+    helpText: 'Exact, dated model ID string, not an alias or the product name',
     example: 'The full provider/model/version string, e.g., "<model-name>-<release-date>" — not just "Claude" or "ChatGPT"',
     icon: Settings,
     critical: true
@@ -31,7 +31,7 @@ const checklistItems = [
   {
     id: 'date',
     question: 'Did you record the date of use?',
-    helpText: 'Models update without version changes',
+    helpText: 'Chat apps and model aliases change without a version change',
     example: '2026-02-15 — models may behave differently next month',
     icon: Calendar,
     critical: true
@@ -55,7 +55,7 @@ const checklistItems = [
   {
     id: 'regenerate',
     question: 'Can you regenerate similar (not identical) outputs if challenged?',
-    helpText: 'Same prompt should produce outputs in the same ballpark',
+    helpText: 'Same prompt should produce outputs in the same ballpark. Even at temperature 0 with a fixed seed, batched servers aren\'t guaranteed to give identical outputs',
     example: 'If wildly different, document why',
     icon: RefreshCw,
     critical: false
@@ -67,6 +67,14 @@ const checklistItems = [
     example: 'A reviewer asks why. Your answer is your understanding, not a re-run.',
     icon: AlertTriangle,
     critical: true
+  },
+  {
+    id: 'local-weights',
+    question: 'Running an open-weight model yourself? Did you record exactly what you ran?',
+    helpText: 'Weights repository and revision hash, quantization and file format, runtime and its version, seed',
+    example: '<org>/<repo> @ <commit hash>, Q4_K_M GGUF, llama.cpp build <number>, seed=42',
+    icon: Settings,
+    critical: false
   },
   {
     id: 'fallback',
@@ -231,12 +239,17 @@ function getNextApplet() {
       </p>
       <ul class="text-sm space-y-1 text-text-secondary">
         <li>• Produce different outputs from the same prompt</li>
-        <li>• Are updated by providers without notice</li>
+        <li>• Change silently in chat apps and behind model aliases (pin a dated snapshot ID when you use an API)</li>
         <li>• May be deprecated or replaced entirely</li>
         <li>• Retire pinned versions on the provider's schedule, not yours</li>
       </ul>
       <p class="text-sm mt-3 font-medium text-text-secondary">
-        Claude 3.5 Sonnet has already been retired. If you used a model like that and reviewers
+        <a
+          href="https://platform.claude.com/docs/en/about-claude/model-deprecations"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline hover:no-underline"
+        >Claude 3.5 Sonnet was retired in October 2025.</a> If you used a model like that and reviewers
         ask questions a year later, you can't re-run it. Your saved outputs are the record.
       </p>
     </div>

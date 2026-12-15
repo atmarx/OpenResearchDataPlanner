@@ -4,6 +4,7 @@ import { useAiGuidanceStore } from '../stores/aiGuidanceStore'
 import { useConfigStore } from '@/stores/configStore'
 import AppletFrame from '../components/AppletFrame.vue'
 import DecisionFlow from '../components/DecisionFlow.vue'
+import { yamlToFlowQuestions, resolveStakesLevel } from '@/lib/flows/yamlFlows'
 import {
   Gauge,
   AlertTriangle,
@@ -23,23 +24,7 @@ const appletConfig = computed(() => {
 })
 
 // Transform YAML to DecisionFlow format
-const questions = computed(() => {
-  const yamlQuestions = appletConfig.value.questions || []
-  return yamlQuestions.map(q => ({
-    id: q.id,
-    question: q.question,
-    helpText: q.help_text,
-    learnMore: q.learn_more,
-    options: (q.options || []).map(opt => ({
-      value: opt.value,
-      label: opt.label,
-      description: opt.description,
-      setsOutput: opt.sets_output || {},
-      setsFlags: opt.sets_flags || [],
-      next: opt.next
-    }))
-  }))
-})
+const questions = computed(() => yamlToFlowQuestions(appletConfig.value.questions || []))
 
 const outcomes = computed(() => appletConfig.value.outcomes || {})
 const intro = computed(() => appletConfig.value.intro || {})
@@ -54,23 +39,9 @@ const isComplete = computed(() => result.value !== null)
 // can't be averaged away by low answers elsewhere). An unanswered dimension
 // counts as 1. The returned level keys config `outcomes` and is exposed to
 // later applets as aiStore.stakesLevel.
-function calculateStakesLevel(output) {
-  const maxLevel = Math.max(
-    output.audience_level || 1,
-    output.decision_level || 1,
-    output.catch_level || 1,
-    output.cost_level || 1
-  )
-
-  if (maxLevel >= 4) return 'critical'
-  if (maxLevel >= 3) return 'high'
-  if (maxLevel >= 2) return 'medium'
-  return 'low'
-}
-
 // Handle completion
 function handleComplete({ output, flags }) {
-  const level = calculateStakesLevel(output)
+  const level = resolveStakesLevel(output)
   const outcomeData = outcomes.value[level] || outcomes.value.low
 
   result.value = {

@@ -90,7 +90,8 @@ const modelFamilies = [
     license: 'Llama 4 Community License',
     vram: 'Scout: fits one H100 with on-the-fly int4 (Meta), ≈ 54 GB @4-bit. Maverick ≈ 200 GB @4-bit (estimates).',
     cautions: [
-      'Needs a separate license from Meta above 700M monthly active users, incorporates Meta\'s Acceptable Use Policy, and downloads are gated.'
+      'Needs a separate license from Meta above 700M monthly active users, incorporates Meta\'s Acceptable Use Policy, and downloads are gated.',
+      'The Acceptable Use Policy doesn\'t grant rights to the multimodal Llama 4 models to individuals domiciled in the EU or companies based there (end users of a product built on them are exempt). Check before you work with EU collaborators.'
     ],
     notes: 'No Llama 5 has been published. Meta\'s newer open weights ship as Muse (below).'
   },
@@ -133,12 +134,12 @@ const modelFamilies = [
     id: 'phi4',
     name: 'Phi-4',
     provider: 'Microsoft',
-    strengths: 'Small dense model with image input; the smallest family on this list',
+    strengths: 'Small dense models; the reasoning-vision variant takes image input',
     sizes: ['Phi-4-reasoning-vision-15B', 'Phi-4 14.7B'],
     license: 'MIT',
     vram: '≈ 8 GB @4-bit (estimate). Microsoft recommends BF16 on vLLM (~30 GB).',
     cautions: [],
-    notes: '16K context. No Phi-5 has been published.'
+    notes: 'Phi-4 14.7B: 16K context. No Phi-5 has been published.'
   },
   {
     id: 'glm',
@@ -265,9 +266,9 @@ const inferenceTools = [
     bestFor: 'Visual interface, beginners, quick testing'
   },
   {
-    name: 'ExLlamaV2',
-    description: 'EXL2 quantization, tensor parallelism for multi-GPU',
-    url: 'https://github.com/turboderp/exllamav2',
+    name: 'ExLlamaV3',
+    description: 'EXL3 quantization; the successor to the now-archived ExLlamaV2',
+    url: 'https://github.com/turboderp-org/exllamav3',
     bestFor: 'Quantized models, multi-GPU speed'
   }
 ]

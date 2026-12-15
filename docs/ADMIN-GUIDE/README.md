@@ -21,6 +21,7 @@ Welcome to the OpenResearchDataPlanner administration guide. This folder contain
 | [DOCKER.md](./DOCKER.md) | Docker / Caddy deployment, feedback API | Container deployment |
 | [LAYERS.md](./LAYERS.md) | Your school's layer over the base config, and the update review workflow | Setting up, and every update |
 | [UPGRADING.md](./UPGRADING.md) | Version migration guide | Pulling upstream changes |
+| [MONTHLY-CHECKS.md](./MONTHLY-CHECKS.md) | LLM price check + outside-link check | The 1st of each month |
 
 ---
 

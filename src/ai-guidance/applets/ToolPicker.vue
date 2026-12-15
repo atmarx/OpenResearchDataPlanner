@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import { useAiGuidanceStore } from '../stores/aiGuidanceStore'
 import AppletFrame from '../components/AppletFrame.vue'
+import { TOOL_CATEGORIES, getToolStatus as getToolStatusFor } from '@/lib/flows/toolPicker'
 import {
   Wrench,
   Cloud,
@@ -25,53 +26,15 @@ const APPLET_ID = 'tool-picker'
 const dataSensitivity = computed(() => aiStore.dataSensitivity || 'internal')
 const allFlags = computed(() => aiStore.allFlags)
 
-// Tool categories
-const toolCategories = [
-  {
-    id: 'consumer',
-    name: 'Consumer Cloud',
-    icon: Cloud,
-    examples: 'ChatGPT Free, Claude Free, personal Gemini accounts',
-    description: 'Data may be used for training. No enterprise agreements.',
-    dataPolicy: 'Stored on third-party servers. May be used for model improvement.',
-    forSensitivity: ['public'],
-    prohibited: ['high', 'restricted'],
-    warning: 'Not suitable for sensitive data. Check terms of service.'
-  },
-  {
-    id: 'enterprise',
-    name: 'Enterprise Cloud',
-    icon: Building,
-    examples: 'ChatGPT Enterprise, Claude for Enterprise, Azure AI Foundry',
-    description: 'Data not used for training. BAA possible; confirm yours covers this use.',
-    dataPolicy: 'Enterprise agreements. Audit logs. Data isolation.',
-    forSensitivity: ['public', 'internal', 'confidential'],
-    prohibited: ['restricted'],
-    warning: 'Verify institutional agreement is in place. Check BAA status for HIPAA data.'
-  },
-  {
-    id: 'institutional',
-    name: 'Institutionally Hosted',
-    icon: Server,
-    examples: 'University AI Portal (if available)',
-    description: 'Data stays within institution. Institutional policies apply.',
-    dataPolicy: 'No external transmission. Local governance.',
-    forSensitivity: ['public', 'internal', 'confidential', 'high'],
-    prohibited: [],
-    warning: 'Check if your institution offers this. May satisfy IRB "no external sharing" requirements.'
-  },
-  {
-    id: 'local',
-    name: 'Local Models',
-    icon: Laptop,
-    examples: 'Llama, Mistral via Ollama',
-    description: 'Data never leaves your machine. Full control.',
-    dataPolicy: 'No external transmission. You control everything.',
-    forSensitivity: ['public', 'internal', 'confidential', 'high', 'restricted'],
-    prohibited: [],
-    warning: 'Requires technical setup. See Model Selection Guide for help choosing.'
-  }
-]
+// Tool categories: src/lib/flows/toolPicker.js
+const categoryIcons = {
+  consumer: Cloud,
+  enterprise: Building,
+  institutional: Server,
+  local: Laptop
+}
+
+const toolCategories = TOOL_CATEGORIES.map(cat => ({ ...cat, icon: categoryIcons[cat.id] }))
 
 // Determine which tools are available for current sensitivity
 const availableTools = computed(() => {
@@ -81,19 +44,8 @@ const availableTools = computed(() => {
   }))
 })
 
-// prohibited beats available; a sensitivity in neither list is 'caution'. That
-// includes DataCheck's 'variable' (IRB-determined), which lands every category
-// on caution. FRE arrives as 'high', so it inherits High's gating.
 function getToolStatus(category) {
-  const sensitivity = dataSensitivity.value
-
-  if (category.prohibited.includes(sensitivity)) {
-    return 'prohibited'
-  }
-  if (category.forSensitivity.includes(sensitivity)) {
-    return 'available'
-  }
-  return 'caution'
+  return getToolStatusFor(category, dataSensitivity.value)
 }
 
 function getStatusClasses(status) {
@@ -244,7 +196,22 @@ function getNextApplet() {
         🔒 Export Controlled Data
       </p>
       <p class="text-sm mt-1 text-red-700 dark:text-red-400">
-        Local models only, potentially air-gapped. Contact your Export Control Office before ANY AI use.
+        Only inside an environment your Export Control Office or Research Security approves for this data — a model on a
+        personal laptop doesn't qualify by default. Contact them before ANY AI use.
+      </p>
+    </div>
+
+    <div
+      v-if="allFlags.includes('peer-review')"
+      class="mt-6 p-4 rounded-lg border bg-red-50 border-red-200 dark:bg-red-900/20 dark:border-red-800"
+    >
+      <p class="font-medium text-red-800 dark:text-red-300">
+        🔒 Peer Review Material
+      </p>
+      <p class="text-sm mt-1 text-red-700 dark:text-red-400">
+        No AI tool, local models included, unless the journal, funder, or committee explicitly allows it.
+        NIH bars reviewers from using generative AI on applications, and NSF bars uploading proposal content to
+        non-approved AI tools.
       </p>
     </div>
 

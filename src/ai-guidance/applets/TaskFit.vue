@@ -50,7 +50,7 @@ const taskCategories = [
     id: 'literature',
     name: 'Literature Discovery',
     fit: 'moderate',
-    notes: 'Will hallucinate citations. Every reference must be verified independently.',
+    notes: 'Will hallucinate citations: one study found 55% of GPT-3.5 and 18% of GPT-4 references were fabricated (Walters & Wilder, Scientific Reports, 2023). Every reference must be verified independently.',
     verification: 'Find every reference yourself: confirm the DOI resolves to the right authors and year, then read it. Don\'t cite what you haven\'t read.'
   },
   {
@@ -92,7 +92,7 @@ const taskCategories = [
     id: 'citations',
     name: 'Citation Generation',
     fit: 'poor',
-    notes: 'Will fabricate plausible-looking citations. Do not trust any AI-generated citation.',
+    notes: 'Will fabricate plausible-looking citations (Walters & Wilder, Scientific Reports, 2023). Do not trust any AI-generated citation.',
     verification: 'Look up every citation, confirm it exists, and read it. Assume each one is fabricated until you\'ve held the source.'
   },
   {
@@ -106,7 +106,7 @@ const taskCategories = [
     id: 'clinical',
     name: 'Clinical Decisions',
     fit: 'regulated',
-    notes: 'Not "no," but heavily governed. Talk to your IRB and compliance office. Some uses need an FDA pathway.',
+    notes: 'Not "no," but heavily governed. Talk to your IRB and compliance office. Some uses need an FDA pathway; FDA\'s Clinical Decision Support Software guidance (Jan 2026) explains which.',
     verification: 'Regulatory compliance pathway required'
   }
 ]
@@ -256,7 +256,8 @@ function getNextApplet() {
         </p>
         <p class="text-sm mt-1 text-orange-700 dark:text-orange-400">
           For this task type, the time spent on verification may approach or exceed the time saved by using AI.
-          Consider whether traditional approaches might be more efficient.
+          In one 2025 study, experienced developers were 19% slower with AI while believing they were faster
+          (METR, 2025). Consider whether traditional approaches might be more efficient.
         </p>
       </div>
     </div>

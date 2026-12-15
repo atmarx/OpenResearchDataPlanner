@@ -16,19 +16,19 @@ export const DATA_CHECK_QUESTIONS = [
   {
     id: 'data-input',
     question: 'Will you input any data into the AI tool?',
-    helpText: 'Consider what you\'ll paste, upload, or type into the AI system.',
+    helpText: 'Consider what you\'ll paste, upload, or type into the AI system — and what it can reach on its own: connected drives or email, files an agent or coding assistant can open, a meeting it transcribes.',
     options: [
       {
         value: 'no-data',
         label: 'No — just prompts and questions',
-        description: 'Asking general questions, brainstorming without specific data',
+        description: 'Asking general questions, brainstorming without specific data, and the tool isn\'t connected to your files, mail, or drives',
         setsOutput: { sensitivity: 'public', hasData: false },
         next: 'complete'
       },
       {
         value: 'yes-data',
         label: 'Yes — I will input data',
-        description: 'Pasting content, uploading files, sharing specific information',
+        description: 'Pasting content, uploading files, or connecting the tool to your drives, mail, or files',
         setsOutput: { hasData: true },
         next: 'data-type'
       }
@@ -80,12 +80,20 @@ Regulated data: Subject to specific laws with legal consequences for mishandling
         next: 'complete'
       },
       {
+        value: 'peer-review',
+        label: 'Something I\'m reviewing for someone else',
+        description: 'A manuscript, grant proposal, or application sent to you in confidence for peer review',
+        setsOutput: { sensitivity: 'restricted', dataType: 'peer-review' },
+        setsFlags: ['peer-review'],
+        next: 'complete'
+      },
+      {
         value: 'student',
-        label: 'Sensitive student records (FERPA)',
-        description: 'Transcripts, disciplinary, financial aid, or identifiable research records (routine coursework is lower risk)',
+        label: 'Student education records (FERPA)',
+        description: 'Identifiable records about a student: grades and graded work, transcripts, disciplinary or financial aid records, identifiable research records',
         setsOutput: { sensitivity: 'high', dataType: 'student' },
         setsFlags: ['ferpa'],
-        next: 'deidentification'
+        next: 'ferpa-deidentification'
       },
       {
         value: 'health',
@@ -171,7 +179,7 @@ Regulated data: Subject to specific laws with legal consequences for mishandling
 
 Expert Determination (45 CFR § 164.514(b)(1)) requires a qualified expert to document low re-identification risk.
 
-Warning: AI tools may re-identify individuals through pattern matching even from seemingly de-identified data, especially free-text clinical notes. See OCR's de-identification guidance (2012) and Erlich et al., Science 2018 (DOI 10.1126/science.aau4832) for how "anonymous" genomic data gets re-identified.`
+Warning: AI tools may re-identify individuals through pattern matching even from seemingly de-identified data, especially free-text clinical notes. Language models can infer personal details from text with names removed (Staab et al., "Beyond Memorization: Violating Privacy via Inference with Large Language Models," ICLR 2024, arXiv:2310.07298). See also OCR's de-identification guidance (2012), and Erlich et al., Science 2018 (DOI 10.1126/science.aau4832) for how "anonymous" genomic data gets re-identified.`
     },
     options: [
       {
@@ -207,6 +215,45 @@ Warning: AI tools may re-identify individuals through pattern matching even from
     ]
   },
   {
+    // FERPA's de-identification test is not HIPAA's: no fixed identifier list,
+    // just a reasonable determination that no student can be identified.
+    id: 'ferpa-deidentification',
+    question: 'Can any student be identified from what goes into the AI tool?',
+    helpText: 'FERPA has no list of identifiers to strip. Records count as de-identified only when you\'ve reasonably determined that no student can be identified from what remains, alone or combined with other available information.',
+    learnMore: {
+      title: 'FERPA and AI tools',
+      content: `De-identified records: personally identifiable information is removed and you've made a reasonable determination that a student's identity isn't personally identifiable (34 CFR § 99.31(b)(1)). Small classes, free-text essays, and unusual details make that harder than it looks.
+
+Identifiable records can go to an outside service only under a FERPA exception. The usual one for AI tools is the school-official exception (34 CFR § 99.31(a)(1)(i)(B)): the institution's contract puts the vendor under its direct control for use of the records. A personal account never qualifies. Ask your Registrar or Privacy Office which tools are approved for student records.
+
+Guidance: U.S. Department of Education, Student Privacy Policy Office (studentprivacy.ed.gov).`
+    },
+    options: [
+      {
+        value: 'deidentified',
+        label: 'No — de-identified, no student can reasonably be identified',
+        description: 'Names and IDs removed, and nothing left that points to a particular student',
+        setsOutput: { deidentified: true, deidentMethod: 'ferpa' },
+        setsFlags: ['deidentified'],
+        next: 'reidentification-risk'
+      },
+      {
+        value: 'school-official',
+        label: 'Yes — but the tool is approved by my institution for student records',
+        description: 'An institutional contract covers it under FERPA\'s school-official exception',
+        setsOutput: { deidentified: false, ferpaBasis: 'school-official' },
+        next: 'complete'
+      },
+      {
+        value: 'identifiable',
+        label: 'Yes — and I\'m not sure the tool is approved for student records',
+        description: 'Identifiable student information, no confirmed institutional agreement',
+        setsOutput: { deidentified: false, deidentMethod: 'none' },
+        next: 'complete'
+      }
+    ]
+  },
+  {
     id: 'reidentification-risk',
     question: 'What\'s the re-identification risk with AI?',
     helpText: 'AI can sometimes re-identify individuals from patterns in supposedly de-identified data.',
@@ -228,7 +275,7 @@ Warning: AI tools may re-identify individuals through pattern matching even from
       {
         value: 'high',
         label: 'High — free-text or rare conditions',
-        description: 'Clinical notes, rare diseases, unique combinations',
+        description: 'Free text (clinical notes, student essays), rare conditions, unique combinations',
         setsOutput: { reidentRisk: 'high', sensitivity: 'high' },
         setsFlags: ['reident-risk'],
         next: 'complete'
@@ -283,4 +330,39 @@ Warning: AI tools may re-identify individuals through pattern matching even from
 export const FRE_RESULT = {
   label: `High — ${flagLabel('fre')}`,
   description: 'Publishable fundamental research is excluded from export control, but only once your Export Control Officer confirms it — you cannot self-certify. Until then, use institutionally hosted or local AI tools, and keep any sponsor-provided controlled inputs out of AI tools entirely. Consumer tools PROHIBITED.'
+}
+
+// Result card per sensitivity value the answers write.  Icons are attached in
+// DataCheck.vue.
+export const SENSITIVITY_LEVELS = {
+  public: {
+    label: 'Public',
+    description: 'All AI tools are available. No special restrictions.',
+    color: 'green'
+  },
+  internal: {
+    label: 'Internal',
+    description: 'Enterprise or local AI tools preferred. Consumer tools with caution.',
+    color: 'blue'
+  },
+  confidential: {
+    label: 'Confidential',
+    description: 'Enterprise tools with proper agreements OR local models only. Consumer tools NOT recommended.',
+    color: 'yellow'
+  },
+  high: {
+    label: 'High Sensitivity',
+    description: 'Regulated or high-risk data. Enterprise tools with the right agreement (a Business Associate Agreement for HIPAA PHI, 45 CFR § 164.502(e); for student records, an institutional contract under FERPA\'s school-official exception), institutionally hosted, or local only. Consumer tools PROHIBITED.',
+    color: 'orange'
+  },
+  restricted: {
+    label: 'Restricted',
+    description: 'No consumer or enterprise cloud tools. Use AI only inside an environment approved for this data — a model on a personal laptop doesn\'t qualify by default. Consult your security office (for export-controlled data or CUI, your Export Control Office or Research Security) before ANY AI use.',
+    color: 'red'
+  },
+  variable: {
+    label: 'Depends on IRB',
+    description: 'Sensitivity determined by your IRB protocol and consent terms.',
+    color: 'purple'
+  }
 }

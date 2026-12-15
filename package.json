@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "persona-session": "node scripts/persona-session.mjs",
-    "persona-session:list": "node scripts/persona-session.mjs --list"
+    "persona-session:list": "node scripts/persona-session.mjs --list",
+    "link-check": "node scripts/link-check.mjs"
   },
   "dependencies": {
     "@tailwindcss/typography": "^0.5.19",

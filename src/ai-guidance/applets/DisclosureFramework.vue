@@ -4,6 +4,12 @@ import { useAiGuidanceStore } from '../stores/aiGuidanceStore'
 import AppletFrame from '../components/AppletFrame.vue'
 import DecisionFlow from '../components/DecisionFlow.vue'
 import {
+  DISCLOSURE_QUESTIONS,
+  DISCLOSURE_GUIDANCE,
+  resolveDisclosureRequirement
+} from '@/lib/flows/disclosureFramework'
+import { withIcons } from '@/lib/flows/withIcons'
+import {
   Eye,
   CheckCircle,
   AlertTriangle,
@@ -19,315 +25,38 @@ const APPLET_ID = 'disclosure-framework'
 // Get context from previous applets
 const taskOutput = computed(() => aiStore.getAppletOutput('task-fit'))
 
-const questions = [
-  {
-    id: 'context',
-    question: 'What is the context of this work?',
-    helpText: 'Different contexts have different disclosure norms and requirements.',
-    options: [
-      {
-        value: 'course',
-        label: 'Course assignment',
-        description: 'Work submitted for academic credit',
-        setsOutput: { context: 'course' },
-        next: 'course-policy'
-      },
-      {
-        value: 'thesis',
-        label: 'Thesis or dissertation',
-        description: 'Graduate research work',
-        setsOutput: { context: 'thesis' },
-        next: 'thesis-policy'
-      },
-      {
-        value: 'publication',
-        label: 'Publication (journal/conference)',
-        description: 'Academic publishing',
-        setsOutput: { context: 'publication' },
-        next: 'venue-policy'
-      },
-      {
-        value: 'grant',
-        label: 'Grant proposal',
-        description: 'Funding application',
-        setsOutput: { context: 'grant' },
-        next: 'sponsor-policy'
-      },
-      {
-        value: 'internal',
-        label: 'Internal document',
-        description: 'Lab notes, team docs, presentations',
-        setsOutput: { context: 'internal', requirement: 'optional' },
-        next: 'ai-role'
-      },
-      {
-        value: 'public',
-        label: 'Public communication',
-        description: 'Blog, social media, outreach',
-        setsOutput: { context: 'public' },
-        next: 'ai-role'
-      }
-    ]
-  },
-  {
-    id: 'course-policy',
-    question: 'Does your instructor have an explicit AI policy?',
-    helpText: 'Check your syllabus or ask your instructor.',
-    options: [
-      {
-        value: 'prohibits',
-        label: 'Yes — policy prohibits AI',
-        description: 'AI use is not permitted for this course/assignment',
-        setsOutput: { policyExists: true, policyType: 'prohibits', requirement: 'prohibited' },
-        setsFlags: ['ai-prohibited'],
-        next: 'complete'
-      },
-      {
-        value: 'requires-disclosure',
-        label: 'Yes — requires disclosure',
-        description: 'AI is allowed with proper documentation',
-        setsOutput: { policyExists: true, policyType: 'disclosure', requirement: 'required' },
-        next: 'ai-role'
-      },
-      {
-        value: 'permits',
-        label: 'Yes — permits without disclosure',
-        description: 'AI use is fine, no documentation required',
-        setsOutput: { policyExists: true, policyType: 'permitted', requirement: 'optional' },
-        next: 'ai-role'
-      },
-      {
-        value: 'unclear',
-        label: 'No policy or unclear',
-        description: 'Syllabus doesn\'t address AI',
-        setsOutput: { policyExists: false, requirement: 'ask' },
-        setsFlags: ['ask-instructor'],
-        next: 'complete'
-      }
-    ]
-  },
-  {
-    id: 'thesis-policy',
-    question: 'Does your institution/department have a thesis AI policy?',
-    helpText: 'Check with your graduate school or department.',
-    options: [
-      {
-        value: 'has-policy',
-        label: 'Yes — explicit policy exists',
-        description: 'Graduate school has guidelines',
-        setsOutput: { policyExists: true, requirement: 'per-policy' },
-        next: 'ai-role'
-      },
-      {
-        value: 'advisor',
-        label: 'No policy — advisor discretion',
-        description: 'Department defers to advisor',
-        setsOutput: { policyExists: false, requirement: 'advisor' },
-        setsFlags: ['consult-advisor'],
-        next: 'ai-role'
-      },
-      {
-        value: 'unknown',
-        label: 'I don\'t know',
-        description: 'Need to check',
-        setsOutput: { policyExists: 'unknown', requirement: 'check' },
-        setsFlags: ['check-policy'],
-        next: 'ai-role'
-      }
-    ]
-  },
-  {
-    id: 'venue-policy',
-    question: 'Does the venue (journal/conference) have an AI policy?',
-    helpText: 'Check author guidelines and submission requirements.',
-    options: [
-      {
-        value: 'prohibits',
-        label: 'Yes — prohibits AI use',
-        description: 'Venue does not allow AI-generated content',
-        setsOutput: { policyExists: true, policyType: 'prohibits', requirement: 'prohibited' },
-        setsFlags: ['venue-prohibits-ai'],
-        next: 'complete'
-      },
-      {
-        value: 'requires-disclosure',
-        label: 'Yes — requires disclosure',
-        description: 'Must disclose AI use in specific format',
-        setsOutput: { policyExists: true, policyType: 'disclosure', requirement: 'required' },
-        next: 'ai-role'
-      },
-      {
-        value: 'permits',
-        label: 'Yes — permits (disclosure optional)',
-        description: 'AI allowed, documentation not mandatory',
-        setsOutput: { policyExists: true, policyType: 'permitted', requirement: 'recommended' },
-        next: 'ai-role'
-      },
-      {
-        value: 'no-policy',
-        label: 'No explicit policy',
-        description: 'Author guidelines silent on AI',
-        setsOutput: { policyExists: false, requirement: 'recommended' },
-        next: 'ai-role'
-      }
-    ]
-  },
-  {
-    id: 'sponsor-policy',
-    question: 'Does the funding sponsor have AI guidance?',
-    helpText: 'Check the RFP and sponsor policies.',
-    options: [
-      {
-        value: 'has-guidance',
-        label: 'Yes — sponsor addresses AI',
-        description: 'RFP or sponsor policy mentions AI',
-        setsOutput: { policyExists: true, requirement: 'per-sponsor' },
-        next: 'ai-role'
-      },
-      {
-        value: 'no-guidance',
-        label: 'No explicit guidance',
-        description: 'Sponsor silent on AI use',
-        setsOutput: { policyExists: false, requirement: 'emerging' },
-        next: 'ai-role'
-      }
-    ]
-  },
-  {
-    id: 'ai-role',
-    question: 'What role did AI play in this work?',
-    helpText: 'Different roles may have different disclosure expectations.',
-    options: [
-      {
-        value: 'brainstorming',
-        label: 'Brainstorming / ideation',
-        description: 'Used for generating ideas you developed further',
-        setsOutput: { aiRole: 'brainstorming', disclosureLevel: 'may-not-require' },
-        next: 'complete'
-      },
-      {
-        value: 'drafting',
-        label: 'Drafting text',
-        description: 'AI produced a draft you then rewrote in your own words',
-        setsOutput: { aiRole: 'drafting', disclosureLevel: 'usually-required' },
-        next: 'complete'
-      },
-      {
-        value: 'editing',
-        label: 'Editing / polishing',
-        description: 'AI improved existing text',
-        setsOutput: { aiRole: 'editing', disclosureLevel: 'gray-area' },
-        next: 'complete'
-      },
-      {
-        value: 'analysis',
-        label: 'Analysis / results',
-        description: 'AI helped with analysis steps you checked and can defend',
-        setsOutput: { aiRole: 'analysis', disclosureLevel: 'definitely-required' },
-        next: 'complete'
-      },
-      {
-        value: 'code',
-        label: 'Code generation',
-        description: 'AI wrote code you read, understood, and tested',
-        setsOutput: { aiRole: 'code', disclosureLevel: 'usually-required' },
-        next: 'complete'
-      },
-      {
-        value: 'figures',
-        label: 'Figures / visualizations',
-        description: 'AI created visual content',
-        setsOutput: { aiRole: 'figures', disclosureLevel: 'usually-required' },
-        next: 'complete'
-      }
-    ]
-  }
-]
+const questions = DISCLOSURE_QUESTIONS
 
 const result = ref(null)
 const isComplete = computed(() => result.value !== null)
 const copiedLanguage = ref(false)
 
-// Keyed by the `requirement` value each terminal option's setsOutput writes
-// above — add a key here whenever a new requirement value is introduced, or
-// the result falls back to 'recommended'.
-const disclosureGuidance = {
-  prohibited: {
-    label: 'AI Use Not Permitted',
-    description: 'Based on the policy, you should not use AI for this work.',
-    color: 'red',
-    icon: XCircle,
-    action: 'Do not use AI assistance for this work.'
-  },
-  required: {
-    label: 'Disclosure Required',
-    description: 'You must disclose AI use according to the relevant policy.',
-    color: 'yellow',
-    icon: AlertTriangle,
-    action: 'Document AI use and include disclosure in your submission.'
-  },
-  recommended: {
-    label: 'Disclosure Recommended',
-    description: 'While not strictly required, disclosure is best practice for transparency.',
-    color: 'blue',
-    icon: Eye,
-    action: 'Consider including a disclosure statement.'
-  },
-  optional: {
-    label: 'Disclosure Optional',
-    description: 'No disclosure requirement, but document for your own records.',
-    color: 'green',
-    icon: CheckCircle,
-    action: 'Keep personal records of AI use for reproducibility.'
-  },
-  ask: {
-    label: 'Clarification Needed',
-    description: 'Ask your instructor before using AI for this assignment.',
-    color: 'orange',
-    icon: AlertTriangle,
-    action: 'Contact your instructor to clarify the AI policy.'
-  },
-  'per-policy': {
-    label: 'Follow Institutional Policy',
-    description: 'Follow your institution\'s specific requirements.',
-    color: 'blue',
-    icon: FileText,
-    action: 'Review and follow the institutional AI policy.'
-  },
-  'per-sponsor': {
-    label: 'Follow Sponsor Guidance',
-    description: 'Adhere to the funding agency\'s requirements.',
-    color: 'blue',
-    icon: FileText,
-    action: 'Follow sponsor-specific AI guidance.'
-  },
-  emerging: {
-    label: 'Emerging Norms',
-    description: 'Norms are developing. Default to transparency.',
-    color: 'blue',
-    icon: Eye,
-    action: 'Err on the side of disclosure for transparency.'
-  },
-  check: {
-    label: 'Check Policy First',
-    description: 'Verify your institution\'s requirements before proceeding.',
-    color: 'orange',
-    icon: AlertTriangle,
-    action: 'Contact your graduate school or department for guidance.'
-  },
-  advisor: {
-    label: 'Consult Advisor',
-    description: 'Discuss AI use with your thesis advisor.',
-    color: 'blue',
-    icon: FileText,
-    action: 'Talk to your advisor about appropriate AI use and disclosure.'
-  }
-}
+// Keyed by the `requirement` value the answers write (see
+// src/lib/flows/disclosureFramework.js) — tests/decisionFlows.test.js fails if
+// a path lands on a key that isn't here.
+const disclosureGuidance = withIcons(DISCLOSURE_GUIDANCE, {
+  prohibited: XCircle,
+  required: AlertTriangle,
+  recommended: Eye,
+  optional: CheckCircle,
+  ask: AlertTriangle,
+  'per-policy': FileText,
+  'per-sponsor': FileText,
+  emerging: Eye,
+  check: AlertTriangle,
+  advisor: FileText,
+  'review-confidential': XCircle,
+  nih: AlertTriangle,
+  nsf: FileText,
+  'research-images': XCircle
+})
 
+// Adapted from Elsevier's generative AI declaration template (linked in the
+// template below), with the house rule's own-the-output wording added.
 const sampleDisclosureLanguage = `The authors used [Tool Name, version/date] for [specific purpose, e.g., initial draft generation, code scaffolding, literature organization]. The authors read and checked all AI-assisted material, rewrote it in their own words, confirmed that every cited source exists and supports the claim made, and take full responsibility for the work.`
 
 function handleComplete({ output, flags }) {
-  const requirement = output.requirement || 'recommended'
+  const requirement = resolveDisclosureRequirement(output)
   const guidance = disclosureGuidance[requirement] || disclosureGuidance.recommended
 
   result.value = {
@@ -408,6 +137,17 @@ function getNextApplet() {
                 </p>
               </div>
 
+              <ul v-if="result.links" class="text-sm mb-4 space-y-1">
+                <li v-for="link in result.links" :key="link.url">
+                  <a
+                    :href="link.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline hover:no-underline"
+                  >{{ link.label }}</a>
+                </li>
+              </ul>
+
               <div v-if="flags.length > 0" class="flex flex-wrap gap-2">
                 <span
                   v-for="flag in flags"
@@ -423,7 +163,7 @@ function getNextApplet() {
 
         <!-- Sample Disclosure Language -->
         <div
-          v-if="['required', 'recommended', 'emerging'].includes(result.requirement)"
+          v-if="['required', 'recommended', 'emerging', 'nsf', 'nih', 'per-sponsor'].includes(result.requirement)"
           class="mt-6 p-4 rounded-lg border bg-surface border-border"
         >
           <div class="flex items-center justify-between mb-3">
@@ -446,20 +186,30 @@ function getNextApplet() {
           </blockquote>
           <p class="text-xs mt-2 text-text-muted">
             Edit this to match what you actually did, and only sign it if it's true.
+            Adapted from
+            <a
+              href="https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="underline hover:no-underline"
+            >Elsevier's declaration template</a>.
           </p>
         </div>
 
         <!-- Where to Include Disclosure -->
         <div
-          v-if="result.requirement !== 'prohibited'"
+          v-if="!['prohibited', 'review-confidential'].includes(result.requirement)"
           class="mt-6 p-4 rounded-lg border bg-surface-alt border-border"
         >
           <h4 class="font-medium mb-2 text-primary">
             Where to Include Disclosure
           </h4>
           <ul class="text-sm space-y-1 text-primary">
+            <li v-if="output.context === 'publication'">• A dedicated AI declaration section, if the venue has one (Elsevier asks for it just before the references)</li>
             <li v-if="output.context === 'publication'">• Methods section (for research methodology)</li>
-            <li v-if="output.context === 'publication'">• Acknowledgments (for writing assistance)</li>
+            <li v-if="output.context === 'publication'">• Acknowledgments, if the venue asks for writing help to go there</li>
+            <li v-if="output.aiRole === 'figures-illustration'">• The figure caption, as well as your AI statement</li>
+            <li v-if="output.sponsor === 'nsf'">• The Project Description (where NSF encourages it)</li>
             <li v-if="output.context === 'thesis'">• Acknowledgments or methodology chapter</li>
             <li v-if="output.context === 'grant'">• As appropriate per sponsor requirements</li>
             <li v-if="output.context === 'course'">• Per instructor's specified format</li>

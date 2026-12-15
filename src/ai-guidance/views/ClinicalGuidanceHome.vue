@@ -322,7 +322,7 @@ function getColorClasses(color) {
               rel="noopener noreferrer"
               class="hover:underline text-primary"
             >
-              FDA/Health Canada/MHRA — Good Machine Learning Practice: Guiding Principles (Oct 2021)
+              FDA/Health Canada/MHRA — Good Machine Learning Practice: Guiding Principles (Oct 2021; IMDRF final principles, Jan 2025)
             </a>
           </li>
           <li>
@@ -342,7 +342,7 @@ function getColorClasses(color) {
               rel="noopener noreferrer"
               class="hover:underline text-primary"
             >
-              WHO — Ethics & Governance of AI for Health: Large Multi-Modal Models (Jan 2024)
+              WHO — Ethics & Governance of AI for Health: Large Multi-Modal Models (2025)
             </a>
           </li>
           <li>

@@ -56,9 +56,9 @@ const documentationElements = [
   {
     id: 'parameters',
     name: 'Parameters',
-    why: 'Temperature, sampling affect outputs',
-    how: 'Document all non-default settings',
-    example: 'temperature=0.3, max_tokens=2000',
+    why: 'Reasoning effort (thinking), temperature and sampling all change outputs',
+    how: 'Document all non-default settings, including reasoning effort or thinking budget',
+    example: 'reasoning effort=high, temperature=0.3, max_tokens=16000',
     icon: Settings,
     required: false
   },
@@ -110,14 +110,14 @@ const contextLevels = [
   {
     id: 'grant',
     name: 'Grant Applications',
-    minimum: 'Tool + what was AI-assisted',
+    minimum: 'Tool + what was AI-assisted. NIH won\'t accept applications substantially developed by AI (NOT-OD-25-132)',
     recommended: 'Detailed prompts and outputs',
     requiredElements: ['tool', 'date', 'prompts', 'outputs', 'verification']
   },
   {
     id: 'publication',
     name: 'Publications',
-    minimum: 'Per journal policy',
+    minimum: 'Per journal policy, plus the reporting guideline for your study type if it uses or evaluates an LLM (e.g., TRIPOD-LLM, CHART)',
     recommended: 'Full audit trail',
     requiredElements: ['tool', 'date', 'prompts', 'parameters', 'outputs', 'modifications', 'verification']
   },
@@ -223,16 +223,20 @@ function getNextApplet() {
   >
     <!-- Why Documentation Matters -->
     <div class="p-4 rounded-lg border mb-6 bg-surface border-border">
-      <blockquote class="italic text-lg mb-2 text-text-secondary">
-        If you can't reproduce a result, it didn't happen.
-      </blockquote>
+      <p class="font-medium text-lg mb-2 text-text">
+        Our rule: if you can't show how you got a result, you can't stand behind it.
+      </p>
       <p class="text-sm text-text-secondary">
         AI-assisted work requires documentation for reproducibility. Documentation shows what
         AI did. It doesn't make AI responsible for the result. You are.
         LLMs are stochastic — even the same prompt can give different outputs.
-        For models you build, document them in a model card (Mitchell et al., FAT* 2019). For clinical
-        decision support, HTI-1 required "source attributes" disclosure at 45 CFR § 170.315(b)(11);
-        ONC's HTI-5 final rule removes that requirement on Dec 28, 2026. Document it anyway.
+        For models you build, document them in a model card
+        (<a href="https://doi.org/10.1145/3287560.3287596" target="_blank" rel="noopener noreferrer" class="underline hover:no-underline">Mitchell et al., FAT* 2019</a>);
+        for datasets, a datasheet
+        (<a href="https://doi.org/10.1145/3458723" target="_blank" rel="noopener noreferrer" class="underline hover:no-underline">Gebru et al., CACM 2021</a>).
+        For clinical decision support, HTI-1 required "source attributes" disclosure at 45 CFR § 170.315(b)(11);
+        <a href="https://www.healthit.gov/hti5" target="_blank" rel="noopener noreferrer" class="underline hover:no-underline">ONC's HTI-5 final rule</a>
+        drops that requirement as of December 28, 2026. Document it anyway.
       </p>
     </div>
 
@@ -370,7 +374,7 @@ function getNextApplet() {
             <li>• Save conversations as markdown or PDF</li>
             <li>• Include in project documentation folder</li>
             <li>• Use version control for prompts (like code)</li>
-            <li>• Retention: At least as long as the project/publication</li>
+            <li>• Retention: follow your institution's records-retention policy and the award terms; both often run past the end of the project</li>
           </ul>
         </div>
       </div>
