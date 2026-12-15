@@ -11,7 +11,9 @@ outcomes:
       - DNA is biologically unique — Northwinds does not accept Safe Harbor for it
       - Can be re-identified through public genealogy databases
       - Usually requires explicit, informed consent for data sharing
-      - May require NIH dbGaP controlled-access repository
+      - >-
+        May require NIH dbGaP controlled-access repository (users must meet NIST SP 800-171 security,
+        NOT-OD-24-157; no access from countries of concern, NOT-OD-25-160)
       - Expert Determination possible but complex for genomic data
 institutional:
   privacy_office_contact: privacy@northwinds.edu

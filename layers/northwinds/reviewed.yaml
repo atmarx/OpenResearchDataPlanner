@@ -2,7 +2,7 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: 568f9c0
+base_commit: 509b2e8
 reviewed_at: '2026-12-15'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
@@ -61,16 +61,16 @@ units:
   ai-guidance/catalog.yaml#sections[phase-1]: c1b50dfc1388
   ai-guidance/catalog.yaml#sections[phase-2]: 923a6aa0e9b6
   ai-guidance/catalog.yaml#sections[phase-3]: 9ba4f743f413
-  ai-guidance/stakes-assessment.yaml#critical_warning.content: d3e2bdc83b47
+  ai-guidance/stakes-assessment.yaml#critical_warning.content: 13e3173b10be
   ai-guidance/stakes-assessment.yaml#critical_warning.title: db176acea8a8
   ai-guidance/stakes-assessment.yaml#institutional.escalation_guidance: e20cc698f625
   ai-guidance/stakes-assessment.yaml#institutional.policy_url: 74234e98afe7
   ai-guidance/stakes-assessment.yaml#institutional.responsible_ai_contact: 74234e98afe7
-  ai-guidance/stakes-assessment.yaml#intro.why_first_content: c3a5baa6b712
+  ai-guidance/stakes-assessment.yaml#intro.why_first_content: 59e92eb33a9a
   ai-guidance/stakes-assessment.yaml#intro.why_first_title: d93811f7cec8
   ai-guidance/stakes-assessment.yaml#meta.applet_id: 7e1d2d232421
   ai-guidance/stakes-assessment.yaml#meta.core_question: 73317742540c
-  ai-guidance/stakes-assessment.yaml#meta.last_updated: e5f85becb0ee
+  ai-guidance/stakes-assessment.yaml#meta.last_updated: 6ce6ce287fa7
   ai-guidance/stakes-assessment.yaml#meta.title: d23041d90326
   ai-guidance/stakes-assessment.yaml#meta.version: e7a84a5fb23a
   ai-guidance/stakes-assessment.yaml#outcomes.critical: 47f6f92f81a7
@@ -121,42 +121,42 @@ units:
   categories.yaml#categories[research-tools]: 6efe91854b9e
   categories.yaml#categories[storage]: c6f4ea6c8de7
   categories.yaml#categories[support]: 25013bd56d28
-  clinical/clinical-validation.yaml#intro.source_note: 58eacaccedc0
+  clinical/clinical-validation.yaml#intro.source_note: 1787d92c1b53
   clinical/clinical-validation.yaml#intro.text: dd18fc760556
   clinical/clinical-validation.yaml#meta.applet_id: 6595d3470da5
   clinical/clinical-validation.yaml#meta.core_question: 90063b3043c7
-  clinical/clinical-validation.yaml#meta.last_updated: e5f85becb0ee
-  clinical/clinical-validation.yaml#meta.regulatory_basis: 427d474839b7
+  clinical/clinical-validation.yaml#meta.last_updated: 6ce6ce287fa7
+  clinical/clinical-validation.yaml#meta.regulatory_basis: 0011df757c7b
   clinical/clinical-validation.yaml#meta.title: ecffd6c65875
   clinical/clinical-validation.yaml#meta.version: e7a84a5fb23a
-  clinical/clinical-validation.yaml#sections[bias]: 1897d00677a0
+  clinical/clinical-validation.yaml#sections[bias]: cf2e667e079c
   clinical/clinical-validation.yaml#sections[clinical]: 37ce8f3cd83f
-  clinical/clinical-validation.yaml#sections[deployment]: cb6635faac7f
-  clinical/clinical-validation.yaml#sections[technical]: 698ac88b53f8
+  clinical/clinical-validation.yaml#sections[deployment]: dffa6793ca87
+  clinical/clinical-validation.yaml#sections[technical]: 5396bd40fe15
   clinical/clinical-validation.yaml#validation_report_template: 33eeefbc493f
   clinical/hipaa-deidentification.yaml#institutional.expert_determination_vendors[Privacy Analytics (example)]: 1bf831acfb4c
   clinical/hipaa-deidentification.yaml#institutional.irb_contact: 0beaa8a4bb5c
   clinical/hipaa-deidentification.yaml#institutional.local_resources: 36ff32b807cb
   clinical/hipaa-deidentification.yaml#institutional.privacy_office_contact: df3a9b39c88f
   clinical/hipaa-deidentification.yaml#institutional.privacy_office_url: ae9754e4e6e6
-  clinical/hipaa-deidentification.yaml#intro.source_note: 0c9b7faed81b
+  clinical/hipaa-deidentification.yaml#intro.source_note: 3dac017e5868
   clinical/hipaa-deidentification.yaml#intro.text: 7bfd84a7ee1a
   clinical/hipaa-deidentification.yaml#meta.applet_id: 9dbba28bb36e
   clinical/hipaa-deidentification.yaml#meta.core_question: 1017ed47c030
-  clinical/hipaa-deidentification.yaml#meta.last_updated: e5f85becb0ee
+  clinical/hipaa-deidentification.yaml#meta.last_updated: 6ce6ce287fa7
   clinical/hipaa-deidentification.yaml#meta.official_guidance_url: dbd2e7f916af
   clinical/hipaa-deidentification.yaml#meta.regulatory_basis: 0442e1de9ea1
   clinical/hipaa-deidentification.yaml#meta.title: 09990751d5db
   clinical/hipaa-deidentification.yaml#meta.version: e7a84a5fb23a
   clinical/hipaa-deidentification.yaml#outcomes.expert-determination: 74e85f78f385
   clinical/hipaa-deidentification.yaml#outcomes.expert-needed: 66d6b42f19e0
-  clinical/hipaa-deidentification.yaml#outcomes.genomic-special: d180a76a801d
-  clinical/hipaa-deidentification.yaml#outcomes.not-compliant: 2c1be7610828
+  clinical/hipaa-deidentification.yaml#outcomes.genomic-special: 5572d2a38a27
+  clinical/hipaa-deidentification.yaml#outcomes.not-compliant: 4950f1e047ce
   clinical/hipaa-deidentification.yaml#outcomes.safe-harbor-compliant: 21f0a1d64e7f
   clinical/hipaa-deidentification.yaml#questions[actual-knowledge]: 887d37c05748
   clinical/hipaa-deidentification.yaml#questions[data-type]: 3299c6584230
   clinical/hipaa-deidentification.yaml#questions[expert-documentation]: e663d34d3bda
-  clinical/hipaa-deidentification.yaml#questions[genomic-warning]: 5fee8193af3d
+  clinical/hipaa-deidentification.yaml#questions[genomic-warning]: be361bef189b
   clinical/hipaa-deidentification.yaml#questions[imaging-check]: 44eb5d3c5dfa
   clinical/hipaa-deidentification.yaml#questions[safe-harbor-check]: be62593bd16a
   clinical/irb-amendment.yaml#institutional.amendment_form_url: 83bd595bb0e8
@@ -164,26 +164,27 @@ units:
   clinical/irb-amendment.yaml#institutional.irb_office_contact: 0beaa8a4bb5c
   clinical/irb-amendment.yaml#institutional.irb_portal_url: bde14a3ae62c
   clinical/irb-amendment.yaml#institutional.typical_turnaround: 7cdf7e373b58
-  clinical/irb-amendment.yaml#intro.source_note: febbb02b8c31
-  clinical/irb-amendment.yaml#intro.text: 2fdb17940797
+  clinical/irb-amendment.yaml#intro.source_note: 5b4b91f586a6
+  clinical/irb-amendment.yaml#intro.text: 133d32d8f123
   clinical/irb-amendment.yaml#meta.applet_id: 85418350067e
   clinical/irb-amendment.yaml#meta.core_question: eab23ef6ba2a
-  clinical/irb-amendment.yaml#meta.last_updated: e5f85becb0ee
+  clinical/irb-amendment.yaml#meta.last_updated: 6ce6ce287fa7
   clinical/irb-amendment.yaml#meta.title: bbe7d7d87e1f
   clinical/irb-amendment.yaml#meta.version: e7a84a5fb23a
+  clinical/irb-amendment.yaml#outcomes.ask-irb-first: 36e683d44ecc
   clinical/irb-amendment.yaml#outcomes.needs-full-amendment: 4743856992d0
   clinical/irb-amendment.yaml#outcomes.needs-minor-amendment: 20c66bd082da
   clinical/irb-amendment.yaml#outcomes.no-amendment-needed: 85d1991914b0
-  clinical/irb-amendment.yaml#questions[amendment-type]: 13382b6ad558
+  clinical/irb-amendment.yaml#questions[amendment-type]: a8712bb02993
   clinical/irb-amendment.yaml#questions[consent-check]: eebae8d32c40
-  clinical/irb-amendment.yaml#questions[gray-area]: e6825572dddd
-  clinical/irb-amendment.yaml#questions[protocol-date]: 2f9ae8da6400
+  clinical/irb-amendment.yaml#questions[gray-area]: 0d95292ebb44
+  clinical/irb-amendment.yaml#questions[protocol-date]: eda019637beb
   clinical/irb-amendment.yaml#questions[protocol-mentions-ai]: c571a7a3cd4b
   clinical/irb-amendment.yaml#questions[tool-match]: 9eae6cb602c1
   clinical/irb-amendment.yaml#questions[tool-specificity]: 57021e463dd6
   clinical/irb-amendment.yaml#sample_language.consent_form_additions: 2ac3880d8f4e
   clinical/irb-amendment.yaml#sample_language.protocol_amendment: ccbad12e373c
-  clinical/irb-amendment.yaml#sample_language.submission_checklist: 3dc2a4287aab
+  clinical/irb-amendment.yaml#sample_language.submission_checklist: 65b922c6a042
   dmp-templates/README.txt: 3afdab38805b
   explainers.yaml#explainers.overhead-and-direct-costs: 0cade98be46b
   explainers.yaml#explainers.paying-less-to-wait: 3fdd55043b2d
