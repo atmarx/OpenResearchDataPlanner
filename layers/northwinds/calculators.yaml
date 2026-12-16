@@ -20,9 +20,7 @@ calculator_config:
       - Input tokens are usually cheaper than output
       - Batch processing (about half price) suits work where nobody is waiting on the answer
       - Prompt caching saves 50-90% on repeated content (e.g., system prompts, few-shot examples)
-      - >-
-        Reasoning models use hidden 'thinking tokens' billed as output—actual costs may be 2-5×
-        visible tokens
+      - A pilot run of 50-100 requests tells you your real token counts, thinking included; budget from that
       - DeepSeek charges half price off-peak; peak is 01:00–04:00 and 06:00–10:00 UTC, Mon–Fri
       - 'StratusQuo AI: check the institutional agreement for negotiated rates'
       - Prices change frequently - verify with IT before finalizing grants

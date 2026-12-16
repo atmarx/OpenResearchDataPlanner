@@ -377,127 +377,79 @@ calculator_config:
       and approval. Other endpoints — DeepSeek especially (foreign-hosted,
       not BAA-eligible) — must never receive PHI.
 
-    # Prices checked 2026-12-04 against each provider's own pricing page
-    # (OpenAI, Anthropic, Google AI Studio, DeepSeek), standard pay-as-you-go
-    # tier, USD per million tokens. On the 1st of each month,
+    # Prices checked against each provider's own pricing page (OpenAI,
+    # Anthropic, Google AI Studio, DeepSeek), standard pay-as-you-go tier, USD
+    # per million tokens.  prices_checked is the date for the list as a whole;
+    # a model with its own `checked` was confirmed later than that.  The
+    # calculator shows both, so keep them true.  On the 1st of each month,
     # `node scripts/llm-price-check.mjs` lists what moved; confirm each change
-    # on the provider's page before it goes here, and keep the date in
-    # LLMApiCalculator.vue's pricing note in step with this one.
+    # on the provider's page before it goes here, then move the date.
     # Azure Global Standard = OpenAI direct; Data Zone +10% (+20% GPT-6.x in EU).
     # No academic discount on per-token pricing; check institutional agreements.
+    #
+    # The list is current models only: the newest of each line a provider
+    # still sells, plus the cheapest.  Older generations, preview models and
+    # invitation-only models are left out on purpose; a researcher budgeting a
+    # grant should be choosing between these.
     #
     # Model fields: label (the select value), api_id (the provider's model ID;
     # processing_tiers below key on it), provider, input/output_per_million,
     # context_window (only where the provider states it), description.
-    # Optional: status — deprecated (selectable, shows `shutdown`), preview,
-    # limited (with disabled: true: shown grayed out, not selectable);
-    # price_note — a price that is about to change or isn't settled;
-    # standard_only — offer no processing options (none are sourced for it).
+    # Optional:
+    #   long_context: { over, input, output } — requests with more than `over`
+    #     input tokens bill at these rates for the WHOLE request (OpenAI's 272K
+    #     rule, Haiku's 100K).  The calculator applies it.
+    #   checked — "YYYY-MM-DD", when this row was confirmed, if after prices_checked
+    #   status — deprecated (selectable, shows `shutdown`), preview, limited
+    #     (with disabled: true: shown grayed out, not selectable)
+    #   price_note — a price that is about to change or isn't settled
+    #   standard_only — offer no processing options (none are sourced for it)
+    prices_checked: "2026-12-04"
     models:
       # OpenAI (also via Azure AI Foundry; Global Standard bills the same rates)
-      - label: "GPT-6.2 Astra"
-        api_id: "gpt-6.2-astra"
+      - label: "GPT-6.3 Astra"
+        api_id: "gpt-6.3-astra"
         provider: "OpenAI"
         input_per_million: 8.00
         output_per_million: 40.00
+        long_context: { over: 272000, input: 16.00, output: 60.00 }
         context_window: 1050000
-        description: "Current flagship. Requests with over 272K input tokens bill at $16 / $60 for the whole request"
+        checked: "2026-12-16"
+        description: "OpenAI's flagship"
       - label: "GPT-6.2 Sol"
         api_id: "gpt-6.2-sol"
         provider: "OpenAI"
         input_per_million: 2.00
         output_per_million: 10.00
+        long_context: { over: 272000, input: 4.00, output: 15.00 }
         context_window: 1050000
-        description: "Over 272K input tokens: $4 / $15 for the whole request"
+        description: "Mid-price"
       - label: "GPT-6.1 Terra"
         api_id: "gpt-6.1-terra"
         provider: "OpenAI"
         input_per_million: 1.00
         output_per_million: 5.00
+        long_context: { over: 272000, input: 2.00, output: 7.50 }
         context_window: 1050000
-        description: "Over 272K input tokens: $2 / $7.50 for the whole request"
+        description: "Lower-cost"
       - label: "GPT-6 Luna"
         api_id: "gpt-6-luna"
         provider: "OpenAI"
         input_per_million: 0.10
         output_per_million: 0.50
+        long_context: { over: 272000, input: 0.20, output: 0.75 }
         context_window: 1050000
-        description: "Cheapest GPT-6 model. Over 272K input tokens: $0.20 / $0.75"
-      - label: "GPT-6 Astra"
-        api_id: "gpt-6-astra"
-        provider: "OpenAI"
-        input_per_million: 10.00
-        output_per_million: 50.00
-        description: "Earlier Astra, still sold; GPT-6.2 Astra costs less. Over 272K input tokens: $20 / $75"
-      - label: "GPT-6.1 Sol"
-        api_id: "gpt-6.1-sol"
-        provider: "OpenAI"
-        input_per_million: 2.00
-        output_per_million: 10.00
-        description: "Earlier Sol, still sold. Over 272K input tokens: $4 / $15"
-      - label: "GPT-6 Sol"
-        api_id: "gpt-6-sol"
-        provider: "OpenAI"
-        input_per_million: 2.00
-        output_per_million: 10.00
-        description: "Earlier Sol, still sold. Over 272K input tokens: $4 / $15"
-      - label: "GPT-5.6 Sol"
-        api_id: "gpt-5.6-sol"
-        provider: "OpenAI"
-        input_per_million: 5.00
-        output_per_million: 30.00
-        context_window: 1050000
-        description: "Over 272K input tokens: $10 / $45 for the whole request"
-      - label: "GPT-5.6 Terra"
-        api_id: "gpt-5.6-terra"
-        provider: "OpenAI"
-        input_per_million: 2.00
-        output_per_million: 12.00
-        description: "Over 272K input tokens: $4 / $18 for the whole request"
-      - label: "GPT-5.6 Luna"
-        api_id: "gpt-5.6-luna"
-        provider: "OpenAI"
-        input_per_million: 0.20
-        output_per_million: 1.20
-        description: "Over 272K input tokens: $0.40 / $1.80 for the whole request"
-      - label: "GPT-5.5"
-        api_id: "gpt-5.5"
-        provider: "OpenAI"
-        input_per_million: 5.00
-        output_per_million: 30.00
-        context_window: 1050000
-        description: "Over 272K input tokens: $10 / $45 for the whole request"
-      - label: "GPT-5.5 Pro"
-        api_id: "gpt-5.5-pro"
-        provider: "OpenAI"
-        input_per_million: 30.00
-        output_per_million: 180.00
-        context_window: 1050000
-        description: "Premium reasoning tier. No cached-input discount"
-      - label: "GPT-5.4 Mini"
-        api_id: "gpt-5.4-mini"
-        provider: "OpenAI"
-        input_per_million: 0.75
-        output_per_million: 4.50
-        context_window: 400000
-        description: "272K max input"
-      - label: "GPT-5.4 Nano"
-        api_id: "gpt-5.4-nano"
-        provider: "OpenAI"
-        input_per_million: 0.20
-        output_per_million: 1.25
-        context_window: 400000
-        description: "OpenAI names GPT-6 Luna as its replacement"
-        status: "deprecated"
-        shutdown: "2027-04-01"
+        description: "Cheapest OpenAI model"
 
-      # OpenAI specialized models (pricing page "Specialized models" table)
-      - label: "GPT-6.2 Astra Healthcare"
-        api_id: "gpt-6.2-astra-healthcare"
+      # OpenAI Healthcare configurations (pricing page "Healthcare model configurations")
+      - label: "GPT-6.3 Astra Healthcare"
+        api_id: "gpt-6.3-astra-healthcare"
         provider: "OpenAI"
         input_per_million: 8.00
         output_per_million: 40.00
-        description: "GPT-6.2 Astra with OpenAI's clinical harness (web search over a dedicated index of medical sources). Responses API only. It doesn't change where PHI can go: see the PHI notice above"
+        long_context: { over: 272000, input: 16.00, output: 60.00 }
+        checked: "2026-12-16"
+        description: "GPT-6.3 Astra with OpenAI's clinical harness (web search over a dedicated index of medical sources). Responses API only. It doesn't change where PHI can go: see the PHI notice above"
         price_note: "Promotional price, available at least through 2026-12-31. OpenAI hasn't published the price after that."
         standard_only: true
       - label: "GPT-6.2 Sol Healthcare"
@@ -505,58 +457,10 @@ calculator_config:
         provider: "OpenAI"
         input_per_million: 2.00
         output_per_million: 10.00
+        long_context: { over: 272000, input: 4.00, output: 15.00 }
+        checked: "2026-12-16"
         description: "GPT-6.2 Sol with OpenAI's clinical harness (web search over a dedicated index of medical sources). Responses API only. It doesn't change where PHI can go: see the PHI notice above"
         price_note: "Promotional price, available at least through 2026-12-31. OpenAI hasn't published the price after that."
-        standard_only: true
-      - label: "GPT-6 Astra Healthcare"
-        api_id: "gpt-6-astra-healthcare"
-        provider: "OpenAI"
-        input_per_million: 10.00
-        output_per_million: 50.00
-        description: "GPT-6 Astra with OpenAI's clinical harness (web search over a dedicated index of medical sources). Responses API only. It doesn't change where PHI can go: see the PHI notice above"
-        price_note: "Promotional price, available at least through 2026-12-31. OpenAI hasn't published the price after that."
-        standard_only: true
-      - label: "GPT-6.1 Sol Healthcare"
-        api_id: "gpt-6.1-sol-healthcare"
-        provider: "OpenAI"
-        input_per_million: 2.00
-        output_per_million: 10.00
-        description: "GPT-6.1 Sol with OpenAI's clinical harness (web search over a dedicated index of medical sources). Responses API only. It doesn't change where PHI can go: see the PHI notice above"
-        price_note: "Promotional price, available at least through 2026-12-31. OpenAI hasn't published the price after that."
-        standard_only: true
-      - label: "GPT-6.2 Astra Law"
-        api_id: "gpt-6.2-astra-law"
-        provider: "OpenAI"
-        input_per_million: 8.00
-        output_per_million: 40.00
-        description: "GPT-6.2 Astra configured for legal work. Responses API only"
-        price_note: "Promotional price, available at least through 2026-12-31. OpenAI hasn't published the price after that."
-        standard_only: true
-      - label: "GPT-6 Astra Law"
-        api_id: "gpt-6-astra-law"
-        provider: "OpenAI"
-        input_per_million: 10.00
-        output_per_million: 50.00
-        description: "GPT-6 Astra configured for legal work. Responses API only"
-        price_note: "Promotional price, available at least through 2026-12-31. OpenAI hasn't published the price after that."
-        standard_only: true
-      - label: "GPT-6 Rosalind"
-        api_id: "gpt-6-rosalind"
-        provider: "OpenAI"
-        input_per_million: 10.00
-        output_per_million: 50.00
-        description: "Built for life-sciences research. Trusted access only: organisations approved for Rosalind Research"
-        disabled: true
-        status: "limited"
-        standard_only: true
-      - label: "GPT-6 Cyber"
-        api_id: "gpt-6-cyber"
-        provider: "OpenAI"
-        input_per_million: 20.00
-        output_per_million: 100.00
-        description: "Trusted access only (OpenAI's Daybreak program). Over 272K input tokens: $40 / $150 for the whole request"
-        disabled: true
-        status: "limited"
         standard_only: true
 
       # Anthropic
@@ -567,29 +471,6 @@ calculator_config:
         output_per_million: 40.00
         context_window: 1000000
         description: "Anthropic's most capable widely released model. No long-context surcharge"
-      - label: "Claude Mythos 5.2"
-        api_id: "claude-mythos-5-2"
-        provider: "Anthropic"
-        input_per_million: 8.00
-        output_per_million: 40.00
-        context_window: 1000000
-        description: "Only for organisations verified through Anthropic's verification programs (e.g. the Cyber Verification Program)"
-        disabled: true
-        status: "limited"
-      - label: "Claude Fable 5.1"
-        api_id: "claude-fable-5-1"
-        provider: "Anthropic"
-        input_per_million: 10.00
-        output_per_million: 50.00
-        context_window: 1000000
-        description: "Earlier Fable, still sold"
-      - label: "Claude Fable 5"
-        api_id: "claude-fable-5"
-        provider: "Anthropic"
-        input_per_million: 10.00
-        output_per_million: 50.00
-        context_window: 1000000
-        description: "Earlier Fable, still sold"
       - label: "Claude Opus 5.5"
         api_id: "claude-opus-5-5"
         provider: "Anthropic"
@@ -597,78 +478,21 @@ calculator_config:
         output_per_million: 20.00
         context_window: 1000000
         description: "No long-context surcharge"
-      - label: "Claude Opus 5"
-        api_id: "claude-opus-5"
-        provider: "Anthropic"
-        input_per_million: 5.00
-        output_per_million: 25.00
-        context_window: 1000000
-        description: "Earlier Opus, still sold"
-      - label: "Claude Opus 4.8"
-        api_id: "claude-opus-4-8"
-        provider: "Anthropic"
-        input_per_million: 5.00
-        output_per_million: 25.00
-        context_window: 1000000
-        description: "Earlier Opus, still sold"
-      # Opus 4.7 / 4.6: active, but no API ID was confirmed at source, so no
-      # api_id (they only get provider-wide processing options).
-      - label: "Claude Opus 4.7"
-        provider: "Anthropic"
-        input_per_million: 5.00
-        output_per_million: 25.00
-        context_window: 1000000
-        description: "Earlier Opus, still sold"
-      - label: "Claude Opus 4.6"
-        provider: "Anthropic"
-        input_per_million: 5.00
-        output_per_million: 25.00
-        context_window: 1000000
-        description: "Earlier Opus, still sold"
-      - label: "Claude Opus 4.5"
-        api_id: "claude-opus-4-5-20251101"
-        provider: "Anthropic"
-        input_per_million: 5.00
-        output_per_million: 25.00
-        context_window: 200000
-        description: "Deprecated 2026-11-23"
-        status: "deprecated"
-        shutdown: "2027-01-22"
       - label: "Claude Sonnet 5.5"
         api_id: "claude-sonnet-5-5"
         provider: "Anthropic"
         input_per_million: 2.00
         output_per_million: 10.00
         context_window: 1000000
-        description: "No long-context surcharge"
-      - label: "Claude Sonnet 5"
-        api_id: "claude-sonnet-5"
-        provider: "Anthropic"
-        input_per_million: 2.00
-        output_per_million: 10.00
-        context_window: 1000000
-        description: "Earlier Sonnet, still sold"
-      - label: "Claude Sonnet 4.6"
-        api_id: "claude-sonnet-4-6"
-        provider: "Anthropic"
-        input_per_million: 3.00
-        output_per_million: 15.00
-        context_window: 1000000
-        description: "Earlier Sonnet, still sold"
+        description: "Mid-price. No long-context surcharge"
       - label: "Claude Haiku 5.5"
         api_id: "claude-haiku-5-5"
         provider: "Anthropic"
         input_per_million: 0.10
         output_per_million: 0.50
+        long_context: { over: 100000, input: 0.50, output: 2.50 }
         context_window: 1000000
-        description: "Prompts over 100K tokens bill at $0.50 / $2.50 for the whole request"
-      - label: "Claude Haiku 4.5"
-        api_id: "claude-haiku-4-5-20251001"
-        provider: "Anthropic"
-        input_per_million: 1.00
-        output_per_million: 5.00
-        context_window: 200000
-        description: "Earlier Haiku, still sold"
+        description: "Cheapest Anthropic model"
 
       # Google (Gemini API)
       - label: "Gemini 4 Carbon"
@@ -677,7 +501,7 @@ calculator_config:
         input_per_million: 4.00
         output_per_million: 20.00
         context_window: 1048576
-        description: "No free tier"
+        description: "Google's most capable. No free tier"
       - label: "Gemini 4 Neon"
         api_id: "gemini-4-neon"
         provider: "Google"
@@ -692,44 +516,12 @@ calculator_config:
         output_per_million: 7.50
         context_window: 1048576
         description: "Has a free tier, which may use your data to improve Google's products"
-      - label: "Gemini 3.8 Flash"
-        api_id: "gemini-3.8-flash"
-        provider: "Google"
-        input_per_million: 1.50
-        output_per_million: 7.50
-        context_window: 1048576
-        description: "Previous-generation Flash"
-        price_note: "Price from 2027-01-01 (until then $0.75 / $3.75)."
-      - label: "Gemini 3.6 Flash"
-        api_id: "gemini-3.6-flash"
-        provider: "Google"
-        input_per_million: 1.50
-        output_per_million: 7.50
-        context_window: 1048576
-        description: "Previous generation"
-        price_note: "Price from 2027-01-01 (until then $0.75 / $3.75)."
       - label: "Gemini 3.5 Flash-Lite"
         api_id: "gemini-3.5-flash-lite"
         provider: "Google"
         input_per_million: 0.30
         output_per_million: 2.50
-        description: "Low-cost option"
-      - label: "Gemini 3.1 Pro Preview"
-        api_id: "gemini-3.1-pro-preview"
-        provider: "Google"
-        input_per_million: 2.00
-        output_per_million: 12.00
-        context_window: 1048576
-        description: "Preview, no shutdown date announced. Prompts over 200K tokens bill at $4 / $18"
-        status: "preview"
-      - label: "Gemini 3 Flash Preview"
-        api_id: "gemini-3-flash-preview"
-        provider: "Google"
-        input_per_million: 0.50
-        output_per_million: 3.00
-        context_window: 1048576
-        description: "Preview, labelled legacy; Google recommends Gemini 3.6 Flash instead. Audio input is $1.00"
-        status: "preview"
+        description: "Cheapest Google model"
 
       # DeepSeek (standard = peak rate; off-peak is a processing option)
       - label: "DeepSeek V4-Pro"
@@ -764,20 +556,18 @@ calculator_config:
           label: "Background (2-hour window)"
           multiplier: 0.7
           waits: true
-          models: ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"]
+          models: ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"]
           note: "30% off; the work runs within a 2-hour window"
         - id: background-8h
           label: "Background (8-hour window)"
           multiplier: 0.6
           waits: true
-          models: ["gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"]
+          models: ["gpt-6.3-astra", "gpt-6.2-sol", "gpt-6.1-terra", "gpt-6-luna"]
           note: "40% off; the work runs within an 8-hour window"
         - id: fast
           label: "Fast"
           multiplier: 2.0
-          model_multipliers:
-            "gpt-5.5": 2.5
-          note: "About 2x (2.5x on GPT-5.5) for faster responses"
+          note: "About 2x for faster responses"
       Anthropic:
         - id: batch
           label: "Batch"
@@ -843,10 +633,33 @@ calculator_config:
         avg_output_tokens: 0
         description: "Enter your own token estimates"
 
-    # Time period options for budgeting
-    time_periods:
-      - label: "Per request"
+    # Reasoning models think before they answer, and every provider here
+    # bills those hidden "thinking" tokens as output.  How much they think
+    # depends on the model, the task and the effort setting, and no provider
+    # publishes a ratio, so these are planning multiples of the visible
+    # output, not sourced figures.  Moderate is the default because a
+    # budget should err high.  Measure a pilot run and enter your own number
+    # when you can.
+    thinking_levels:
+      - id: none
+        label: "None (reasoning off, or a model that doesn't reason)"
+        multiplier: 0
+      - id: light
+        label: "Light (about 1x the visible answer)"
         multiplier: 1
+      - id: moderate
+        label: "Moderate (about 2x)"
+        multiplier: 2
+        default: true
+      - id: heavy
+        label: "Heavy (about 4x)"
+        multiplier: 4
+      - id: custom
+        label: "My own number, from a pilot run"
+
+    # Time period options for the "per day" workload.  (The "fixed job"
+    # workload is a total number of requests and doesn't use these.)
+    time_periods:
       - label: "Daily"
         multiplier: 1
       - label: "Weekly"
@@ -867,7 +680,7 @@ calculator_config:
       - "Input tokens are usually cheaper than output"
       - "Batch processing (about half price) suits work where nobody is waiting on the answer"
       - "Prompt caching saves 50-90% on repeated content (e.g., system prompts, few-shot examples)"
-      - "Reasoning models use hidden 'thinking tokens' billed as output—actual costs may be 2-5× visible tokens"
+      - "A pilot run of 50-100 requests tells you your real token counts, thinking included: budget from that"
       - "DeepSeek charges half price off-peak; peak is 01:00–04:00 and 06:00–10:00 UTC, Mon–Fri"
       - "Institutionally contracted AI services may have negotiated rates: check the agreement"
       - "Prices change frequently - verify with IT before finalizing grants"

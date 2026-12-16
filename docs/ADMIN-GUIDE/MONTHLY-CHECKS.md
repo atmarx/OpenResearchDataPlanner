@@ -6,6 +6,8 @@ Some of what ORDP tells people goes stale without anyone touching the code: an A
 
 Compares the model list in `config/calculators.yaml` against BenchLM's public pricing file, and lists prices that differ, models we list that BenchLM doesn't, and new models from the providers we cover.
 
+BenchLM is only the tripwire.  Confirm every change on the provider's own pricing page before it goes into `calculators.yaml`.  Once the whole list is confirmed, move `prices_checked` to that day.  The calculator shows that date to researchers.  A row confirmed on a different day gets its own `checked` date.  The list holds current models only, so when a provider ships a new generation, the one it replaces comes out.
+
 ```bash
 node scripts/llm-price-check.mjs --prev LAST-MONTH.json --save THIS-MONTH.json
 ```
