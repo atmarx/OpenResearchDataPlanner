@@ -2,8 +2,8 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: d7fa769
-reviewed_at: '2026-12-15'
+base_commit: cb8d6a6
+reviewed_at: '2026-12-16'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
   acronyms.yaml#acronyms[archive]: d96017aeff93
@@ -57,7 +57,7 @@ units:
   acronyms.yaml#annotation_config.skip_elements: 1d49805de515
   acronyms.yaml#annotation_config.tooltip_delay: 983bd614bb5a
   acronyms.yaml#annotation_config.word_boundary: b5bea41b6c62
-  ai-guidance/catalog.yaml#sections[clinical]: c08a043d9ffc
+  ai-guidance/catalog.yaml#sections[clinical]: bcd40bc1248f
   ai-guidance/catalog.yaml#sections[phase-1]: c1b50dfc1388
   ai-guidance/catalog.yaml#sections[phase-2]: 923a6aa0e9b6
   ai-guidance/catalog.yaml#sections[phase-3]: 9ba4f743f413
@@ -186,7 +186,7 @@ units:
   clinical/irb-amendment.yaml#sample_language.protocol_amendment: ccbad12e373c
   clinical/irb-amendment.yaml#sample_language.submission_checklist: 65b922c6a042
   dmp-templates/README.txt: 3afdab38805b
-  explainers.yaml#explainers.overhead-and-direct-costs: 0cade98be46b
+  explainers.yaml#explainers.overhead-and-direct-costs: 8539fda78ebd
   explainers.yaml#explainers.paying-less-to-wait: 3fdd55043b2d
   export-templates/slate-export.md.hbs: c16fd26aacfa
   help-videos.yaml#calculators[compute-calculator-intro]: 52f0fdcaf49c
@@ -322,6 +322,7 @@ units:
   meta.yaml#indirect_costs.sponsor_rates: 52d17fc0ad2d
   meta.yaml#institution.footer_logo: 74234e98afe7
   meta.yaml#institution.logo: 74234e98afe7
+  meta.yaml#institution.logo_dark: 74234e98afe7
   meta.yaml#institution.name: 0ea8269d6c9c
   meta.yaml#institution.short_name: 0ea8269d6c9c
   meta.yaml#last_updated: b6bc126c7974
