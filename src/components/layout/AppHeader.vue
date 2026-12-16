@@ -8,6 +8,7 @@
 // progress.  It's the plan's action, so it now sits on the Plan menu's lead
 // card (and the same card in the phone menu).
 import { useConfigStore } from '@/stores/configStore'
+import { usePreferencesStore } from '@/stores/preferencesStore'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import BackgroundPickerModal from '@/components/layout/BackgroundPickerModal.vue'
 import DisplaySettings from '@/components/layout/DisplaySettings.vue'
@@ -16,6 +17,7 @@ import MobileNavSheet from '@/components/layout/nav/MobileNavSheet.vue'
 import { Settings, Menu, X } from 'lucide-vue-next'
 
 const configStore = useConfigStore()
+const preferencesStore = usePreferencesStore()
 
 // Shrink-on-scroll with HYSTERESIS. A single threshold is a feedback trap: the
 // header collapses when scrollY crosses it, which shortens the document and
@@ -86,12 +88,10 @@ onUnmounted(() => {
 const institutionName = computed(() =>
   configStore.config?.meta?.institution?.name || 'Research Institution'
 )
-const institutionLogo = computed(() =>
-  configStore.config?.meta?.institution?.logo
-)
-const institutionLogoDark = computed(() =>
-  configStore.config?.meta?.institution?.logo_dark
-)
+const headerLogo = computed(() => {
+  const inst = configStore.config?.meta?.institution
+  return (preferencesStore.darkMode && inst?.logo_dark) || inst?.logo || null
+})
 const siteTitle = computed(() =>
   configStore.config?.meta?.site?.title || 'Research Data Planner'
 )
@@ -126,19 +126,13 @@ function openBackgroundPicker() {
           :aria-label="`${siteTitle}, ${institutionName} — home`"
         >
           <!-- A logo with a dark wordmark vanishes on the dark theme; a school
-               can supply institution.logo_dark and the header swaps to it. -->
+               can supply institution.logo_dark and the header uses it there.
+               One <img> with a computed src, so only one file is fetched. -->
           <img
-            v-if="institutionLogo"
-            :src="institutionLogo"
+            v-if="headerLogo"
+            :src="headerLogo"
             :alt="institutionName"
             class="w-auto flex-none transition-[height] duration-200"
-            :class="[isScrolled ? 'h-9 lg:h-10' : 'h-9 sm:h-11 lg:h-14', institutionLogoDark ? 'dark:hidden' : '']"
-          />
-          <img
-            v-if="institutionLogo && institutionLogoDark"
-            :src="institutionLogoDark"
-            :alt="institutionName"
-            class="hidden w-auto flex-none transition-[height] duration-200 dark:block"
             :class="isScrolled ? 'h-9 lg:h-10' : 'h-9 sm:h-11 lg:h-14'"
           />
           <span v-else class="text-sm text-text-muted flex-none">{{ institutionName }}</span>
