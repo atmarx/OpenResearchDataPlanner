@@ -2,7 +2,7 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: c19b09f
+base_commit: 347c5eb
 reviewed_at: '2026-12-16'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
@@ -189,7 +189,7 @@ units:
   dmp-templates/README.txt: 3afdab38805b
   explainers.yaml#explainers.overhead-and-direct-costs: 8539fda78ebd
   explainers.yaml#explainers.paying-less-to-wait: 3fdd55043b2d
-  export-templates/slate-export.md.hbs: c16fd26aacfa
+  export-templates/slate-export.md.hbs: 5c90e54f5bfd
   help-videos.yaml#calculators[compute-calculator-intro]: 52f0fdcaf49c
   help-videos.yaml#calculators[compute-genomics]: 2f8a75dc6bf5
   help-videos.yaml#calculators[compute-simulation]: 2124143dc981
@@ -331,6 +331,10 @@ units:
   meta.yaml#schema_version: a51162aeeb05
   meta.yaml#site.tagline: e8610f2ff275
   meta.yaml#site.title: 5711dd52ff53
+  meta.yaml#starting_point.action: c7879cc278c0
+  meta.yaml#starting_point.heading: 866a48d91cd3
+  meta.yaml#starting_point.long: a6b1c2c45c8d
+  meta.yaml#starting_point.short: 3fb6fc890003
   meta.yaml#version: 3d657c1e8fbc
   navigation.yaml#navigation.groups[ai]: c906f1210e36
   navigation.yaml#navigation.groups[browse]: 49e1465dbcea
