@@ -155,6 +155,8 @@ review: enforce      # audit (the default) | enforce | off
 
 For other pipelines, `npm run review:upstream -- --check` exits non-zero while anything needs a decision, and `--check=all` while anything at all is unrecorded.
 
+The review queue only notices changes to the base.  Guidance can also go stale on its own when a regulation or publisher policy changes.  For the AI guides, the build also warns when a guide's `reviewed` date is old.  Set those dates in your layer once you've checked the guides against your own policy; see [MONTHLY-CHECKS.md](./MONTHLY-CHECKS.md#stale-ai-guides-built-into-npm-run-buildconfig).
+
 ---
 
 ## Reviewing an update
