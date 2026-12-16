@@ -2,7 +2,7 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: cb8d6a6
+base_commit: c19b09f
 reviewed_at: '2026-12-16'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
@@ -57,10 +57,11 @@ units:
   acronyms.yaml#annotation_config.skip_elements: 1d49805de515
   acronyms.yaml#annotation_config.tooltip_delay: 983bd614bb5a
   acronyms.yaml#annotation_config.word_boundary: b5bea41b6c62
-  ai-guidance/catalog.yaml#sections[clinical]: bcd40bc1248f
-  ai-guidance/catalog.yaml#sections[phase-1]: c1b50dfc1388
-  ai-guidance/catalog.yaml#sections[phase-2]: 923a6aa0e9b6
-  ai-guidance/catalog.yaml#sections[phase-3]: 9ba4f743f413
+  ai-guidance/catalog.yaml#review_window_months: e7f6c011776e
+  ai-guidance/catalog.yaml#sections[clinical]: 6df796e8a09d
+  ai-guidance/catalog.yaml#sections[phase-1]: 4877efec6857
+  ai-guidance/catalog.yaml#sections[phase-2]: c11e54b62fa1
+  ai-guidance/catalog.yaml#sections[phase-3]: 35476a539c6b
   ai-guidance/stakes-assessment.yaml#critical_warning.content: 13e3173b10be
   ai-guidance/stakes-assessment.yaml#critical_warning.title: db176acea8a8
   ai-guidance/stakes-assessment.yaml#institutional.escalation_guidance: e20cc698f625
