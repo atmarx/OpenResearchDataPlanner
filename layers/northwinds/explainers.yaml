@@ -1,0 +1,17 @@
+# layers/northwinds/explainers.yaml
+# Northwinds' worked numbers for the overhead explainer.  The base table is
+# qualitative; these rows put Northwinds' approved storage rate in it
+# ($48/TB/yr research storage, 100 GB baseline allocation).  `rows` has no
+# identity, so this list replaces the base rows whole.
+
+explainers:
+  overhead-and-direct-costs:
+    table:
+      caption: "Who pays what — a 50 TB project"
+      rows:
+        - ["The commons", "100 GB baseline, network, backup, building, admin", "Institution (via F&A)", "Free to you"]
+        - ["Your increment", "50 TB dedicated, compliant research storage", "Your grant (direct cost)", "$2,400/yr — our cost"]
+        - ["Market alternative", "the same 50 TB on compliant cloud", "You, retail", "~$7,500/yr"]
+      footnote: >-
+        You pay ~32% of market for the part that's yours alone — and only that
+        part. The commons is already free to you.

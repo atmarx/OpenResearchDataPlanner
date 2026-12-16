@@ -22,6 +22,8 @@
 #   guides[].id             route segment (see above)
 #   guides[].title          card and menu title
 #   guides[].question       the one-line blurb: the question the guide answers
+#   guides[].description    optional second line: what the guide contains (shown
+#                           on a section's own page, e.g. /ai/clinical)
 #   guides[].icon           an icon name from the list in src/lib/navigation.js
 #   guides[].color          card accent: amber blue purple green indigo red
 #                           orange slate cyan violet teal rose yellow emerald
@@ -139,15 +141,18 @@ sections:
       - id: hipaa-deident
         title: "HIPAA De-identification"
         question: "Is your health data truly de-identified?"
+        description: "Official 18-identifier Safe Harbor checklist and Expert Determination guidance"
         icon: shield-check
         color: blue
       - id: irb-amendment
         title: "IRB Amendment Guide"
         question: "How do you amend your protocol for AI use?"
+        description: "Decision tree + sample protocol language and consent form templates"
         icon: users
         color: purple
       - id: clinical-validation
         title: "Clinical Validation"
         question: "Is your AI ready for clinical deployment?"
+        description: "Validation checklist drawn from FDA's GMLP principles and AI reporting standards"
         icon: file-check
         color: green

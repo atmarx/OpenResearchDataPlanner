@@ -3,6 +3,7 @@ institution:
   name: "Your University"
   short_name: "Your University"
   logo: null          # e.g. "/custom/logo-horizontal.png" (header)
+  logo_dark: null     # optional: a light-wordmark version the header uses on the dark theme
   footer_logo: null   # e.g. "/custom/crest.png" (footer)
 
 site:

@@ -89,6 +89,9 @@ const institutionName = computed(() =>
 const institutionLogo = computed(() =>
   configStore.config?.meta?.institution?.logo
 )
+const institutionLogoDark = computed(() =>
+  configStore.config?.meta?.institution?.logo_dark
+)
 const siteTitle = computed(() =>
   configStore.config?.meta?.site?.title || 'Research Data Planner'
 )
@@ -122,11 +125,20 @@ function openBackgroundPicker() {
           class="flex min-w-0 items-center gap-2 sm:gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           :aria-label="`${siteTitle}, ${institutionName} — home`"
         >
+          <!-- A logo with a dark wordmark vanishes on the dark theme; a school
+               can supply institution.logo_dark and the header swaps to it. -->
           <img
             v-if="institutionLogo"
             :src="institutionLogo"
             :alt="institutionName"
             class="w-auto flex-none transition-[height] duration-200"
+            :class="[isScrolled ? 'h-9 lg:h-10' : 'h-9 sm:h-11 lg:h-14', institutionLogoDark ? 'dark:hidden' : '']"
+          />
+          <img
+            v-if="institutionLogo && institutionLogoDark"
+            :src="institutionLogoDark"
+            :alt="institutionName"
+            class="hidden w-auto flex-none transition-[height] duration-200 dark:block"
             :class="isScrolled ? 'h-9 lg:h-10' : 'h-9 sm:h-11 lg:h-14'"
           />
           <span v-else class="text-sm text-text-muted flex-none">{{ institutionName }}</span>

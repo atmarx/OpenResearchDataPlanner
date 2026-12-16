@@ -4,11 +4,11 @@ import { useRouter } from 'vue-router'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useConfigStore } from '@/stores/configStore'
 import { useAiGuidanceStore } from '../stores/aiGuidanceStore'
+import { catalogSections, guideRoute, guideStoreKey } from '@/lib/navigation'
+import { navIcon } from '@/components/layout/nav/icons'
 import {
   ShieldCheck,
   ShieldAlert,
-  Users,
-  FileCheck,
   BookOpen,
   Database,
   ArrowRight,
@@ -22,36 +22,20 @@ const sessionStore = useSessionStore()
 const configStore = useConfigStore()
 const aiStore = useAiGuidanceStore()
 
-// Clinical applets
-const clinicalApplets = [
-  {
-    id: 'hipaa-deident',
-    title: 'HIPAA De-identification',
-    question: 'Is your health data truly de-identified?',
-    priority: 'P0',
-    icon: ShieldCheck,
-    color: 'blue',
-    description: 'Official 18-identifier Safe Harbor checklist and Expert Determination guidance'
-  },
-  {
-    id: 'irb-amendment',
-    title: 'IRB Amendment Guide',
-    question: 'How do I amend my protocol for AI use?',
-    priority: 'P1',
-    icon: Users,
-    color: 'purple',
-    description: 'Decision tree + sample protocol language and consent form templates'
-  },
-  {
-    id: 'clinical-validation',
-    title: 'Clinical Validation Checklist',
-    question: 'Is my AI ready for clinical deployment?',
-    priority: 'P1',
-    icon: FileCheck,
-    color: 'green',
-    description: 'Validation checklist drawn from FDA\'s GMLP principles and AI reporting standards'
-  }
-]
+// The clinical guides come from the catalog (config/ai-guidance/catalog.yaml,
+// the section whose path is "clinical") — the same list the header menu and
+// the homepage door read, so a school retitles or drops a guide in one place.
+const clinicalSection = computed(() =>
+  catalogSections(configStore.config).find(s => s.path === 'clinical') || null
+)
+const clinicalApplets = computed(() =>
+  (clinicalSection.value?.guides || []).map(g => ({
+    ...g,
+    icon: navIcon(g.icon) || ShieldCheck,
+    to: guideRoute(clinicalSection.value, g),
+    storeKey: guideStoreKey(clinicalSection.value, g)
+  }))
+)
 
 // Get tier context
 const tierConfig = computed(() => {
@@ -64,14 +48,12 @@ const hasClinicalContext = computed(() => {
   return sessionStore.tier === 'l3-high' || aiStore.allFlags.includes('hipaa')
 })
 
-// Count completed. `id` here is the route segment under /ai/clinical/; the
-// store key is the applet's APPLET_ID, assumed to be `clinical-` + that id.
-const completedCount = computed(() => {
-  return clinicalApplets.filter(a => aiStore.isAppletComplete(`clinical-${a.id}`)).length
-})
+const completedCount = computed(() =>
+  clinicalApplets.value.filter(a => aiStore.isAppletComplete(a.storeKey)).length
+)
 
-function goToApplet(appletId) {
-  router.push(`/ai/clinical/${appletId}`)
+function goToApplet(applet) {
+  router.push(applet.to)
 }
 
 function backToGeneralGuidance() {
@@ -184,25 +166,18 @@ function getColorClasses(color) {
           <button
             v-for="applet in clinicalApplets"
             :key="applet.id"
-            @click="goToApplet(applet.id)"
+            @click="goToApplet(applet)"
             class="relative p-4 rounded-lg border text-left transition-all hover:shadow-md group"
             :class="[
               getColorClasses(applet.color),
               'hover:scale-[1.02]'
             ]"
           >
-            <!-- Priority badge -->
-            <div class="absolute top-2 right-2 flex items-center gap-1">
-              <span
-                class="px-2 py-0.5 text-xs rounded-full font-medium bg-surface-alt text-text-secondary"
-              >
-                {{ applet.priority }}
-              </span>
-              <CheckCircle
-                v-if="aiStore.isAppletComplete(`clinical-${applet.id}`)"
-                class="w-4 h-4 text-green-500"
-              />
-            </div>
+            <CheckCircle
+              v-if="aiStore.isAppletComplete(applet.storeKey)"
+              class="absolute top-2 right-2 w-4 h-4 text-green-500"
+              aria-label="Completed"
+            />
 
             <!-- Icon -->
             <component
@@ -221,7 +196,7 @@ function getColorClasses(color) {
             </p>
 
             <!-- Description -->
-            <p class="text-xs text-text-muted">
+            <p v-if="applet.description" class="text-xs text-text-muted">
               {{ applet.description }}
             </p>
 

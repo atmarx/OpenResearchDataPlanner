@@ -125,6 +125,7 @@ institution:
   name: "Northwinds University"
   short_name: "Northwinds"
   logo: "/images/northwinds_horizontal.png"        # Header logo (path under public/)
+  logo_dark: "/images/northwinds_horizontal_dark.png"  # Optional: header logo for the dark theme (light wordmark)
   footer_logo: "/images/northwinds_logo.png"       # Crest shown in the footer
 
 site:
