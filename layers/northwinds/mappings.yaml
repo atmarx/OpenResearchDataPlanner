@@ -700,7 +700,7 @@ mappings:
     approval_contact: "research-security@northwinds.edu"
     notes: |
       Secure enclaves are provisioned through consultation.
-      Allow 4-8 weeks lead time for setup.
+      Allow 3-6 weeks lead time for setup.
     dmp_template: null
     compliance:
       frameworks: [cui, nist_800_171, itar, ear]
@@ -710,7 +710,7 @@ mappings:
         - "Export Control Awareness"
         - "NIST 800-171 Security Controls"
         - "Secure Enclave Operating Procedures"
-      timeline: "4-8 weeks (full security assessment and build-out)"
+      timeline: "3-6 weeks (full security assessment and build-out)"
       audit_logging: true
       encryption: both
       contact: "research-security@northwinds.edu"

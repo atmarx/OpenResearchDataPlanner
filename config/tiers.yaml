@@ -102,11 +102,10 @@ tiers:
     types_of_data:
       - "Controlled Unclassified Information (CUI)"
       - "Export-controlled data (EAR/ITAR)"
-      - "Classified research"
       - "Data requiring NIST 800-171 compliance"
       - "Select Agent research data"
     examples:
-      - "Classified research"
+      - "Export-controlled research (EAR/ITAR)"
       - "Defense contractor projects"
       - "Controlled Unclassified Information (CUI)"
     requirements:

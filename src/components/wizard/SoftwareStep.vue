@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
+import { softwareTierCheck } from '@/lib/softwareTiers'
 import {
   Check,
   CheckCircle,
@@ -180,8 +181,28 @@ function isSoftwareSelected(slug) {
   return sessionStore.selectedSoftwareSlugs.includes(slug)
 }
 
+// Tier limits (software.yaml tier_restrictions): blocked software can't be
+// added, and if the tier changed after it was added it stays removable.
+const currentTier = computed(() => configStore.tiersBySlug[sessionStore.selectedTier])
+
+function tierBlock(software) {
+  const check = softwareTierCheck(software, sessionStore.selectedTier, configStore.tiers)
+  return check.allowed ? null : check
+}
+
+function tierBlockText(software) {
+  const block = tierBlock(software)
+  if (!block) return ''
+  const tierName = currentTier.value?.name || 'this tier'
+  // The tier name says it plainly; the catalog's own notes stay in the tooltip.
+  return block.reason === 'above_max'
+    ? `Not approved for ${tierName} data.`
+    : `Only for projects above ${tierName}.`
+}
+
 // Toggle software selection
 function toggleSoftware(software) {
+  if (tierBlock(software) && !isSoftwareSelected(software.slug)) return
   sessionStore.toggleSoftware(software.slug, selectedPlatforms.value)
 }
 
@@ -356,7 +377,7 @@ function clearFilters() {
               isSoftwareSelected(software.slug)
                 ? 'border-primary bg-primary/10'
                 : 'border-border bg-surface',
-              !isAvailableOnSelectedPlatforms(software) && 'opacity-60'
+              (!isAvailableOnSelectedPlatforms(software) || tierBlock(software)) && 'opacity-60'
             ]"
           >
             <!-- Card content -->
@@ -402,13 +423,14 @@ function clearFilters() {
                   <!-- Select button -->
                   <button
                     @click="toggleSoftware(software)"
-                    class="w-7 h-7 rounded-full border-2 flex items-center justify-center transition-colors"
+                    :disabled="!!tierBlock(software) && !isSoftwareSelected(software.slug)"
+                    class="w-7 h-7 rounded-full border-2 flex items-center justify-center transition-colors disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border-strong disabled:hover:text-text-muted"
                     :class="[
                       isSoftwareSelected(software.slug)
                         ? 'bg-primary border-primary text-on-primary'
                         : 'border-border-strong text-text-muted hover:border-primary hover:text-primary'
                     ]"
-                    :aria-label="isSoftwareSelected(software.slug) ? 'Remove' : 'Add'"
+                    :aria-label="isSoftwareSelected(software.slug) ? `Remove ${software.name}` : tierBlock(software) ? `${software.name} isn't available at this tier` : `Add ${software.name}`"
                   >
                     <Check v-if="isSoftwareSelected(software.slug)" class="w-4 h-4" />
                     <span v-else class="text-lg leading-none">+</span>
@@ -419,6 +441,16 @@ function clearFilters() {
               <!-- Description -->
               <p class="text-sm mt-2 line-clamp-2 text-text-secondary">
                 {{ software.description }}
+              </p>
+
+              <!-- Tier limit -->
+              <p
+                v-if="tierBlock(software)"
+                :title="tierBlock(software).notes || undefined"
+                class="flex items-start gap-1.5 text-xs mt-2 text-red-700 dark:text-red-300"
+              >
+                <AlertCircle class="w-3.5 h-3.5 mt-px flex-shrink-0" aria-hidden="true" />
+                <span>{{ tierBlockText(software) }}</span>
               </p>
 
               <!-- Platform availability pills -->

@@ -14,8 +14,9 @@
 #
 # Tier Restrictions (software-level default, platform can override):
 #   tier_restrictions:
-#     min_tier: "L3" | null    # null = no floor (can use on any tier)
-#     max_tier: "L2" | null    # null = no ceiling (can use on any tier)
+#     min_tier: "L3" | null    # tier slug or short name; null = no floor
+#     max_tier: "L2" | null    # tier slug or short name; null = no ceiling.
+#                              # The wizard blocks adding software outside these limits.
 #     notes: "Not certified for restricted data environments"
 #
 #   availability:

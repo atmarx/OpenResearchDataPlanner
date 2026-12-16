@@ -14,6 +14,12 @@ const tier = computed(() =>
   configStore.tiersBySlug[sessionStore.selectedTier]
 )
 
+// Lead time comes from tier-workflow.yaml, the same number help.yaml and the
+// user guide quote, so the wizard can't drift from them.
+const leadTime = computed(() =>
+  configStore.config?.tier_workflow?.workflows?.[sessionStore.selectedTier]?.typical_time || ''
+)
+
 const consultationEmail = computed(() =>
   tier.value?.consultation_contact ||
   configStore.config?.meta?.contact?.security
@@ -156,8 +162,8 @@ const fallbackContact = computed(() => {
         </div>
       </div>
 
-      <p class="text-sm mb-8 text-text-muted">
-        Please allow 4-8 weeks lead time for secure enclave provisioning.
+      <p v-if="leadTime" class="text-sm mb-8 text-text-muted">
+        Please allow {{ leadTime }} lead time for secure enclave provisioning.
       </p>
 
       <!-- Back button -->
