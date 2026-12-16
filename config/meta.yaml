@@ -128,6 +128,25 @@ cost_disclaimer:
     rates especially. We work to keep them current, and any on-platform price
     changes are announced in advance, so you will have time to plan.
 
+# What every output says about itself.  The planner drafts; a person decides.
+# This wording appears wherever the planner hands a researcher something —
+# the homepage, the results page, the slate, the export window, and at the top
+# of every file it writes (budget, plan summary, DMP).  tests/startingPoint.test.js
+# fails if an output surface stops carrying it.
+#   heading  the results-page panel's title
+#   short    the one-liner (homepage, slate, export window)
+#   long     the fuller version (results page, top of exported files)
+#   action   label for the consultation button (uses contact.consultation_url)
+starting_point:
+  heading: "Next: talk it through with your research IT support"
+  short: "A starting point for the conversation with your research IT support, not a finished plan."
+  long: >-
+    This is a first draft to bring to your research IT support, not a finished
+    plan.  They will check that it fits your project, catch what a form can't,
+    and work out the details with you before anything goes into a proposal or
+    gets set up.
+  action: "Schedule a conversation"
+
 # Indirect costs / F&A (Facilities & Administration)
 # Used to calculate fully-loaded costs for grant proposals
 indirect_costs:

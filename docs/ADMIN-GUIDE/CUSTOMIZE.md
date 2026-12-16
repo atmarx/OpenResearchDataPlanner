@@ -177,6 +177,18 @@ links:
 # against. null hides the "read the full guide" links.
 governance_corpus_url: "https://rcd.northwinds.edu"
 
+# What every output says about itself: a draft to take to research IT
+# support, not a finished plan.  Shown on the homepage, results page, slate,
+# export window, and at the top of every exported file.  Name your own
+# support office here ("your research IT support" → "Research Computing").
+starting_point:
+  heading: "Next: talk it through with your research IT support"
+  short: "A starting point for the conversation with your research IT support, not a finished plan."
+  long: >-
+    This is a first draft to bring to your research IT support, not a finished
+    plan.  They will check that it fits your project, ...
+  action: "Schedule a conversation"   # button label; links to contact.consultation_url
+
 # Shown wherever dollar figures appear (slate, results, exports)
 cost_disclaimer:
   short: "Planning estimate, not a quote — prices are subject to change."

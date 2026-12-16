@@ -1,4 +1,5 @@
 import Handlebars from '@/lib/handlebars'
+import { startingPointMarkdown } from '@/lib/startingPoint'
 import { useSlateStore } from '@/stores/slateStore'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
@@ -84,7 +85,9 @@ export function useExport() {
       software: slateStore.slate.software,
       totals: buildTotals(slateStore, configStore),
       contact: contact || slateStore.slate.contact,
-      institution: configStore.config?.meta?.institution
+      institution: configStore.config?.meta?.institution,
+      // Opens every exported file: a draft for discussion, not a finished plan.
+      startingPoint: startingPointMarkdown(configStore.config)
     }
   }
 
@@ -161,7 +164,8 @@ export function useExport() {
    * Generate basic markdown if template is missing
    */
   function generateFallbackMarkdown(context) {
-    let md = `# Research Computing Request: ${context.projectName}\n\n`
+    let md = `# Research Computing Plan (draft): ${context.projectName}\n\n`
+    md += `${context.startingPoint}\n\n`
     md += `**Exported:** ${new Date(context.exportedAt).toLocaleDateString()}\n\n`
 
     if (context.contact) {

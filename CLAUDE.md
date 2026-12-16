@@ -72,6 +72,7 @@ When making implementation choices, prefer approaches that:
 - **No backend for researcher UI**: Fully client-side, localStorage persistence (V1.x)
 - **Feedback API**: Lightweight Node.js service (`services/feedback-api/`) for collecting user feedback
 - **Config-driven**: All institution content in YAML config files
+- **Outputs start a conversation**: everything the planner hands a researcher (results page, slate, exports, DMP text) says it is a draft to take to their research IT support, never a finished plan.  Wording is `meta.starting_point`, rendered by `StartingPointNote.vue` / `src/lib/startingPoint.js`; `tests/startingPoint.test.js` fails if an output surface drops it — add a new output, add it to that test
 - **Base + layer**: `config/` is the generic base; a school's changes live in `layers/<name>/` (only what differs), merged at build — map keys merge, list entries merge by identity (slug/id/term, service@tier for mappings), `_remove`/`_replace` directives.  Active layer: `ORDP_LAYER`, else `.ordp-layer`, else `northwinds`.  See `docs/ADMIN-GUIDE/LAYERS.md`
 - **Write the base generically**: no Northwinds (or its fictional vendors) in `config/` — that's the Northwinds layer's job.  `tests/layers.test.js` enforces it.  Base contacts use `example.edu`
 - **YAML → JSON build step**: Config files (base + layer) compile to `public/config.json`

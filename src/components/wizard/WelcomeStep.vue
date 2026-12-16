@@ -1,4 +1,5 @@
 <script setup>
+import StartingPointNote from '@/components/StartingPointNote.vue'
 // The home page: the same three doors as the header (Plan / AI in Research /
 // Browse), drawn from the same config/navigation.yaml, with the same lead-card
 // state.  Each door says what it's for and offers one clear next step, so an
@@ -49,6 +50,11 @@ function follow(door) {
         <p class="text-lg text-text-secondary">
           {{ configStore.config?.meta?.site?.tagline || 'Plan your data infrastructure and budget for grant proposals' }}
         </p>
+        <!-- Set the expectation before anyone starts: what comes out of here
+             opens a conversation with IT support; it isn't the last word. -->
+        <div class="mt-3 flex justify-center">
+          <StartingPointNote />
+        </div>
       </div>
 
       <div class="grid gap-5 lg:grid-cols-3 items-start">

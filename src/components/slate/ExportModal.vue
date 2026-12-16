@@ -1,4 +1,5 @@
 <script setup>
+import StartingPointNote from '@/components/StartingPointNote.vue'
 import { ref, computed } from 'vue'
 import { useExport } from '@/composables/useExport'
 import { X, Download, FileJson, FileText, ChevronDown, User } from 'lucide-vue-next'
@@ -90,6 +91,8 @@ function handleClose() {
 
         <!-- Content -->
         <div class="p-5 space-y-5">
+          <!-- What the file is for: opening the conversation with IT support -->
+          <StartingPointNote />
           <!-- Project Name -->
           <div>
             <label

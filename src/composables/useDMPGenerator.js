@@ -1,4 +1,5 @@
 import { computed } from 'vue'
+import { startingPointMarkdown } from '@/lib/startingPoint'
 import Handlebars from '@/lib/handlebars'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
@@ -164,6 +165,10 @@ export function useDMPGenerator() {
 
     // Header
     sections.push(`# Data Management Plan`)
+    sections.push('')
+    // Says what this document is before anything else does: a draft to take
+    // to research IT support, not text to paste into a proposal unread.
+    sections.push(startingPointMarkdown(configStore.config))
     sections.push('')
     sections.push(`**Project:** Research Data Infrastructure`)
     sections.push(`**Institution:** ${institution}`)

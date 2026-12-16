@@ -8,6 +8,7 @@ import { useWizard } from '@/composables/useWizard'
 import { ChevronUp, ChevronDown, ArrowRight, FileText, Trash2, Shield, MessageSquare } from 'lucide-vue-next'
 import ExportModal from './ExportModal.vue'
 import CostDisclaimer from '@/components/CostDisclaimer.vue'
+import StartingPointNote from '@/components/StartingPointNote.vue'
 import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
 
 const slateStore = useSlateStore()
@@ -492,6 +493,7 @@ function handleWipeSlate() {
 
         <!-- Estimate-not-a-quote disclaimer (config-driven, shown wherever costs appear) -->
         <CostDisclaimer variant="short" class="mt-3" />
+        <StartingPointNote class="mt-1.5" />
 
         <!-- JIT explainer nudge (config/explainers.yaml — jit.anchors: direct-charge) -->
         <div class="mt-1.5">

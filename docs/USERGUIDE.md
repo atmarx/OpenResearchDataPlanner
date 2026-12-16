@@ -304,10 +304,12 @@ Enter how much of each service you need:
 
 ### Step 8: Results
 
-View your complete plan:
+View your draft:
 - Budget estimate with costs
 - Draft DMP text (copy or download)
 - Next steps for your tier
+
+**This is where the conversation starts, not where it ends.**  The estimate and the DMP text are a first draft to take to your research IT support.  They will check that it fits your project and work out the details with you before anything goes into a proposal or gets set up.  The results page, the slate, and every file you export say so at the top.
 
 Your selections are automatically added to your slate.
 

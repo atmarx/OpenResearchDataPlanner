@@ -7,7 +7,9 @@ import { useWizard } from '@/composables/useWizard'
 import { useDMPGenerator } from '@/composables/useDMPGenerator'
 import { computeBudget, sessionPricingContext, sessionSoftwareLines } from '@/lib/pricing.js'
 import { useCountUp } from '@/composables/useCountUp'
-import { Download, FileText, RefreshCw, ExternalLink, CheckCircle, FileCode, Copy, Check } from 'lucide-vue-next'
+import { Download, FileText, RefreshCw, ExternalLink, FileCode, Copy, Check } from 'lucide-vue-next'
+import StartingPointNote from '@/components/StartingPointNote.vue'
+import { startingPointMarkdown } from '@/lib/startingPoint'
 import PageFeedback from '@/components/feedback/PageFeedback.vue'
 import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
 
@@ -107,7 +109,9 @@ function exportBudget() {
     ? `${gp.start_date} to ${gp.end_date} (${sessionStore.grantMonths} months)`
     : `${sessionStore.grantMonths} months (${(sessionStore.grantMonths / 12).toFixed(1)} years)`
   const lines = [
-    '# Research Data Budget Estimate',
+    '# Research Data Budget Estimate (draft)',
+    '',
+    startingPointMarkdown(configStore.config),
     '',
     `**Generated:** ${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`,
     `**Institution:** ${configStore.config?.meta?.institution?.name}`,
@@ -197,14 +201,18 @@ function startOver() {
         <h2
           class="text-2xl font-bold mb-2 flex items-center gap-2 text-text"
         >
-          <CheckCircle class="w-7 h-7 text-green-500" />
-          Your Estimate is Ready
+          <FileText class="w-7 h-7 text-primary" />
+          Your draft is ready to talk through
         </h2>
         <p class="text-text-secondary">
-          Review your cost estimates and data management plan below.
+          A draft cost estimate and data management plan, built from your answers.
         </p>
       </div>
     </div>
+
+    <!-- The message every output carries: this starts a conversation with
+         research IT support; it isn't the finished plan. -->
+    <StartingPointNote variant="panel" class="mb-6" />
 
     <!-- Tab navigation -->
     <div class="border-b mb-6 border-border">
@@ -444,7 +452,7 @@ function startOver() {
       <div class="rounded-lg p-4 mb-6 bg-surface-alt">
         <p class="text-sm text-text-secondary">
           <strong>Data Management Plan</strong> - This document describes how your research data will be stored,
-          protected, and retained. Copy or download this content to include in your grant proposal.
+          protected, and retained. It is a draft: review it with your research IT support and your grants office, then adapt it for your proposal.
         </p>
       </div>
 
