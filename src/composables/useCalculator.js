@@ -2,7 +2,7 @@ import { ref, computed, reactive, watch } from 'vue'
 import { useConfigStore } from '@/stores/configStore'
 import { useSlateStore } from '@/stores/slateStore'
 import { resolveCalculatorTarget } from '@/lib/calculatorTargets'
-import { llmCost, tiersForModel } from '@/lib/llmPricing'
+import { llmCost, llmLoad, tiersForModel } from '@/lib/llmPricing'
 
 /**
  * Simple debounce function
@@ -537,46 +537,54 @@ export function useCalculator(calculatorId) {
           return
         }
 
-        const inputTokens = inputs.input_tokens || 0
-        const outputTokens = inputs.output_tokens || 0
-        const requestsPerDay = inputs.requests_per_day || 1
-
-        // Get time period multiplier
-        const timePeriod = cfg.time_periods?.find(p => p.label === inputs.time_period)
-        let days = timePeriod?.multiplier || 1
-        if (days === 0) {
-          // multiplier: 0 is the calculators.yaml sentinel for "Grant period
-          // (custom)" — the user supplies the day count.
-          days = inputs.custom_days || 365
-        }
-
         // Standard rate is the budget figure, always (lib/llmPricing). A
         // chosen processing option is reported beside it, never budgeted.
-        const totalRequests = requestsPerDay * days
-        const load = { inputTokens, outputTokens, requests: totalRequests }
+        // Long-context rates and thinking tokens are part of Standard.
+        // llmLoad handles both workload modes (a daily rate over a period, or
+        // a fixed job of N requests; multiplier: 0 is the "Grant period
+        // (custom)" sentinel, which reads custom_days).
+        const load = llmLoad(inputs, cfg)
         const standard = llmCost(model, load)
-        const inputCost = standard.input
-        const outputCost = standard.output
         totalCost = standard.total
+        const money = (n) => `$${n.toFixed(2)}`
+
+        const rows = [
+          { label: 'Model', value: `${model.label} (${model.provider})` },
+          { label: 'Input tokens/request', value: load.inputTokens.toLocaleString() },
+          { label: 'Output tokens/request', value: load.outputTokens.toLocaleString() }
+        ]
+        if (load.thinkingTokens) {
+          rows.push({ label: 'Thinking tokens/request (billed as output)', value: load.thinkingTokens.toLocaleString() })
+        }
+        if (inputs.workload_mode === 'job') {
+          rows.push({ label: 'Requests (fixed job)', value: load.requests.toLocaleString() })
+        } else {
+          rows.push(
+            { label: 'Requests/day', value: (inputs.requests_per_day || 1).toLocaleString() },
+            { label: 'Time period', value: inputs.time_period || 'Daily' },
+            { label: 'Total requests', value: load.requests.toLocaleString() }
+          )
+        }
+        if (standard.longContext) {
+          rows.push({
+            label: 'Long-context rate',
+            value: `over ${model.long_context.over.toLocaleString()} input tokens, the whole request bills at ${money(standard.rates.input)} / ${money(standard.rates.output)} per M`
+          })
+        }
+        rows.push(
+          { label: 'Input cost', value: money(standard.input) },
+          { label: 'Output cost', value: money(standard.output) }
+        )
+        if (load.thinkingTokens) rows.push({ label: 'Thinking cost', value: money(standard.thinking) })
+        breakdown.value = rows
 
         const option = tiersForModel(model, cfg.processing_tiers)
           .find(t => t.id === inputs.processing_tier && t.id !== 'standard')
-
-        breakdown.value = [
-          { label: 'Model', value: `${model.label} (${model.provider})` },
-          { label: 'Input tokens/request', value: inputTokens.toLocaleString() },
-          { label: 'Output tokens/request', value: outputTokens.toLocaleString() },
-          { label: 'Requests/day', value: requestsPerDay.toLocaleString() },
-          { label: 'Time period', value: `${days} days` },
-          { label: 'Total requests', value: totalRequests.toLocaleString() },
-          { label: 'Input cost', value: `$${inputCost.toFixed(2)}` },
-          { label: 'Output cost', value: `$${outputCost.toFixed(2)}` }
-        ]
         if (option) {
           const alt = llmCost(model, load, option)
           breakdown.value.push({
             label: `With ${option.label}`,
-            value: `$${alt.total.toFixed(2)} (not budgeted — Standard is the budget figure)`
+            value: `${money(alt.total)} (not budgeted — Standard is the budget figure)`
           })
         }
         break

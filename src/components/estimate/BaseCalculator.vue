@@ -142,6 +142,11 @@ const showAsGB = computed(() => {
 const formattedResult = computed(() => {
   if (props.result === null) return '—'
 
+  // Dollars read as "$1,234.56", never "1234.6 $".
+  if (isCurrency.value) {
+    return `$${props.result.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+  }
+
   // For storage < 1 TB, show as GB. ×1024 because useCalculator's TB is binary
   // (bytes / 1024^4), so this stays consistent with its breakdown rows.
   if (showAsGB.value) {
@@ -161,7 +166,10 @@ const formattedResult = computed(() => {
 /**
  * Get the display unit (GB for small storage, otherwise original)
  */
+const isCurrency = computed(() => props.resultUnit === '$')
+
 const displayUnit = computed(() => {
+  if (isCurrency.value) return ''
   if (showAsGB.value) {
     return 'GB'
   }

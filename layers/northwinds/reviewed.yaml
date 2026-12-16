@@ -88,7 +88,7 @@ units:
   calculators.yaml#calculator_config.genomics: 3f48e8b1cda0
   calculators.yaml#calculator_config.genomics-pipelines: 35cb58d4a97d
   calculators.yaml#calculator_config.gpu-simulation: fc6aaed39ca5
-  calculators.yaml#calculator_config.llm-api-costs: c424547e464e
+  calculators.yaml#calculator_config.llm-api-costs: dc0b7a9dd969
   calculators.yaml#calculator_config.medical-imaging: 69077520ad0c
   calculators.yaml#calculator_config.microscopy: 92f1517afc31
   calculators.yaml#calculator_config.ml-inference: 07496a1cc71d

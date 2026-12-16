@@ -2,7 +2,10 @@ import { describe, it, expect, beforeAll } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 import yaml from 'js-yaml'
-import { tiersForModel, ratesFor, llmCost, STANDARD_TIER } from '../src/lib/llmPricing.js'
+import {
+  tiersForModel, ratesFor, llmCost, STANDARD_TIER, isLongContext, thinkingTokensFor,
+  defaultThinkingLevel, totalRequestsFor, llmLoad, compareModels
+} from '../src/lib/llmPricing.js'
 import { loadConfigYaml, reader } from './helpers/config.js'
 
 // Real calculators.yaml, so a price-sheet refresh that breaks the processing
@@ -25,12 +28,13 @@ describe('processing options are filtered by provider (and model)', () => {
   })
 
   it('OpenAI 6.x gets Batch, both background windows and Fast; no Flex or Ultrafast', () => {
-    expect(ids(byId['gpt-6.2-astra'])).toEqual(['standard', 'batch', 'background-2h', 'background-8h', 'fast'])
+    expect(ids(byId['gpt-6.3-astra'])).toEqual(['standard', 'batch', 'background-2h', 'background-8h', 'fast'])
   })
 
-  it('background windows stay on the four models OpenAI lists them for', () => {
-    expect(ids(byId['gpt-5.5'])).toEqual(['standard', 'batch', 'fast'])
-    expect(ids(byId['gpt-6-astra'])).not.toContain('background-2h')
+  it('background windows: every listed OpenAI model OpenAI names (6.3 Astra, 6.2 Sol, 6.1 Terra, 6 Luna)', () => {
+    for (const id of ['gpt-6.3-astra', 'gpt-6.2-sol', 'gpt-6.1-terra', 'gpt-6-luna']) {
+      expect(ids(byId[id]), id).toContain('background-8h')
+    }
   })
 
   it('Anthropic Fast mode only where a per-model price exists', () => {
@@ -62,7 +66,7 @@ describe('processing options are filtered by provider (and model)', () => {
 
 describe('multiplier math', () => {
   it('Batch halves both rates', () => {
-    expect(ratesFor(byId['gpt-6.2-astra'], tier(byId['gpt-6.2-astra'], 'batch'))).toEqual({ input: 4, output: 20 })
+    expect(ratesFor(byId['gpt-6.3-astra'], tier(byId['gpt-6.3-astra'], 'batch'))).toEqual({ input: 4, output: 20 })
   })
 
   it('background windows: 0.7x and 0.6x', () => {
@@ -75,9 +79,8 @@ describe('multiplier math', () => {
     expect(r8.output).toBeCloseTo(6, 9)
   })
 
-  it('OpenAI Fast is 2x, but 2.5x on gpt-5.5', () => {
-    expect(ratesFor(byId['gpt-6.2-astra'], tier(byId['gpt-6.2-astra'], 'fast'))).toEqual({ input: 16, output: 80 })
-    expect(ratesFor(byId['gpt-5.5'], tier(byId['gpt-5.5'], 'fast'))).toEqual({ input: 12.5, output: 75 })
+  it('OpenAI Fast is 2x', () => {
+    expect(ratesFor(byId['gpt-6.3-astra'], tier(byId['gpt-6.3-astra'], 'fast'))).toEqual({ input: 16, output: 80 })
   })
 
   it('Anthropic Fast uses its own per-model prices, not a multiple', () => {
@@ -104,32 +107,126 @@ describe('multiplier math', () => {
   })
 })
 
-describe('model list hygiene (2026-11-29 refresh)', () => {
-  it('no export-controlled or withdrawn flags; discontinued models gone', () => {
-    const labels = cfg.models.map(m => m.label)
-    expect(cfg.models.some(m => m.status === 'export-controlled')).toBe(false)
-    for (const gone of ['DeepSeek R1', 'DeepSeek V3', 'Gemini 3.5 Flash', 'Gemini 3.5 Pro']) {
-      expect(labels).not.toContain(gone)
+describe('long-context rates', () => {
+  const astra = () => byId['gpt-6.3-astra'] // $8 / $40; over 272K: $16 / $60
+
+  it('apply to the whole request once input passes the threshold', () => {
+    expect(isLongContext(astra(), 272000)).toBe(false)
+    expect(isLongContext(astra(), 272001)).toBe(true)
+    expect(ratesFor(astra(), STANDARD_TIER, 300000)).toEqual({ input: 16, output: 60 })
+    const c = llmCost(astra(), { inputTokens: 300000, outputTokens: 1000, requests: 10 })
+    expect(c.longContext).toBe(true)
+    expect(c.input).toBeCloseTo(3 * 16, 9)        // 3M in x $16
+    expect(c.output).toBeCloseTo(0.01 * 60, 9)    // 10K out x $60
+  })
+
+  it('processing multipliers scale the long-context rate', () => {
+    expect(ratesFor(astra(), tier(astra(), 'batch'), 300000)).toEqual({ input: 8, output: 30 })
+  })
+
+  it('Haiku 5.5 switches at 100K', () => {
+    expect(ratesFor(byId['claude-haiku-5-5'], STANDARD_TIER, 100001)).toEqual({ input: 0.5, output: 2.5 })
+  })
+
+  it('every long_context block is complete and costs more than the base rate', () => {
+    for (const m of cfg.models.filter(x => x.long_context)) {
+      const lc = m.long_context
+      expect(lc.over > 0 && lc.input > m.input_per_million && lc.output > m.output_per_million, m.label).toBe(true)
+    }
+  })
+})
+
+describe('thinking tokens', () => {
+  it('a level is a multiple of the visible output; custom is the user\'s number', () => {
+    const levels = cfg.thinking_levels
+    expect(thinkingTokensFor(levels, 'none', 500)).toBe(0)
+    expect(thinkingTokensFor(levels, 'moderate', 500)).toBe(1000)
+    expect(thinkingTokensFor(levels, 'heavy', 500)).toBe(2000)
+    expect(thinkingTokensFor(levels, 'custom', 500, 1234)).toBe(1234)
+  })
+
+  it('Moderate is the default, and an unknown level falls back to it', () => {
+    expect(defaultThinkingLevel(cfg.thinking_levels)).toBe('moderate')
+    expect(thinkingTokensFor(cfg.thinking_levels, undefined, 500)).toBe(1000)
+  })
+
+  it('bill at the output rate', () => {
+    const m = byId['claude-sonnet-5-5'] // $2 / $10
+    const c = llmCost(m, { inputTokens: 1000, outputTokens: 500, thinkingTokens: 1000, requests: 1000 })
+    expect(c.thinking).toBeCloseTo(10, 9) // 1M thinking x $10
+    expect(c.total).toBeCloseTo(2 + 5 + 10, 9)
+  })
+})
+
+describe('workload', () => {
+  it('a fixed job is its total; a daily rate multiplies by the period', () => {
+    expect(totalRequestsFor({ workload_mode: 'job', total_requests: 50000 }, cfg.time_periods)).toBe(50000)
+    expect(totalRequestsFor({ workload_mode: 'rate', requests_per_day: 10, time_period: 'Monthly' }, cfg.time_periods)).toBe(300)
+    expect(totalRequestsFor({ requests_per_day: 10, time_period: 'Grant period (custom)', custom_days: 730 }, cfg.time_periods)).toBe(7300)
+  })
+
+  it('llmLoad gathers tokens, thinking and requests from the inputs', () => {
+    const load = llmLoad({ input_tokens: 1000, output_tokens: 500, thinking_level: 'light', workload_mode: 'job', total_requests: 20 }, cfg)
+    expect(load).toEqual({ inputTokens: 1000, outputTokens: 500, thinkingTokens: 500, requests: 20 })
+  })
+
+  it('no "Per request" period: it read as one day', () => {
+    expect(cfg.time_periods.map(p => p.label)).not.toContain('Per request')
+  })
+})
+
+describe('compare panel', () => {
+  const load = { inputTokens: 1000, outputTokens: 500, thinkingTokens: 1000, requests: 10000 }
+
+  it('prices every selectable model, cheapest Standard first', () => {
+    const rows = compareModels(cfg.models, cfg.processing_tiers, load)
+    expect(rows.length).toBe(cfg.models.filter(m => !m.disabled).length)
+    for (let i = 1; i < rows.length; i++) expect(rows[i].standard).toBeGreaterThanOrEqual(rows[i - 1].standard)
+  })
+
+  it('a model\'s row matches llmCost, and "if it can wait" is its cheapest waiting option', () => {
+    const rows = compareModels(cfg.models, cfg.processing_tiers, load)
+    const astra = rows.find(r => r.model.api_id === 'gpt-6.3-astra')
+    expect(astra.standard).toBeCloseTo(llmCost(byId['gpt-6.3-astra'], load).total, 9)
+    expect(astra.cheapestWait.tier.id).toBe('batch') // 0.5x beats background's 0.6x
+    const healthcare = rows.find(r => r.model.api_id === 'gpt-6.3-astra-healthcare')
+    expect(healthcare.cheapestWait).toBeNull() // standard_only
+  })
+})
+
+describe('model list', () => {
+  it('current models only: older generations, previews and invitation-only models are out', () => {
+    for (const gone of [
+      'gpt-6.2-astra', 'gpt-6-astra', 'gpt-5.5', 'gpt-5.4-nano', 'gpt-6-rosalind', 'gpt-6-cyber',
+      'gpt-6.2-astra-law', 'claude-mythos-5-2', 'claude-opus-4-8', 'claude-haiku-4-5-20251001',
+      'gemini-3.1-pro-preview', 'gemini-4-argon'
+    ]) {
+      expect(byId[gone], gone).toBeUndefined()
+    }
+    expect(cfg.models.length).toBeLessThanOrEqual(20)
+  })
+
+  it('every model has an api_id and a provider that has options or is fine with Standard', () => {
+    for (const m of cfg.models) {
+      expect(m.api_id, m.label).toBeTruthy()
+      expect(m.provider, m.label).toBeTruthy()
     }
   })
 
-  it('GPT-5.6 Sol and Fable 5 are selectable', () => {
-    expect(byId['gpt-5.6-sol'].disabled).toBeFalsy()
-    expect(byId['claude-fable-5'].disabled).toBeFalsy()
+  it('prices_checked and per-model checked dates are real dates, never in the future', () => {
+    const today = new Date().toISOString().slice(0, 10)
+    expect(cfg.prices_checked).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    for (const d of [cfg.prices_checked, ...cfg.models.map(m => m.checked).filter(Boolean)]) {
+      expect(d).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      expect(d <= today, d).toBe(true)
+      expect(d >= cfg.prices_checked, d).toBe(true)
+    }
   })
 
-  it('deprecated models carry a shutdown date; Mythos is shown but disabled', () => {
+  it('deprecated models carry a shutdown date', () => {
     for (const m of cfg.models.filter(x => x.status === 'deprecated')) {
       expect(m.shutdown, m.label).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     }
-    expect(byId['claude-mythos-5-2'].disabled).toBe(true)
-    expect(byId['claude-mythos-5-2'].status).toBe('limited')
-  })
-
-  it('12-04 addendum: Sol settled, Carbon unchanged; Argon pulled at its 2026-12-15 shutdown', () => {
-    expect(byId['gpt-5.6-sol'].price_note).toBeUndefined()
-    expect(byId['gemini-4-carbon'].price_note).toBeUndefined()
-    expect(byId['gemini-4-argon']).toBeUndefined()
   })
 
   it('no model is listed past its shutdown date', () => {
@@ -140,32 +237,17 @@ describe('model list hygiene (2026-11-29 refresh)', () => {
     }
   })
 
-  it('OpenAI specialized models: Healthcare and Law selectable at base price, Rosalind and Cyber disabled', () => {
+  it('Healthcare configurations: base price and long-context rate, promo note, Standard only', () => {
     for (const [cfgId, base] of [
-      ['gpt-6.2-astra-healthcare', 'gpt-6.2-astra'], ['gpt-6.2-sol-healthcare', 'gpt-6.2-sol'],
-      ['gpt-6-astra-healthcare', 'gpt-6-astra'], ['gpt-6.1-sol-healthcare', 'gpt-6.1-sol'],
-      ['gpt-6.2-astra-law', 'gpt-6.2-astra'], ['gpt-6-astra-law', 'gpt-6-astra']
+      ['gpt-6.3-astra-healthcare', 'gpt-6.3-astra'], ['gpt-6.2-sol-healthcare', 'gpt-6.2-sol']
     ]) {
       const m = byId[cfgId]
-      expect(m.disabled, cfgId).toBeFalsy()
       expect(m.input_per_million, cfgId).toBe(byId[base].input_per_million)
       expect(m.output_per_million, cfgId).toBe(byId[base].output_per_million)
+      expect(m.long_context, cfgId).toEqual(byId[base].long_context)
       expect(m.price_note, cfgId).toMatch(/2026-12-31/)
+      expect(ids(m), cfgId).toEqual(['standard'])
     }
-    for (const id of ['gpt-6-rosalind', 'gpt-6-cyber']) {
-      expect(byId[id].disabled, id).toBe(true)
-      expect(byId[id].status, id).toBe('limited')
-    }
-  })
-
-  it('standard_only models get Standard and nothing else', () => {
-    const only = cfg.models.filter(m => m.standard_only)
-    expect(only.length).toBeGreaterThan(0)
-    for (const m of only) {
-      expect(tiersForModel(m, cfg.processing_tiers).map(t => t.id), m.label).toEqual(['standard'])
-    }
-    // the base model still gets its options
-    expect(tiersForModel(byId['gpt-6.2-astra'], cfg.processing_tiers).length).toBeGreaterThan(1)
   })
 
   it('no Ultrafast: it is never recommended, so it is never offered', () => {
@@ -175,7 +257,7 @@ describe('model list hygiene (2026-11-29 refresh)', () => {
   it('labels and api_ids are unique', () => {
     const labels = cfg.models.map(m => m.label)
     expect(new Set(labels).size).toBe(labels.length)
-    const apiIds = cfg.models.filter(m => m.api_id).map(m => m.api_id)
+    const apiIds = cfg.models.map(m => m.api_id)
     expect(new Set(apiIds).size).toBe(apiIds.length)
   })
 })

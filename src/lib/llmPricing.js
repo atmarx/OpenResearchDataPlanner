@@ -1,26 +1,32 @@
 /**
- * LLM API pricing: per-token cost and processing options (Batch, Flex, Fast,
- * off-peak, ...). Pure, so tests run it against the real calculators.yaml.
+ * LLM API pricing: per-token cost, long-context rates, thinking tokens, and
+ * processing options (Batch, Flex, Fast, off-peak, ...). Pure, so tests run it
+ * against the real calculators.yaml.
  *
  * Standard is always the budget figure — this planner budgets at the rate you
  * can defend (see the "Could this cost less if it waited?" explainer). Other
  * options are shown as what the same workload WOULD cost, never budgeted.
  *
  * Config (calculators.yaml → llm-api-costs):
- *   models[]: { label, api_id, provider, input_per_million, output_per_million, ... }
+ *   models[]: { label, api_id, provider, input_per_million, output_per_million,
+ *               long_context?: { over, input, output }, ... }
+ *     long_context — a request with more than `over` input tokens bills at
+ *                    these rates for the whole request (OpenAI's 272K rule)
  *   processing_tiers: { <Provider>: [ { id, label, multiplier?, model_multipliers?,
  *                                       prices?, models?, waits?, note? } ] }
- *     multiplier         — scales Standard input and output rates
- *     model_multipliers  — per-api_id override of multiplier (gpt-5.5 Fast is 2.5x)
+ *     multiplier         — scales the model's rates (long-context ones included)
+ *     model_multipliers  — per-api_id override of multiplier
  *     prices             — per-api_id absolute { input, output } rates (Anthropic
  *                          Fast is priced per model, not as a multiple)
  *     models             — api_ids the option exists for; omitted = every model
  *                          of that provider
  *     waits              — true for options where the work waits (Batch, Flex,
  *                          off-peak); drives the "nobody's waiting" hint
+ *   thinking_levels: [ { id, label, multiplier?, default? } ] — hidden reasoning
+ *     tokens as a multiple of the visible output; id "custom" takes a number
  *   A model with standard_only: true gets Standard and nothing else — for
- *   models whose processing options no source covers (OpenAI's specialized
- *   Healthcare / Law / Rosalind / Cyber models).
+ *   models whose processing options no source covers (OpenAI's Healthcare
+ *   configurations).
  */
 
 export const STANDARD_TIER = Object.freeze({
@@ -47,9 +53,21 @@ export function tiersForModel(model, processingTiers = {}) {
   return [STANDARD_TIER, ...offered]
 }
 
-/** Per-million input/output rates for a model under a processing option. */
-export function ratesFor(model, tier = STANDARD_TIER) {
-  const base = { input: model.input_per_million, output: model.output_per_million }
+/** Is a request with this many input tokens billed at the long-context rate? */
+export function isLongContext(model, inputTokens = 0) {
+  const lc = model?.long_context
+  return !!lc && inputTokens > lc.over
+}
+
+/**
+ * Per-million input/output rates for a model under a processing option.
+ * `inputTokens` (per request) picks the long-context rate where one applies.
+ */
+export function ratesFor(model, tier = STANDARD_TIER, inputTokens = 0) {
+  const long = isLongContext(model, inputTokens)
+  const base = long
+    ? { input: model.long_context.input, output: model.long_context.output }
+    : { input: model.input_per_million, output: model.output_per_million }
   if (!tier || tier.id === 'standard') return base
   const priced = tier.prices?.[model.api_id]
   if (priced) return { input: priced.input, output: priced.output }
@@ -58,14 +76,86 @@ export function ratesFor(model, tier = STANDARD_TIER) {
 }
 
 /**
+ * Hidden thinking tokens per request: the chosen level's multiple of the
+ * visible output, or the user's own number for "custom".
+ */
+export function thinkingTokensFor(levels = [], levelId, outputTokens = 0, customTokens = 0) {
+  if (levelId === 'custom') return Math.max(0, Number(customTokens) || 0)
+  const level = levels.find(l => l.id === levelId) || levels.find(l => l.default)
+  return Math.round((level?.multiplier || 0) * outputTokens)
+}
+
+/** The level a fresh calculator starts on (the one marked default). */
+export function defaultThinkingLevel(levels = []) {
+  return (levels.find(l => l.default) || levels[0])?.id || 'none'
+}
+
+/**
  * Dollar cost of a workload.
  * @param {object} model
- * @param {{ inputTokens: number, outputTokens: number, requests: number }} load
+ * @param {{ inputTokens, outputTokens, thinkingTokens?, requests }} load - tokens per request
  * @param {object} [tier] - defaults to Standard
+ * Thinking tokens bill at the output rate.
  */
-export function llmCost(model, { inputTokens = 0, outputTokens = 0, requests = 0 }, tier = STANDARD_TIER) {
-  const r = ratesFor(model, tier)
+export function llmCost(model, { inputTokens = 0, outputTokens = 0, thinkingTokens = 0, requests = 0 }, tier = STANDARD_TIER) {
+  const r = ratesFor(model, tier, inputTokens)
   const input = (inputTokens * requests / 1e6) * r.input
   const output = (outputTokens * requests / 1e6) * r.output
-  return { input, output, total: input + output, rates: r }
+  const thinking = (thinkingTokens * requests / 1e6) * r.output
+  return {
+    input,
+    output,
+    thinking,
+    total: input + output + thinking,
+    rates: r,
+    longContext: isLongContext(model, inputTokens)
+  }
+}
+
+/**
+ * The same workload priced on every selectable model, cheapest Standard first.
+ * Each row: { model, standard, cheapestWait: { tier, total } | null }.
+ * cheapestWait is the lowest-cost option where the work waits (Batch, Flex,
+ * off-peak, background), shown for comparison only.
+ */
+export function compareModels(models = [], processingTiers = {}, load) {
+  return models
+    .filter(m => !m.disabled)
+    .map(model => {
+      const standard = llmCost(model, load).total
+      let cheapestWait = null
+      for (const tier of tiersForModel(model, processingTiers)) {
+        if (!tier.waits) continue
+        const total = llmCost(model, load, tier).total
+        if (!cheapestWait || total < cheapestWait.total) cheapestWait = { tier, total }
+      }
+      return { model, standard, cheapestWait }
+    })
+    .sort((a, b) => a.standard - b.standard)
+}
+
+/** Total requests for the workload: a fixed job, or a daily rate over a period. */
+export function totalRequestsFor(inputs, timePeriods = []) {
+  if (inputs.workload_mode === 'job') return Math.max(0, Number(inputs.total_requests) || 0)
+  const period = timePeriods.find(p => p.label === inputs.time_period)
+  let days = period?.multiplier || 1
+  if (period?.multiplier === 0) days = inputs.custom_days || 365
+  return (inputs.requests_per_day || 1) * days
+}
+
+/**
+ * The workload the calculator's inputs describe, per request plus the total
+ * request count: { inputTokens, outputTokens, thinkingTokens, requests }.
+ * useCalculator budgets from it and the compare panel prices it on every model,
+ * so the two can't disagree.
+ */
+export function llmLoad(inputs, cfg = {}) {
+  const inputTokens = inputs.input_tokens || 0
+  const outputTokens = inputs.output_tokens || 0
+  return {
+    inputTokens,
+    outputTokens,
+    thinkingTokens: thinkingTokensFor(cfg.thinking_levels, inputs.thinking_level, outputTokens, inputs.thinking_tokens),
+    requests: totalRequestsFor(inputs, cfg.time_periods)
+  }
 }
