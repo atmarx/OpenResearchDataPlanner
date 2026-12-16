@@ -410,7 +410,7 @@ This is the researcher-side export emitted by `exportJSON()` in
   `last_reviewed_by` / `review_status` — all snake_case.
 
 **Key changes from v1.1:**
-- `schema_version` bumped to `1.2`
+- `schema_version` bumped to `1.2` (now `1.3`: adds `classification_flags`, `grant_period`, `retention`)
 - Flat `project_name` replaces `request.id` — no auto-generated IDs (the
   workbench derives a local id by slugifying `project_name` + `exported_at`)
 - Flat `tier` + `tier_name` carry the classification
@@ -424,7 +424,18 @@ This is the researcher-side export emitted by `exportJSON()` in
 
 ## Implementation Plan
 
-> **Where this stands (Oct 2026):** Phase 1 partly done — researcher notes
+> **Dec 2026 update:** the review screen now checks a plan against the catalog
+> (`src/lib/planReview.js`): tier fit per service, retired services, prices that
+> moved since export, and the tier's approval path from `tier-workflow.yaml`.
+> It shows software, F&A and archive totals, writes the reviewer's reply as
+> email text ("Copy reply" — this, not the JSON, is how notes reach the
+> researcher until the planner can import a reviewed file), and can load a
+> labelled sample plan built from the site's own catalog.  The export is
+> `schema_version` **1.3**: it adds `classification_flags`, `grant_period` and
+> `retention` (additive; 1.2 files still import).  The sign-in is a courtesy
+> gate, not security, and the login screen says so.
+>
+> **Where this stood (Oct 2026):** Phase 1 partly done — researcher notes
 > (`SlateFooter.vue`) and project name ship in the export; JSON import on the
 > planner side doesn't exist. Phase 2 done differently — `WorkbenchLogin.vue` +
 > `workbenchStore`, no route guard, no `meta.yaml` config. Phase 3 done, with

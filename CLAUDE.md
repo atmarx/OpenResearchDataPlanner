@@ -133,12 +133,12 @@ src/
     feedback/     # PageFeedback widget
     slate/        # Export modal + slate footer
     services/     # ServiceDetailModal (Service Matrix details: price, tier terms, KB link via documentation_url)
-    workbench/    # IT Workbench (login, dashboard, plan review)
+    workbench/    # IT Workbench (login, dashboard, plan review — checks come from src/lib/planReview.js)
     layout/       # Header, footer, layouts (Planner/Guidance/Bare), welcome banner, Get Help modal, progress bar
       nav/        # Header menus: HeaderNav (desktop panels), MobileNavSheet, lead cards (config from navigation.yaml)
   composables/    # Reusable logic (useWizard, useDMPGenerator, useExport, usePdfExport, etc.)
   stores/         # Pinia stores (configStore, sessionStore, preferencesStore, slateStore, workbenchStore)
-  lib/            # Pure logic (pricing, llmPricing, tierChange, handlebars helpers, classifyTier, classificationFlags, dataCheckQuestions, workflowSteps, aiDisclosure, navigation, serviceInfo)
+  lib/            # Pure logic (pricing, llmPricing, tierChange, handlebars helpers, classifyTier, classificationFlags, dataCheckQuestions, workflowSteps, aiDisclosure, navigation, serviceInfo, startingPoint, planReview)
   router/         # Vue Router config (planner.routes.js, guidance.routes.js)
   views/          # Routed pages (WizardView, WorkbenchPage, AboutAIPage, ServiceMatrix, Glossary,
                   #   TierQuestionnaire, SoftwareCatalog, CalculatorBrowser)
@@ -221,7 +221,7 @@ See `docs/ADMIN-GUIDE/VALIDATION.md` for common errors and fixes.
 - **14 Help Me Estimate calculators** — genomics storage + pipelines, simulations, ML training/inference, medical imaging, microscopy, GPU simulation, video, photography, statistics, documents, batch processing, LLM API
 - **Terminology annotation** — AnnotatedText, AnnotatedHtml, TermTooltip auto-annotate terms from `acronyms.yaml`
 - **Explore pages** — ServiceMatrix, Glossary, TierQuestionnaire, DataIdentificationFlow, SoftwareCatalog, QuestionnairePathViewer, CalculatorBrowser
-- **IT Workbench** — login, dashboard, plan review for IT staff
+- **IT Workbench** — staff import a researcher's exported plan; the review screen checks it against the catalog (tier fit, retired services, moved prices, the tier's approval path), takes per-service calls and notes, and writes the reply as email text.  Sample plan button for demos.  Single browser, courtesy password (not security); planner-side import of a reviewed file still doesn't exist
 - **AI guidance applets** + clinical guidance tracks (HIPAA, IRB, de-identification); `/ai` Data Check has an export-control FRE off-ramp (flow data in `src/lib/dataCheckQuestions.js`)
 - **Feedback collection** — PageFeedback widget + Node.js API backend
 - **Questionnaire history** tracking
@@ -237,7 +237,7 @@ See `docs/ADMIN-GUIDE/VALIDATION.md` for common errors and fixes.
 - Policy concept graph (`docs/CONCEPT-GRAPH.md`) — V1.3
 
 ### Tests
-- Vitest unit suite in `tests/` (`npm test`) — tier classification, classification flags, cost math + F&A exemption + BYOL licence cost + archive horizon, wizard navigation + tier-change pruning, slate/Results budget agreement (archive, subsidy, F&A, software), LLM processing options + model-list hygiene, export/DMP template rendering, calculator slate targets, AI applet next-routes, config validation, skin contrast, AI disclosure, DataCheck FRE flow + workflow step gating, every path through every `/ai` decision flow (`tests/decisionFlows.test.js`, walker in `src/lib/decisionFlowPaths.js`, flow data in `src/lib/flows/`), AI guide review dates (`tests/guideReviews.test.js`; `build:config` warns, never fails, on guides past `review_window_months` in `config/ai-guidance/catalog.yaml`), header navigation (routes, icons, lead-card logic), service details (price wording, tier availability, compliance merge), config layers (merge rules, review units, base builds alone + names no Northwinds, layer:from-config round-trip), persona-session harness
+- Vitest unit suite in `tests/` (`npm test`) — tier classification, classification flags, cost math + F&A exemption + BYOL licence cost + archive horizon, wizard navigation + tier-change pruning, slate/Results budget agreement (archive, subsidy, F&A, software), LLM processing options + model-list hygiene, export/DMP template rendering, calculator slate targets, AI applet next-routes, config validation, skin contrast, AI disclosure, DataCheck FRE flow + workflow step gating, every path through every `/ai` decision flow (`tests/decisionFlows.test.js`, walker in `src/lib/decisionFlowPaths.js`, flow data in `src/lib/flows/`), AI guide review dates (`tests/guideReviews.test.js`; `build:config` warns, never fails, on guides past `review_window_months` in `config/ai-guidance/catalog.yaml`), header navigation (routes, icons, lead-card logic), service details (price wording, tier availability, compliance merge), the starting-point message on every output, workbench plan checks + reply text + sample plan, config layers (merge rules, review units, base builds alone + names no Northwinds, layer:from-config round-trip), persona-session harness
 - CI runs the suite first (`.woodpecker/build.yml` `test` step: `npm ci`, `build:config`, `npm test`); a failure blocks the image push and the deploy
 - Monthly, by hand (not CI): `scripts/llm-price-check.mjs` and `npm run link-check`, see `docs/ADMIN-GUIDE/MONTHLY-CHECKS.md`
 - No end-to-end suite; Playwright persona-session specs (`tests/persona-sessions/*.spec.mjs`, driven by `npm run persona-session`) run browser sessions against a live target

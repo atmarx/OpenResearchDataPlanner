@@ -139,6 +139,10 @@ async function handleSubmit() {
       >
         Contact your IT administrator if you need access.
       </p>
+      <p class="mt-2 text-xs text-center text-text-muted">
+        This sign-in keeps the page out of casual view; it is not a security
+        control.  Plans you load stay in this browser, so use your own computer.
+      </p>
     </div>
   </div>
 </template>

@@ -190,7 +190,7 @@ export const useWorkbenchStore = defineStore('workbench', () => {
     // useExport.exportJSON, which writes the researcher's original file.
     const exportData = {
       ...data,
-      schema_version: '1.2',
+      schema_version: '1.3',
       slate_version: newVersion,
       slate_history: history,
       last_reviewed_at: now,

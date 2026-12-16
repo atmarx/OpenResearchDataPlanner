@@ -1,5 +1,6 @@
 <script setup>
 import { onMounted, watch, computed, ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useSlateStore } from '@/stores/slateStore'
@@ -16,7 +17,10 @@ const slateStore = useSlateStore()
 const preferencesStore = usePreferencesStore()
 
 const showHelpModal = ref(false)
+const route = useRoute()
 const helpEnabled = computed(() => {
+  // The floating button is help for researchers; staff pages don't carry it.
+  if (route.meta?.staff) return false
   const g = configStore.config?.help?.global
   return g?.show_help_cta && g?.floating_button?.enabled
 })

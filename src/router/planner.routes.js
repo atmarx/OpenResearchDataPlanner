@@ -94,7 +94,7 @@ export default [
         path: '',
         name: 'workbench',
         component: WorkbenchPage,
-        meta: { title: 'Support Workbench' }
+        meta: { title: 'Support Workbench', staff: true }
       }
     ]
   }

@@ -98,16 +98,25 @@ export function useExport() {
     const context = buildExportContext(projectName, finalNotes, contact)
 
     // Researcher -> Support Workbench interchange file. schema_version must
-    // match what workbenchStore.exportPlanJSON writes back ('1.2');
+    // match what workbenchStore.exportPlanJSON writes back ('1.3');
     // WorkbenchDashboard only accepts files carrying schema_version (or the
     // export_version that sessionStore/slateStore exports use).
+    // 1.3 adds the answers a reviewer needs and the planner already holds:
+    // classification_flags, grant_period, retention.  Additive — a 1.2 reader
+    // ignores them, and the workbench treats them as optional.
+    const session = sessionStore.session || {}
     const data = {
-      schema_version: '1.2',
+      schema_version: '1.3',
       exported_at: context.exportedAt,
       project_name: projectName,
       institution: context.institution?.name || 'Unknown',
       tier: context.tier?.slug || null,
       tier_name: context.tier?.name || null,
+      classification_flags: [...(session.classification_flags || [])],
+      grant_period: session.grant_period ? { ...session.grant_period } : null,
+      retention: session.retention
+        ? { longest_years: session.retention.longest_years ?? null, schedules: [...(session.retention.schedules || [])] }
+        : null,
       final_notes: finalNotes || null,
       contact: contact || null,
       slate: {

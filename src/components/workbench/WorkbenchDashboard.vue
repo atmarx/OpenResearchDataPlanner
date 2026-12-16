@@ -1,11 +1,23 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useWorkbenchStore } from '@/stores/workbenchStore'
-import { Upload, FileJson, FolderOpen, Clock, ChevronDown } from 'lucide-vue-next'
+import { useConfigStore } from '@/stores/configStore'
+import { samplePlan, formatMoney } from '@/lib/planReview'
+import { Upload, FileJson, ChevronDown, FlaskConical } from 'lucide-vue-next'
 import PlanReview from './PlanReview.vue'
 import WorkbenchFeedback from './WorkbenchFeedback.vue'
 
 const workbenchStore = useWorkbenchStore()
+const configStore = useConfigStore()
+
+// A made-up plan built from this site's own catalog, for showing the
+// workbench (or learning it) without a researcher's file.  Labelled as a
+// sample everywhere it appears.
+const canLoadSample = computed(() => !!samplePlan(configStore.config))
+function loadSample() {
+  const data = samplePlan(configStore.config)
+  if (data) workbenchStore.importPlan(data)
+}
 
 const isDragging = ref(false)
 const fileInput = ref(null)
@@ -112,9 +124,9 @@ function getStatusBadge(status) {
 <template>
   <div class="max-w-7xl mx-auto px-4 py-6">
     <!-- Two-column layout when plans loaded -->
-    <div v-if="workbenchStore.planCount > 0" class="flex gap-6">
+    <div v-if="workbenchStore.planCount > 0" class="flex flex-col lg:flex-row gap-6">
       <!-- Left Sidebar: Plans List -->
-      <div class="w-72 flex-shrink-0">
+      <div class="w-full lg:w-72 flex-shrink-0">
         <!-- Plan Switcher Dropdown -->
         <div class="relative mb-4">
           <button
@@ -195,6 +207,14 @@ function getStatusBadge(status) {
             {{ importError }}
           </p>
         </div>
+        <button
+          v-if="canLoadSample"
+          class="mt-2 w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs transition-colors text-text-muted hover:text-text hover:bg-surface-alt"
+          @click="loadSample"
+        >
+          <FlaskConical class="w-3.5 h-3.5" />
+          Load a sample plan
+        </button>
 
         <!-- All Plans List (scrollable) -->
         <div class="mt-4 space-y-2 max-h-[400px] overflow-y-auto">
@@ -221,11 +241,10 @@ function getStatusBadge(status) {
               </span>
             </div>
             <div class="mt-1 text-xs flex items-center gap-2 text-text-muted">
-              <span v-if="plan.data?.totals?.annual">
-                ${{ plan.data.totals.annual.toLocaleString() }}/yr
-              </span>
-              <span>•</span>
-              <span>{{ plan.data?.slate?.items?.length || 0 }} items</span>
+              <span v-if="plan.data?.totals?.annual">{{ formatMoney(plan.data.totals.annual) }}/yr</span>
+              <span v-if="plan.data?.totals?.annual" aria-hidden="true">•</span>
+              <span>{{ plan.data?.slate?.items?.length || 0 }} service{{ (plan.data?.slate?.items?.length || 0) === 1 ? '' : 's' }}</span>
+              <span v-if="plan.data?.sample" class="px-1.5 py-0.5 rounded-full border border-border">Sample</span>
             </div>
           </div>
         </div>
@@ -274,12 +293,23 @@ function getStatusBadge(status) {
         </p>
       </div>
 
-      <!-- Empty State Message -->
+      <!-- Empty state: what this is for, and a way to see it work -->
       <div class="mt-8 rounded-lg border p-8 text-center bg-surface border-border">
         <FileJson class="w-12 h-12 mx-auto mb-3 text-border-strong" />
-        <p class="text-sm text-text-muted">
-          No plans loaded yet. Import a JSON file to get started.
+        <p class="text-sm font-medium text-text-secondary">No plans loaded yet</p>
+        <p class="mt-1 text-sm text-text-muted max-w-xl mx-auto">
+          A researcher's plan is the start of a conversation, not a finished request.
+          Load the file they sent and the workbench checks it against the catalog,
+          so you can spend the conversation on what needs a person.
         </p>
+        <button
+          v-if="canLoadSample"
+          class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors bg-primary/10 text-primary hover:bg-primary/20"
+          @click="loadSample"
+        >
+          <FlaskConical class="w-4 h-4" />
+          Load a sample plan
+        </button>
       </div>
     </div>
 
