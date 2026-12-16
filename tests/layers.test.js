@@ -106,6 +106,18 @@ describe('the base and the Northwinds layer', () => {
       .map(([id]) => id)
     expect(leaks).toEqual([])
   })
+
+  // A price a researcher reads has to be a school's own approved rate, so the
+  // explainers' worked tables stay qualitative in the base; the layer brings
+  // the numbers.  (Northwinds' $2,400 / 50 TB example once lived here unnamed,
+  // which the name check above can't see.)
+  it('the base explainers quote no dollar figures', () => {
+    const priced = Object.entries(baseUnits(null))
+      .filter(([id]) => id.startsWith('explainers.yaml#'))
+      .filter(([, u]) => /\$\s?\d/.test(JSON.stringify(u.value)))
+      .map(([id]) => id)
+    expect(priced).toEqual([])
+  })
 })
 
 // ------------------------------------------------------------ layer:from-config

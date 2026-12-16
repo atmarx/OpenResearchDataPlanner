@@ -4,6 +4,7 @@ institution:
   name: Northwinds University
   short_name: Northwinds
   logo: /images/northwinds_horizontal.png
+  logo_dark: /images/northwinds_horizontal_dark.png
   footer_logo: /images/northwinds_logo.png
 branding:
   hero_backgrounds:

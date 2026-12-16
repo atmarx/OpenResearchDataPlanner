@@ -2,7 +2,7 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: 1448b4d
+base_commit: 0f45a2a
 reviewed_at: '2026-12-16'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
@@ -58,7 +58,7 @@ units:
   acronyms.yaml#annotation_config.tooltip_delay: 983bd614bb5a
   acronyms.yaml#annotation_config.word_boundary: b5bea41b6c62
   ai-guidance/catalog.yaml#review_window_months: e7f6c011776e
-  ai-guidance/catalog.yaml#sections[clinical]: dda1dab9ac9b
+  ai-guidance/catalog.yaml#sections[clinical]: 6df796e8a09d
   ai-guidance/catalog.yaml#sections[phase-1]: 4877efec6857
   ai-guidance/catalog.yaml#sections[phase-2]: c11e54b62fa1
   ai-guidance/catalog.yaml#sections[phase-3]: 35476a539c6b
@@ -187,7 +187,7 @@ units:
   clinical/irb-amendment.yaml#sample_language.protocol_amendment: ccbad12e373c
   clinical/irb-amendment.yaml#sample_language.submission_checklist: 65b922c6a042
   dmp-templates/README.txt: 3afdab38805b
-  explainers.yaml#explainers.overhead-and-direct-costs: 0cade98be46b
+  explainers.yaml#explainers.overhead-and-direct-costs: 8539fda78ebd
   explainers.yaml#explainers.paying-less-to-wait: 3fdd55043b2d
   export-templates/slate-export.md.hbs: c16fd26aacfa
   help-videos.yaml#calculators[compute-calculator-intro]: 52f0fdcaf49c
@@ -323,6 +323,7 @@ units:
   meta.yaml#indirect_costs.sponsor_rates: 52d17fc0ad2d
   meta.yaml#institution.footer_logo: 74234e98afe7
   meta.yaml#institution.logo: 74234e98afe7
+  meta.yaml#institution.logo_dark: 74234e98afe7
   meta.yaml#institution.name: 0ea8269d6c9c
   meta.yaml#institution.short_name: 0ea8269d6c9c
   meta.yaml#last_updated: b6bc126c7974

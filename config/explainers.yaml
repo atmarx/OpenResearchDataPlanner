@@ -24,10 +24,13 @@
 #   - `full_guide`  : the corpus page for depth ("read the full guide →").
 #
 # FORK-AND-OWN
-#   Edit these strings for your institution. The dollar figures in `table` are
-#   illustrative Northwinds storage numbers — replace them with your own
-#   approved rates. This is plain content, not legal advice; the rules (and the
-#   citations) live in the corpus page, reviewed by your counsel.
+#   Edit these strings for your institution — in your layer, not here. The
+#   base `table` carries no dollar figures on purpose: a price a researcher
+#   reads has to be YOUR approved rate, so your layer supplies the rows (see
+#   layers/northwinds/explainers.yaml for a worked version with numbers).
+#   `rows` has no identity, so a layer's `rows` replaces the base list whole.
+#   This is plain content, not legal advice; the rules (and the citations)
+#   live in the corpus page, reviewed by your counsel.
 # ---------------------------------------------------------------------------
 
 explainers:
@@ -56,15 +59,15 @@ explainers:
 
     # The worked example — pure data, so the table is editable without code.
     table:
-      caption: "Who pays what — a 50 TB project"
+      caption: "Who pays what — a project that needs dedicated storage"
       columns: ["", "What you get", "Who pays", "What it costs"]
       rows:
-        - ["The commons", "100 GB baseline, network, backup, building, admin", "Institution (via F&A)", "Free to you"]
-        - ["Your increment", "50 TB dedicated, compliant research storage", "Your grant (direct cost)", "$2,400/yr — our cost"]
-        - ["Market alternative", "the same 50 TB on compliant cloud", "You, retail", "~$7,500/yr"]
+        - ["The commons", "Baseline storage, network, backup, building, admin", "Institution (via F&A)", "Free to you"]
+        - ["Your increment", "Dedicated, compliant research storage for your project", "Your grant (direct cost)", "Our cost-recovery rate"]
+        - ["Market alternative", "The same capacity on compliant commercial cloud", "You, retail", "The retail rate"]
       footnote: >-
-        You pay ~32% of market for the part that's yours alone — and only that
-        part. The commons is already free to you.
+        You pay our cost, not the market's, for the part that's yours alone —
+        and only that part. The commons is already free to you.
 
     bottom_line: >-
       Overhead covers what's common and can't be pinned to one project. The
