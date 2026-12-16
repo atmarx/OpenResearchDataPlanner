@@ -30,6 +30,17 @@ const aboutPage = computed(() => aiDisclosure.value?.about_page || {})
 // Unset => no GitHub button; the feedback form below the fold still works.
 const reportIssueUrl = computed(() => aiDisclosure.value?.banner?.report_issue_url || '')
 
+// "Contact" goes where the rest of the app sends people: meta.contact.primary
+// ({ type: 'email' | 'url', value, label }).  Unset => no button.
+const primaryContact = computed(() => {
+  const p = configStore.config?.meta?.contact?.primary
+  if (!p?.value) return null
+  const label = `Contact ${p.label || institutionName.value}`
+  if (p.type === 'email') return { href: `mailto:${p.value}`, label }
+  if (p.value.startsWith('/')) return { to: p.value, label }
+  return { href: p.value, label, external: true }
+})
+
 // AI vendor name — single config knob (meta.ai_disclosure.assistant). Absent =>
 // the upstream default; "" => no vendor named anywhere. See src/lib/aiDisclosure.js.
 const assistantName = computed(() => {
@@ -273,11 +284,22 @@ const legalSections = computed(() => {
               <ExternalLink class="w-4 h-4" />
             </a>
             <router-link
-              to="/"
+              v-if="primaryContact?.to"
+              :to="primaryContact.to"
               class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 dark:hover:bg-indigo-500"
             >
-              Contact Research IT
+              {{ primaryContact.label }}
             </router-link>
+            <a
+              v-else-if="primaryContact"
+              :href="primaryContact.href"
+              :target="primaryContact.external ? '_blank' : undefined"
+              :rel="primaryContact.external ? 'noopener noreferrer' : undefined"
+              class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-colors bg-indigo-600 text-white hover:bg-indigo-700 dark:hover:bg-indigo-500"
+            >
+              {{ primaryContact.label }}
+              <ExternalLink v-if="primaryContact.external" class="w-4 h-4" />
+            </a>
           </div>
 
           <!-- Quick feedback — same widget used across the app; renders only when

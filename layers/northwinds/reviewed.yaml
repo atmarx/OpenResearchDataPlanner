@@ -2,7 +2,7 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: 0c50a6b
+base_commit: 1448b4d
 reviewed_at: '2026-12-16'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
@@ -330,7 +330,7 @@ units:
   meta.yaml#schema_version: a51162aeeb05
   meta.yaml#site.tagline: e8610f2ff275
   meta.yaml#site.title: 5711dd52ff53
-  meta.yaml#version: 3d657c1e8fbc
+  meta.yaml#version: a053e23611f0
   navigation.yaml#navigation.groups[ai]: c906f1210e36
   navigation.yaml#navigation.groups[browse]: 49e1465dbcea
   navigation.yaml#navigation.groups[plan]: b17be933c6bf
@@ -427,4 +427,4 @@ units:
   tiers.yaml#tiers[high]: accb7cee0d9d
   tiers.yaml#tiers[low]: e64ffe6ac7fa
   tiers.yaml#tiers[medium]: e141e4b3de08
-  tiers.yaml#tiers[restricted]: 559a979cf615
+  tiers.yaml#tiers[restricted]: e976891eb983
