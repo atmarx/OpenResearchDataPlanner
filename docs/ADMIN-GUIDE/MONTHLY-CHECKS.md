@@ -29,3 +29,11 @@ npm run link-check -- --save 2027-01.json
 Placeholder links for the demo institution (anything with `northwinds` in it) are skipped.  If you've forked ORDP, change that filter to skip your own placeholders.
 
 A link that still resolves can point at a page whose content changed.  The script can't catch that.  It only means you start each month knowing which links are definitely wrong.
+
+## Stale AI guides: built into `npm run build:config`
+
+Each guide in `config/ai-guidance/catalog.yaml` has `reviewed: "YYYY-MM"`, the month someone last checked it against its sources: regulations, publisher and funder policies, model names.  Every build lists any guide whose date is `review_window_months` old or more (6 by default), plus any guide with no date.  It's a warning only and never fails a build, in CI or anywhere else.  So the list shows up whenever you build, not only on the first of the month.
+
+To clear a guide: re-read it against what it cites (`npm run link-check -- --only ai` helps), fix anything that's drifted, and then update its `reviewed` date.  If you run a layer, set the date in your layer's `ai-guidance/catalog.yaml`.  Your date then records when *your school* checked the guide against *your* policy, and the base's date stops applying to you.  `review_window_months: 0` turns the check off.
+
+This is a different check from the layer review queue ([LAYERS.md](./LAYERS.md)).  The queue catches changes upstream made.  This catches the world changing when nobody has made a commit.

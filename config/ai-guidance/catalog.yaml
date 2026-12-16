@@ -26,6 +26,19 @@
 #   guides[].color          card accent: amber blue purple green indigo red
 #                           orange slate cyan violet teal rose yellow emerald
 #                           sky lime fuchsia
+#   guides[].reviewed       "YYYY-MM", quoted: when this guide was last checked
+#                           against its sources (regulations, publisher and
+#                           funder policies, model names).  Not shown to readers.
+#   review_window_months    the build warns about guides whose `reviewed` is this
+#                           many months old or more (default 6; 0 turns it off).
+#                           A warning only: it never fails the build.
+#
+# The base's `reviewed` dates are when the project last checked its generic
+# guidance.  When your school checks a guide against its own policies, set that
+# guide's `reviewed` in your layer: the date is then yours, and so is the
+# schedule.
+
+review_window_months: 6
 
 sections:
   - id: phase-1
@@ -38,31 +51,37 @@ sections:
         question: "What happens if AI gets this wrong?"
         icon: gauge
         color: amber
+        reviewed: "2026-12"
       - id: data-check
         title: "Data Check"
         question: "What data will touch this AI tool?"
         icon: database
         color: blue
+        reviewed: "2026-12"
       - id: irb-workflow
         title: "IRB/Human Subjects"
         question: "Does your IRB protocol cover AI use?"
         icon: users
         color: purple
+        reviewed: "2026-12"
       - id: tool-picker
         title: "Tool Picker"
         question: "Which AI tools can you use?"
         icon: wrench
         color: green
+        reviewed: "2026-12"
       - id: task-fit
         title: "Task Fit"
         question: "Is AI the right approach?"
         icon: target
         color: indigo
+        reviewed: "2026-12"
       - id: verification-gate
         title: "Verification Gate"
         question: "Can you verify the output?"
         icon: shield-check
         color: red
+        reviewed: "2026-12"
 
   - id: phase-2
     title: "Go deeper"
@@ -73,26 +92,31 @@ sections:
         question: "What should you watch for?"
         icon: alert-triangle
         color: orange
+        reviewed: "2026-12"
       - id: documentation-guide
         title: "Documentation Guide"
         question: "What do you need to record?"
         icon: file-text
         color: slate
+        reviewed: "2026-12"
       - id: reproducibility-checkpoint
         title: "Reproducibility"
         question: "Can you reproduce this in 6 months?"
         icon: clock
         color: cyan
+        reviewed: "2026-12"
       - id: disclosure-framework
         title: "Disclosure Framework"
         question: "Do you need to disclose AI use?"
         icon: message-square
         color: teal
+        reviewed: "2026-12"
       - id: model-selection-guide
         title: "Model Selection"
         question: "Which local model should you use?"
         icon: cpu
         color: rose
+        reviewed: "2026-12"
 
   - id: phase-3
     title: "Teaching & technical"
@@ -103,31 +127,37 @@ sections:
         question: "How do you get good outputs?"
         icon: lightbulb
         color: yellow
+        reviewed: "2026-12"
       - id: teaching-policy-builder
         title: "Teaching Policy"
         question: "How should you handle AI in your course?"
         icon: graduation-cap
         color: sky
+        reviewed: "2026-12"
       - id: student-guidance
         title: "Student Guidance"
         question: "How should students use AI?"
         icon: user-circle
         color: lime
+        reviewed: "2026-12"
       - id: pipeline-integration
         title: "Pipeline Integration"
         question: "Building an automated system?"
         icon: workflow
         color: violet
+        reviewed: "2026-12"
       - id: ai-ethics
         title: "Ethics Reference"
         question: "What ethical guidelines apply?"
         icon: book-open
         color: emerald
+        reviewed: "2026-12"
       - id: bias-assessment
         title: "Bias Assessment"
         question: "Could AI bias affect your results?"
         icon: scale
         color: fuchsia
+        reviewed: "2026-12"
 
   - id: clinical
     title: "Clinical"
@@ -141,13 +171,16 @@ sections:
         question: "Is your health data truly de-identified?"
         icon: shield-check
         color: blue
+        reviewed: "2026-12"
       - id: irb-amendment
         title: "IRB Amendment Guide"
         question: "How do you amend your protocol for AI use?"
         icon: users
         color: purple
+        reviewed: "2026-12"
       - id: clinical-validation
         title: "Clinical Validation"
         question: "Is your AI ready for clinical deployment?"
         icon: file-check
         color: green
+        reviewed: "2026-12"

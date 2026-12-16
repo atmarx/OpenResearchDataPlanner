@@ -262,7 +262,14 @@ export function validateNavigation(config) {
       if (guide.color != null && !GUIDE_COLORS.includes(guide.color)) {
         errors.push(`${gw}: unknown color "${guide.color}" (known: ${GUIDE_COLORS.join(', ')})`)
       }
+      if (guide.reviewed != null && !/^\d{4}-(0[1-9]|1[0-2])$/.test(String(guide.reviewed))) {
+        errors.push(`${gw}: "reviewed" must be a quoted "YYYY-MM" (got ${JSON.stringify(guide.reviewed)})`)
+      }
     }
+  }
+  const rw = config?.aiGuidance?.catalog?.review_window_months
+  if (rw != null && !(Number.isInteger(rw) && rw >= 0)) {
+    errors.push(`ai-guidance catalog: review_window_months must be a whole number of months (0 turns the check off), got ${JSON.stringify(rw)}`)
   }
   if (sections.length && sections.filter(s => s.core).length > 1) {
     errors.push('ai-guidance catalog: more than one section is "core"')

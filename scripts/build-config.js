@@ -17,6 +17,7 @@ import yaml from 'js-yaml'
 import { fileURLToPath } from 'url'
 import { resolveCalculatorTarget } from '../src/lib/calculatorTargets.js'
 import { validateNavigation } from '../src/lib/navigation.js'
+import { staleGuides, staleGuidesMessage } from '../src/lib/guideReviews.js'
 import { selectLayer, createConfigReader, reviewMode, inCI } from './lib/layers.js'
 import { buildQueue } from './review-upstream.js'
 
@@ -341,6 +342,11 @@ function buildConfig() {
   }
 
   console.log('  All validations passed!')
+
+  // AI guides nobody has re-checked in review_window_months.  Warns, never
+  // fails: a school's layer owns its own review dates.  See guideReviews.js.
+  const staleMsg = staleGuidesMessage(staleGuides(config))
+  if (staleMsg) console.warn(`\n  ${staleMsg}`)
 
   // The layer's review queue: base changes it hasn't decided on.  layer.yaml
   // review: audit (say so) | enforce (fail in CI) | off.  See LAYERS.md.
