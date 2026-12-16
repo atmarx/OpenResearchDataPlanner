@@ -73,6 +73,7 @@ When making implementation choices, prefer approaches that:
 - **Feedback API**: Lightweight Node.js service (`services/feedback-api/`) for collecting user feedback
 - **Config-driven**: All institution content in YAML config files
 - **Outputs start a conversation**: everything the planner hands a researcher (results page, slate, exports, DMP text) says it is a draft to take to their research IT support, never a finished plan.  Wording is `meta.starting_point`, rendered by `StartingPointNote.vue` / `src/lib/startingPoint.js`; `tests/startingPoint.test.js` fails if an output surface drops it — add a new output, add it to that test
+- **Service families**: services that are choices within one offering (cloud S/M/L) share a `family` (`service-families.yaml`); each has an `option` row (type, specs, `hourly_rate`).  The listed sizes are budgeting references, not a limit, and one member can be `option.own`: the researcher brings back a machine type and $/hr, `RateSizer` turns it into the monthly dollar estimate, and the working (`sizing`) travels with the plan.  Only for pass-through (`unit: USD`) services.  Logic in `src/lib/serviceFamilies.js`
 - **Base + layer**: `config/` is the generic base; a school's changes live in `layers/<name>/` (only what differs), merged at build — map keys merge, list entries merge by identity (slug/id/term, service@tier for mappings), `_remove`/`_replace` directives.  Active layer: `ORDP_LAYER`, else `.ordp-layer`, else `northwinds`.  See `docs/ADMIN-GUIDE/LAYERS.md`
 - **Write the base generically**: no Northwinds (or its fictional vendors) in `config/` — that's the Northwinds layer's job.  `tests/layers.test.js` enforces it.  Base contacts use `example.edu`
 - **YAML → JSON build step**: Config files (base + layer) compile to `public/config.json`
@@ -109,6 +110,7 @@ config/                      # The BASE: generic defaults upstream ships (no ins
   explainers.yaml            # Concept explainers (modals + just-in-time nudges)
   legal.yaml                 # Terms text: footer fine print, DMP legal framing
   navigation.yaml            # Header menus: groups, entries, blurbs, lead cards
+  service-families.yaml      # Services that are choices within one offering (base ships none)
   dmp-templates/             # Handlebars templates for DMP output (base ships none; per-service, in a layer)
   export-templates/          # Handlebars templates for slate/export
   ai-guidance/               # AI applet configs + catalog.yaml (the /ai guide list, shared with the header menu)
@@ -132,13 +134,14 @@ src/
     explainers/   # Concept explainer modal + just-in-time nudge
     feedback/     # PageFeedback widget
     slate/        # Export modal + slate footer
-    services/     # ServiceDetailModal (Service Matrix details: price, tier terms, KB link via documentation_url)
+    services/     # ServiceDetailModal (details from the services page and the wizard: price, family options, tier terms, KB link)
+                  #   + RateSizer (Estimate step: budget a pass-through cloud service from $/hr)
     workbench/    # IT Workbench (login, dashboard, plan review — checks come from src/lib/planReview.js)
     layout/       # Header, footer, layouts (Planner/Guidance/Bare), welcome banner, Get Help modal, progress bar
       nav/        # Header menus: HeaderNav (desktop panels), MobileNavSheet, lead cards (config from navigation.yaml)
   composables/    # Reusable logic (useWizard, useDMPGenerator, useExport, usePdfExport, etc.)
   stores/         # Pinia stores (configStore, sessionStore, preferencesStore, slateStore, workbenchStore)
-  lib/            # Pure logic (pricing, llmPricing, tierChange, handlebars helpers, classifyTier, classificationFlags, dataCheckQuestions, workflowSteps, aiDisclosure, navigation, serviceInfo, startingPoint, planReview)
+  lib/            # Pure logic (pricing, llmPricing, tierChange, handlebars helpers, classifyTier, classificationFlags, dataCheckQuestions, workflowSteps, aiDisclosure, navigation, serviceInfo, serviceFamilies, startingPoint, planReview)
   router/         # Vue Router config (planner.routes.js, guidance.routes.js)
   views/          # Routed pages (WizardView, WorkbenchPage, AboutAIPage, ServiceMatrix, Glossary,
                   #   TierQuestionnaire, SoftwareCatalog, CalculatorBrowser)
@@ -237,10 +240,10 @@ See `docs/ADMIN-GUIDE/VALIDATION.md` for common errors and fixes.
 - Policy concept graph (`docs/CONCEPT-GRAPH.md`) — V1.3
 
 ### Tests
-- Vitest unit suite in `tests/` (`npm test`) — tier classification, classification flags, cost math + F&A exemption + BYOL licence cost + archive horizon, wizard navigation + tier-change pruning, slate/Results budget agreement (archive, subsidy, F&A, software), LLM processing options + model-list hygiene, export/DMP template rendering, calculator slate targets, AI applet next-routes, config validation, skin contrast, AI disclosure, DataCheck FRE flow + workflow step gating, every path through every `/ai` decision flow (`tests/decisionFlows.test.js`, walker in `src/lib/decisionFlowPaths.js`, flow data in `src/lib/flows/`), AI guide review dates (`tests/guideReviews.test.js`; `build:config` warns, never fails, on guides past `review_window_months` in `config/ai-guidance/catalog.yaml`), header navigation (routes, icons, lead-card logic), service details (price wording, tier availability, compliance merge), the starting-point message on every output, workbench plan checks + reply text + sample plan, config layers (merge rules, review units, base builds alone + names no Northwinds, layer:from-config round-trip), persona-session harness
+- Vitest unit suite in `tests/` (`npm test`) — tier classification, classification flags, cost math + F&A exemption + BYOL licence cost + archive horizon, wizard navigation + tier-change pruning, slate/Results budget agreement (archive, subsidy, F&A, software), LLM processing options + model-list hygiene, export/DMP template rendering, calculator slate targets, AI applet next-routes, config validation, skin contrast, AI disclosure, DataCheck FRE flow + workflow step gating, every path through every `/ai` decision flow (`tests/decisionFlows.test.js`, walker in `src/lib/decisionFlowPaths.js`, flow data in `src/lib/flows/`), AI guide review dates (`tests/guideReviews.test.js`; `build:config` warns, never fails, on guides past `review_window_months` in `config/ai-guidance/catalog.yaml`), header navigation (routes, icons, lead-card logic), service details (price wording, tier availability, compliance merge), the starting-point message on every output, service families (the options list, sizing from an hourly rate, validation), workbench plan checks + reply text + sample plan, config layers (merge rules, review units, base builds alone + names no Northwinds, layer:from-config round-trip), persona-session harness
 - CI runs the suite first (`.woodpecker/build.yml` `test` step: `npm ci`, `build:config`, `npm test`); a failure blocks the image push and the deploy
 - Monthly, by hand (not CI): `scripts/llm-price-check.mjs` and `npm run link-check`, see `docs/ADMIN-GUIDE/MONTHLY-CHECKS.md`
 - No end-to-end suite; Playwright persona-session specs (`tests/persona-sessions/*.spec.mjs`, driven by `npm run persona-session`) run browser sessions against a live target
 
 ### Config
-17 YAML config files + 4 subdirectories in `config/` (the generic base), with the "Northwinds University" demo as `layers/northwinds/`.
+18 YAML config files + 4 subdirectories in `config/` (the generic base), with the "Northwinds University" demo as `layers/northwinds/`.

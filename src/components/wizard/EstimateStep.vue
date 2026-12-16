@@ -6,6 +6,8 @@ import { Info, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-vue-next'
 import { renderMarkdown } from '@/lib/markdown'
 import { archiveYearsFor } from '@/lib/pricing'
 import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
+import RateSizer from '@/components/services/RateSizer.vue'
+import { canSizeByRate, familyView, sizingLabel } from '@/lib/serviceFamilies'
 
 const configStore = useConfigStore()
 const sessionStore = useSessionStore()
@@ -41,6 +43,11 @@ function toggleExpand(slug) {
 // Update estimate for a service
 function updateEstimate(serviceSlug, value) {
   sessionStore.updateServiceEstimate(serviceSlug, parseFloat(value) || 0)
+}
+
+// Budget a pass-through cloud service from an hourly rate (RateSizer).
+function applySizing(serviceSlug, sizing) {
+  sessionStore.updateServiceSizing(serviceSlug, sizing)
 }
 
 // Apply preset value
@@ -178,6 +185,20 @@ function toggleAcknowledgment(serviceSlug, acknowledged) {
                 </button>
               </div>
             </div>
+
+            <!-- What the figure stands for, when it came from an hourly rate -->
+            <p v-if="service.sizing" class="mt-2 text-xs text-text-muted">
+              Budgeted as {{ sizingLabel(service.sizing) }}.
+            </p>
+
+            <!-- Rate helper: family members budgeted in dollars (service-families.yaml) -->
+            <RateSizer
+              v-if="canSizeByRate(service.config)"
+              :service="service.config"
+              :sizing="service.sizing"
+              :family="familyView(service.config, configStore.config)"
+              @apply="applySizing(service.service_slug, $event)"
+            />
           </div>
 
           <!-- Subsidies -->

@@ -1,0 +1,33 @@
+# Northwinds' service families: offerings that come as a set of choices.
+# Field reference: docs/ADMIN-GUIDE/CUSTOMIZE.md#service-familiesyaml
+service_families:
+
+  # Open choice: the three sizes are budgeting references, not a menu.
+  # StratusQuo is FICTIONAL (see services.yaml); the price list link points at
+  # Northwinds' own docs site, which is fictional too.
+  - slug: stratusquo-compute
+    name: "StratusQuo Compute (Nimbus Nodes)"
+    options_label: "Sizes"
+    open_choice: true
+    explainer: |
+      StratusQuo sells dozens of Nimbus Nodes sizes.  We picked three, each
+      matched to one real machine type, so you have something sensible to
+      budget with.  **They are not a limit:** once your StratusQuo project is
+      set up you choose your own machines, and you pay StratusQuo's price for
+      what you run, with no markup.
+
+      Already know the size you want?  Look it up on the price list and budget
+      it as **Your own size**.  You enter the machine type and its hourly
+      rate, and the planner works out the monthly figure.
+    pricing_url: "https://docs.northwinds.edu/stratusquo/pricing"
+    pricing_label: "StratusQuo price list"
+
+  # Fixed choice: these three desktops are the offering.
+  - slug: research-vdi
+    name: "Research VDI"
+    options_label: "Sizes"
+    open_choice: false
+    explainer: |
+      Research VDI comes in three sizes.  Start with the one that fits today:
+      you can move up or down a size later without rebuilding your desktop,
+      and the monthly price changes with it.

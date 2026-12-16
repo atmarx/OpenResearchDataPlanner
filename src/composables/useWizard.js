@@ -308,6 +308,8 @@ export function useWizard() {
         quantity: selection.estimate || 0,
         unit: serviceConfig.cost_model?.unit_label || 'units',
         subsidy: selection.use_subsidy || null,
+        // How a dollar budget was worked out from an hourly rate, if it was.
+        sizing: selection.sizing || null,
         fromCalculator: 'wizard',
         calculatorInputs: {
           subsidy: selection.use_subsidy,

@@ -19,6 +19,7 @@ import AnnotatedText from '@/components/acronyms/AnnotatedText.vue'
 import PageShell from '@/components/layout/PageShell.vue'
 import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
 import ServiceDetailModal from '@/components/services/ServiceDetailModal.vue'
+import { familyView } from '@/lib/serviceFamilies'
 import { indexMappings, availabilityFor, complianceFor } from '@/lib/serviceInfo'
 
 const router = useRouter()
@@ -614,6 +615,7 @@ function getAvailabilityStyle(status) {
       :mappings-index="mappingsIndex"
       :services-by-slug="servicesBySlug"
       :tier-class="getTierColorClass"
+      :family="familyView(detailService, configStore.config)"
       @close="closeDetails"
       @add="addFromDetails"
       @open="openDetails"

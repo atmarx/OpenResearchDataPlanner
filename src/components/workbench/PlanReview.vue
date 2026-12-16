@@ -357,7 +357,10 @@ function getStatusClasses(status) {
                   You: {{ getStatusOption(getItemStatus(item)).label }}
                 </span>
               </div>
-              <div class="mt-1 text-sm text-text-muted">{{ itemInfo[item.id]?.quantityLabel }}</div>
+              <div class="mt-1 text-sm text-text-muted">
+                {{ itemInfo[item.id]?.quantityLabel }}
+                <template v-if="itemInfo[item.id]?.sizingLabel"> · budgeted as {{ itemInfo[item.id].sizingLabel }}</template>
+              </div>
             </div>
             <div class="text-right flex-none">
               <div class="font-medium text-text">{{ formatCurrency(item.annualEstimate) }}/yr</div>

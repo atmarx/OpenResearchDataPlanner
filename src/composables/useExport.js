@@ -1,5 +1,6 @@
 import Handlebars from '@/lib/handlebars'
 import { startingPointMarkdown } from '@/lib/startingPoint'
+import { sizingLabel } from '@/lib/serviceFamilies'
 import { useSlateStore } from '@/stores/slateStore'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
@@ -80,6 +81,8 @@ export function useExport() {
       items: slateStore.slate.items.map(item => ({
         ...item,
         serviceName: configStore.servicesBySlug[item.service]?.name || item.service,
+        // "2 x nimbus.m8 at $0.42/hr, 730 hr/mo": what a dollar budget stands for
+        sizingLabel: sizingLabel(item.sizing) || null,
         archiveTotal: item.archiveYears ? (item.annualEstimate || 0) * item.archiveYears : null
       })),
       software: slateStore.slate.software,
@@ -195,6 +198,7 @@ export function useExport() {
     for (const item of context.items) {
       md += `### ${item.serviceName}\n`
       md += `- Quantity: ${item.quantity} ${item.unit}\n`
+      if (item.sizingLabel) md += `- Budgeted as: ${item.sizingLabel}\n`
       if (item.archiveYears) {
         md += `- Archive after the grant: $${item.archiveTotal?.toLocaleString() || 0} ($${item.annualEstimate?.toLocaleString() || 0}/yr x ${item.archiveYears} yr)\n`
       } else {

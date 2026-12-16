@@ -34,6 +34,7 @@ This guide is the complete reference for customizing OpenResearchDataPlanner for
    - [services.yaml](#servicesyaml) - Service definitions
    - [bundles.yaml](#bundlesyaml) - Pre-configured combinations
    - [mappings.yaml](#mappingsyaml) - Tier-to-service availability
+   - [service-families.yaml](#service-familiesyaml) - Options within one offering (cloud sizes), bring-your-own-size
    - [navigation.yaml](#navigationyaml) - Header menus
 4. [Help & Explanation System](#help--explanation-system)
    - [acronyms.yaml](#acronymsyaml) - Terminology definitions
@@ -95,6 +96,7 @@ config/
 ├── legal.yaml                # Terms, disclaimers, per-tier legal notices
 ├── explainers.yaml           # Plain-language explainers + just-in-time nudges
 ├── navigation.yaml           # Header menus: groups, entries, blurbs, lead cards
+├── service-families.yaml     # Services that are choices within one offering (cloud sizes)
 ├── dmp-templates/            # Handlebars templates for DMP output
 │   ├── hpc-compute/
 │   ├── hpc-storage/
@@ -698,6 +700,8 @@ services:
 | `long_description` | optional | Markdown body of the service's **Details** dialog on the Service Matrix (falls back to `description`) |
 | `documentation_url` | optional | Your own page for this service (knowledge base, service catalog).  The Details dialog's **Full service page** button opens it in a new tab |
 | `documentation_label` | optional | That button's text (default "Full service page") — e.g. "Read the KB article" |
+| `family` | optional | Slug of a family in [`service-families.yaml`](#service-familiesyaml): this service is one choice among several |
+| `option.label/type/specs/hourly_rate/own` | optional | This service's row in its family's list.  `hourly_rate` and `own` need a `USD` cost model; see [service-families.yaml](#service-familiesyaml) |
 | `is_archive_tier` | optional | `true` hides the service from service selection and comparison — it's reachable only as another service's `archive_option` |
 
 **Fields defined in config but not currently rendered** (recorded for reference, reserved for future work):
@@ -871,6 +875,64 @@ Build rule: listing `hipaa` in `frameworks` requires `baa_status` of `in_place` 
 > **Note — schema changes from earlier versions:**
 >
 > Older drafts of this doc described a top-level `defaults:` block (per-tier defaults like `self_service` or `security_review_required`).  No such block exists in the current schema — all approval behavior is per-mapping, and tier-level rules live in `tiers.yaml` (e.g. `consultation_required`).  If you have an older config with a `defaults:` block, you can delete it.
+
+---
+
+## Service Families
+
+### service-families.yaml
+
+Some services are **choices within one offering**.  A cloud provider sells hundreds of machine sizes; your catalog lists a small, a medium and a large so a researcher has something to budget with.  A family says that out loud.  Open **Details** on any member (on the services page, or from a service card in the wizard) and you see every listed option side by side, your explanation of what they are, and the provider's own price list.
+
+The base ships no families, because it ships no services.  Put yours in your layer:
+
+```yaml
+# layers/<your-school>/service-families.yaml
+service_families:
+  - slug: cloud-vm                       # what services point at
+    name: "Cloud virtual machines"
+    options_label: "Sizes"               # heading over the list (default "Options")
+    open_choice: true                    # the listed options are references, not a menu
+    explainer: |                         # Markdown, shown under the list
+      The provider sells many sizes.  We picked three to budget with.
+      **They are not a limit:** once your account is set up you choose your own.
+    pricing_url: "https://provider.example/pricing"
+    pricing_label: "Provider price list"
+```
+
+| Field | Required | What it does |
+|-------|----------|--------------|
+| `slug`, `name` | yes | Identity, and the name beside the list's heading |
+| `options_label` | optional | The list's heading: "Sizes", "Tiers", "Plans" (default "Options") |
+| `open_choice` | optional | `true`: the listed options are budgeting references and the researcher may pick anything the provider sells.  With no `explainer`, a built-in sentence says so.  `false` (default): the listed options are the offering |
+| `explainer` | optional | Markdown under the list.  Say what the options are for, in your own words |
+| `pricing_url`, `pricing_label` | optional | Link to the provider's price list (must be `http(s)://`) |
+
+A service joins a family with two fields in `services.yaml`:
+
+```yaml
+  - slug: cloud-vm-medium
+    family: cloud-vm                     # which family
+    option:                              # this service's row in the list
+      label: "Medium"
+      type: "m7i.2xlarge"                # the provider's own name for it
+      specs: "8 vCPU, 32 GB RAM"
+      hourly_rate: 0.40                  # reference list price, dollars per hour
+```
+
+| `option` field | What it does |
+|----------------|--------------|
+| `label` | Short name in the list (default: the service's `name`) |
+| `type` | The provider's name for this size, shown as "matches `m7i.2xlarge`" |
+| `specs` | One line of hardware |
+| `hourly_rate` | Reference price.  Shown as "about $0.40/hr" and "about $292/mo always on", and it pre-fills the rate helper on the Estimate step |
+| `own` | `true` on **one** member makes it the "bring your own size" line (below) |
+
+**Bring your own size.**  Add one more service to the family with `option: { label: "Your own size", own: true }`.  A researcher who has looked up the machine they will really run picks that line, and on the Estimate step types its name and hourly rate.  The planner multiplies rate x hours a month x machines into a monthly dollar budget, and every output (results page, slate, exported files, the workbench) says what the figure stands for: "2 x m7i.4xlarge at $0.81/hr, 730 hr/mo".  The own-size service needs its own rows in `mappings.yaml`, like any service; give it the terms of your most demanding size.
+
+**The rate helper needs a pass-through cost model.**  `hourly_rate` and `own` only work on services budgeted in dollars (`cost_model: { type: unit, unit: "USD", price: 1.00 }`), because the helper's answer *is* the monthly dollar figure.  The build rejects them anywhere else.  A family of fixed-price options (three desktop sizes at $75 / $150 / $300 a month) needs no rates: the list shows each member's own price.
+
+The build also rejects a `family:` that names no family, a family with no members, and more than one `own` member.
 
 ---
 

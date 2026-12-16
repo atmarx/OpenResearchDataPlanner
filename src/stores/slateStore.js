@@ -32,7 +32,7 @@ function generateUUID() {
  * from explore pages/calculators don't survive closing the tab.
  *
  * Item shape: { id, service, quantity, unit, monthlyEstimate, annualEstimate,
- * subsidy, archiveYears, fromCalculator, calculatorInputs, notes, addedAt }.
+ * subsidy, archiveYears, fromCalculator, calculatorInputs, sizing, notes, addedAt }.
  * fromCalculator is the source tag: a calculator id, 'wizard' /
  * 'wizard-archive', or null (added directly from the service matrix).
  * subsidy = an opt-in subsidy slug priced into the item (the wizard's
@@ -224,6 +224,7 @@ export const useSlateStore = defineStore('slate', () => {
       archiveYears: item.archiveYears || null,
       fromCalculator: item.fromCalculator || null,
       calculatorInputs: item.calculatorInputs || null,
+      sizing: item.sizing || null,
       notes: null,
       addedAt: new Date().toISOString()
     }
@@ -275,6 +276,7 @@ export const useSlateStore = defineStore('slate', () => {
     const item = slate.value.items.find(i => i.id === itemId)
     if (item) {
       item.quantity = quantity
+      item.sizing = null   // a typed figure replaces one worked out from a rate
       const costs = calculateItemCosts(item.service, quantity, item.subsidy)
       item.monthlyEstimate = costs.monthly
       item.annualEstimate = costs.annual

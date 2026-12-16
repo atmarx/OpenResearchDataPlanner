@@ -50,6 +50,7 @@ const CONFIG_FILES = [
   'tier-questionnaire.yaml',
   'tier-workflow.yaml',
   'services.yaml',
+  'service-families.yaml',
   'mappings.yaml',
   'bundles.yaml',
   'retention.yaml',
@@ -129,6 +130,7 @@ export function validateConfig(config) {
   const tierSlugs = new Set(config.tiers?.map(t => t.slug) || [])
   const categorySlugs = new Set(config.categories?.map(c => c.slug) || [])
   const serviceSlugs = new Set(config.services?.map(s => s.slug) || [])
+  const familySlugs = new Set((Array.isArray(config.service_families) ? config.service_families : []).map(f => f.slug))
   const templateKeys = new Set(Object.keys(config.dmpTemplates || {}))
 
   // 1. Validate services reference valid categories
@@ -142,11 +144,50 @@ export function validateConfig(config) {
       errors.push(`Service "${service.slug}" pricing_explainer references unknown explainer: "${service.pricing_explainer}"`)
     }
 
+    // Validate family + option (service-families.yaml)
+    if (service.family && !familySlugs.has(service.family)) {
+      errors.push(`Service "${service.slug}" family references unknown family: "${service.family}" (service-families.yaml)`)
+    }
+    if (service.option != null) {
+      const o = service.option
+      if (typeof o !== 'object' || Array.isArray(o)) {
+        errors.push(`Service "${service.slug}" option must be a map (label, type, specs, hourly_rate, own)`)
+      } else {
+        if (!service.family) errors.push(`Service "${service.slug}" has an option but no family: add family: <slug>`)
+        if (o.hourly_rate != null && !(Number(o.hourly_rate) > 0)) {
+          errors.push(`Service "${service.slug}" option.hourly_rate must be a number above 0`)
+        }
+        // Budgeting from an hourly rate only works where the quantity is dollars.
+        if ((o.own || o.hourly_rate != null) && service.cost_model?.unit !== 'USD') {
+          errors.push(`Service "${service.slug}" option.${o.own ? 'own' : 'hourly_rate'} needs a pass-through cost model (cost_model.unit: "USD"), because the rate is turned into a monthly dollar budget`)
+        }
+      }
+    }
+
     // Validate archive_option references valid service
     if (service.archive_option?.service_slug) {
       if (!serviceSlugs.has(service.archive_option.service_slug)) {
         errors.push(`Service "${service.slug}" archive_option references unknown service: "${service.archive_option.service_slug}"`)
       }
+    }
+  }
+
+  // 1b. Validate service families
+  if (config.service_families != null && !Array.isArray(config.service_families)) {
+    errors.push('service-families.yaml: service_families must be a list')
+  }
+  for (const family of Array.isArray(config.service_families) ? config.service_families : []) {
+    if (!family.slug || !family.name) {
+      errors.push(`Service family ${JSON.stringify(family.slug || family.name || '?')} needs both a slug and a name`)
+      continue
+    }
+    const members = (config.services || []).filter(s => s.family === family.slug)
+    if (!members.length) errors.push(`Service family "${family.slug}" has no members: no service says family: ${family.slug}`)
+    if (members.filter(s => s.option?.own).length > 1) {
+      errors.push(`Service family "${family.slug}" has more than one member marked option.own`)
+    }
+    if (family.pricing_url && !/^https?:\/\//.test(family.pricing_url)) {
+      errors.push(`Service family "${family.slug}" pricing_url must start with http:// or https://`)
     }
   }
 

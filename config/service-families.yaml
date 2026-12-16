@@ -1,0 +1,24 @@
+# Service families: services that are choices within one offering.
+#
+# A cloud provider sells hundreds of machine sizes; a catalog lists a few
+# (small / medium / large) so a researcher has something to budget with.  A
+# family says that out loud.  The Details window for any member shows the
+# family's explanation, every listed option side by side, and the provider's
+# own price list.
+#
+# The base ships no families, because the base ships no services.  Put yours
+# in your layer (layers/<your-school>/service-families.yaml); the Northwinds
+# demo has worked examples of both kinds:
+#
+#   open_choice: true    the listed options are budgeting references; once the
+#                        account exists the researcher picks any size they want
+#   open_choice: false   the listed options are the offering (three desktop
+#                        sizes, say); the family just puts them side by side
+#
+# A service joins a family with `family: <slug>` and describes its own row
+# with `option:` (label, type, specs, hourly_rate, own).  One member may be
+# `option.own: true`: the "bring your own size" line, where the researcher
+# types the size they chose and its hourly rate.
+#
+# Field reference: docs/ADMIN-GUIDE/CUSTOMIZE.md#service-familiesyaml
+service_families: []

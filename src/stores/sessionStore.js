@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { migrateLegacySlugs } from '../lib/legacySlugs.js'
+import { normalizeSizing, sizingMonthly } from '../lib/serviceFamilies.js'
 
 // localStorage key. The stored value is the raw session object below — there
 // is no schema version; loadFromLocalStorage shallow-merges it over
@@ -64,7 +65,8 @@ export const useSessionStore = defineStore('session', () => {
       },
 
       selected_services: [],
-      // Each service entry: { service_slug, estimate, use_subsidy, notes, archive_estimate, acknowledged }
+      // Each service entry: { service_slug, estimate, use_subsidy, notes, archive_estimate, acknowledged, sizing }
+      // sizing = how a dollar budget was worked out from an hourly rate, or null (lib/serviceFamilies)
       // use_subsidy = slug of an opt-in (non-auto_apply) subsidy, or null
 
       selected_software: [],
@@ -250,7 +252,8 @@ export const useSessionStore = defineStore('session', () => {
       use_subsidy: null,
       notes: '',
       archive_estimate: null,
-      acknowledged: false
+      acknowledged: false,
+      sizing: null
     })
     session.value.updated_at = new Date().toISOString()
   }
@@ -274,6 +277,26 @@ export const useSessionStore = defineStore('session', () => {
     )
     if (service) {
       service.estimate = estimate
+      // A typed figure replaces one worked out from an hourly rate.
+      service.sizing = null
+      session.value.updated_at = new Date().toISOString()
+    }
+  }
+
+  /**
+   * Budget a pass-through service from an hourly rate (lib/serviceFamilies):
+   * { type, hourly_rate, hours_per_month, count }.  Sets the estimate to the
+   * monthly dollars it works out to and keeps the working, so every output
+   * can say what the figure stands for.
+   */
+  function updateServiceSizing(serviceSlug, sizing) {
+    const service = session.value.selected_services.find(
+      s => s.service_slug === serviceSlug
+    )
+    const clean = normalizeSizing(sizing)
+    if (service && clean) {
+      service.sizing = clean
+      service.estimate = sizingMonthly(clean)
       session.value.updated_at = new Date().toISOString()
     }
   }
@@ -470,6 +493,7 @@ export const useSessionStore = defineStore('session', () => {
     addService,
     removeService,
     updateServiceEstimate,
+    updateServiceSizing,
     updateServiceSubsidy,
     updateServiceArchiveEstimate,
     updateServiceAcknowledgment,

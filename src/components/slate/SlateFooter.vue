@@ -9,6 +9,7 @@ import { ChevronUp, ChevronDown, ArrowRight, FileText, Trash2, Shield, MessageSq
 import ExportModal from './ExportModal.vue'
 import CostDisclaimer from '@/components/CostDisclaimer.vue'
 import StartingPointNote from '@/components/StartingPointNote.vue'
+import { sizingLabel } from '@/lib/serviceFamilies'
 import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
 
 const slateStore = useSlateStore()
@@ -366,6 +367,10 @@ function handleWipeSlate() {
                       :aria-label="`Quantity in ${item.unit}`"
                     />
                     <span class="text-sm text-text-muted">{{ item.unit }}</span>
+                  </div>
+                  <!-- What a dollar budget stands for, when it came from an hourly rate -->
+                  <div v-if="item.sizing" class="mt-0.5 text-xs text-text-muted">
+                    Budgeted as {{ sizingLabel(item.sizing) }}
                   </div>
                   <!-- Free-allocation split (only when the service has a free floor) -->
                   <div

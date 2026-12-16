@@ -10,6 +10,7 @@ import { useCountUp } from '@/composables/useCountUp'
 import { Download, FileText, RefreshCw, ExternalLink, FileCode, Copy, Check } from 'lucide-vue-next'
 import StartingPointNote from '@/components/StartingPointNote.vue'
 import { startingPointMarkdown } from '@/lib/startingPoint'
+import { sizingLabel } from '@/lib/serviceFamilies'
 import PageFeedback from '@/components/feedback/PageFeedback.vue'
 import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
 
@@ -71,6 +72,12 @@ const dmpHtml = computed(() => {
 })
 
 // Format currency
+// "2 x nimbus.m8 at $0.42/hr, 730 hr/mo" when a service's dollar budget was
+// worked out from an hourly rate on the Estimate step; '' otherwise.
+function sizingFor(serviceSlug) {
+  return sizingLabel(sessionStore.session.selected_services.find(s => s.service_slug === serviceSlug)?.sizing)
+}
+
 function formatCurrency(value) {
   return new Intl.NumberFormat('en-US', {
     style: 'currency',
@@ -131,7 +138,8 @@ function exportBudget() {
 
   const b = costBreakdown.value
   for (const service of b.byService) {
-    lines.push(`| ${service.name} | ${formatCurrency(service.monthly)} | ${formatCurrency(service.grant)} | ${service.archive > 0 ? formatCurrency(service.archive) : '—'} |`)
+    const sized = sizingFor(service.service_slug)
+    lines.push(`| ${service.name}${sized ? ` (${sized})` : ''} | ${formatCurrency(service.monthly)} | ${formatCurrency(service.grant)} | ${service.archive > 0 ? formatCurrency(service.archive) : '—'} |`)
   }
   for (const sw of softwareCosted.value) {
     lines.push(`| ${sw.id} (software licence) | ${formatCurrency(sw.annual / 12)} | ${formatCurrency(sw.grant)} | — |`)
@@ -337,9 +345,12 @@ function startOver() {
                 :key="service.service_slug"
                 class="border-b border-border"
               >
-                <td
-                  class="py-3 px-4 text-text"
-                >{{ service.name }}</td>
+                <td class="py-3 px-4 text-text">
+                  {{ service.name }}
+                  <span v-if="sizingFor(service.service_slug)" class="block text-xs text-text-muted">
+                    Budgeted as {{ sizingFor(service.service_slug) }}
+                  </span>
+                </td>
                 <td
                   class="py-3 px-4 text-right text-text-secondary"
                 >{{ formatCurrency(service.monthly) }}</td>

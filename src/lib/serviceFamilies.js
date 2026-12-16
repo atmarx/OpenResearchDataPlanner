@@ -1,0 +1,133 @@
+// Service families: services that are choices within one offering.
+//
+// A cloud provider sells hundreds of machine sizes; a catalog lists three
+// (small / medium / large) so a researcher has something to budget with.  A
+// family says so out loud: it names the offering, explains what the listed
+// options are, links the provider's price list, and, when one member is marked
+// `option.own`, lets the researcher bring back a size of their own with its
+// hourly rate.
+//
+// Config: service-families.yaml (the family) + each service's `family` and
+// `option` (its row in the list).  Pure functions; the Details window, the
+// Estimate step and the workbench all read from here.
+
+/** Hours in an average month (8,760 / 12).  What "always on" means. */
+export const HOURS_PER_MONTH = 730
+
+const money = n => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: n < 10 && n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`
+
+/** The family a service belongs to, or null. */
+export function familyOf(service, config) {
+  if (!service?.family) return null
+  return (config?.service_families || []).find(f => f.slug === service.family) || null
+}
+
+/**
+ * A family with its members resolved, in catalog order, own-size last.
+ * Each member: { service, slug, label, type, specs, hourlyRate, monthlyAlwaysOn, own, price }
+ * `tierSlug` + `isAvailable` (optional) mark members the tier can't use.
+ */
+export function familyView(service, config, { tierSlug = null, isAvailable = null } = {}) {
+  const family = familyOf(service, config)
+  if (!family) return null
+  const members = (config?.services || [])
+    .filter(s => s.family === family.slug && !s.is_archive_tier)
+    .map(s => {
+      const o = s.option || {}
+      const hourlyRate = Number(o.hourly_rate) > 0 ? Number(o.hourly_rate) : null
+      return {
+        service: s,
+        slug: s.slug,
+        label: o.label || s.name,
+        type: o.type || null,
+        specs: o.specs || null,
+        hourlyRate,
+        monthlyAlwaysOn: hourlyRate ? Math.round(hourlyRate * HOURS_PER_MONTH) : null,
+        own: Boolean(o.own),
+        price: memberPrice(s, hourlyRate),
+        current: s.slug === service.slug,
+        available: tierSlug && isAvailable ? Boolean(isAvailable(s.slug, tierSlug)) : true
+      }
+    })
+    .sort((a, b) => Number(a.own) - Number(b.own))
+  return {
+    slug: family.slug,
+    name: family.name,
+    optionsLabel: family.options_label || 'Options',
+    explainer: family.explainer || (family.open_choice ? OPEN_CHOICE_FALLBACK : null),
+    openChoice: Boolean(family.open_choice),
+    pricingUrl: family.pricing_url || null,
+    pricingLabel: family.pricing_label || "The provider's price list",
+    members,
+    own: members.find(m => m.own) || null
+  }
+}
+
+const OPEN_CHOICE_FALLBACK =
+  'These are reference sizes to budget with.  Once your account is set up you choose your own resources, so you are not limited to the sizes listed here.'
+
+/** What a member costs, in a few words, for its row in the list. */
+function memberPrice(service, hourlyRate) {
+  if (service.option?.own) return 'Your rate'
+  if (hourlyRate) return `about ${money(hourlyRate)}/hr`
+  const cm = service.cost_model || {}
+  if (cm.type === 'consultation') return 'By consultation'
+  if (cm.type === 'tiered' && cm.tiers?.length) return `from ${money(cm.tiers[cm.tiers.length - 1].price)}/${cm.unit || 'unit'}`
+  if (cm.unit === 'USD') return 'At cost'
+  const price = Number(cm.price) || 0
+  if (!price) return 'Free'
+  return `${money(price)}/${cm.billing_period === 'year' ? 'yr' : 'mo'}`
+}
+
+/**
+ * Can this service be budgeted from an hourly rate?  Only pass-through
+ * services (budgeted in dollars) that either carry a reference rate or are the
+ * family's bring-your-own member.
+ */
+export function canSizeByRate(service) {
+  if (!service || service.cost_model?.unit !== 'USD') return false
+  return Boolean(service.option?.own) || Number(service.option?.hourly_rate) > 0
+}
+
+/** A clean sizing record, or null when it doesn't add up to a cost. */
+export function normalizeSizing(input) {
+  if (!input) return null
+  const hourly_rate = Number(input.hourly_rate)
+  const hours_per_month = Number(input.hours_per_month)
+  const count = Number(input.count)
+  if (!(hourly_rate > 0) || !(hours_per_month > 0) || !(count > 0)) return null
+  return {
+    type: String(input.type || '').trim().slice(0, 80) || null,
+    hourly_rate,
+    hours_per_month: Math.min(hours_per_month, 744),
+    count: Math.max(1, Math.round(count))
+  }
+}
+
+/** Monthly dollars for a sizing: rate x hours x machines, to the dollar. */
+export function sizingMonthly(input) {
+  const s = normalizeSizing(input)
+  return s ? Math.round(s.hourly_rate * s.hours_per_month * s.count) : 0
+}
+
+/** "2 x nimbus.m8 at $0.42/hr, 730 hr/mo" */
+export function sizingLabel(input) {
+  const s = normalizeSizing(input)
+  if (!s) return ''
+  const what = s.type || 'machine'
+  const lead = s.count > 1 ? `${s.count} x ${what}` : what
+  return `${lead} at ${money(s.hourly_rate)}/hr, ${s.hours_per_month.toLocaleString('en-US')} hr/mo`
+}
+
+/** The starting values for the rate helper on a given service. */
+export function defaultSizing(service, existing = null) {
+  const kept = normalizeSizing(existing)
+  if (kept) return kept
+  const o = service?.option || {}
+  return {
+    type: o.own ? '' : (o.type || ''),
+    hourly_rate: o.own ? null : (Number(o.hourly_rate) || null),
+    hours_per_month: HOURS_PER_MONTH,
+    count: 1
+  }
+}

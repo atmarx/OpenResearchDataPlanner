@@ -48,6 +48,7 @@ config/                       # The base: generic defaults upstream ships (don't
 ├── legal.yaml                # Terms, disclaimers, per-tier legal notices
 ├── explainers.yaml           # Concept explainers + just-in-time nudges
 ├── navigation.yaml           # Header menus
+├── service-families.yaml     # Choices within one offering (cloud sizes)
 ├── dmp-templates/            # Handlebars templates for DMP output (in your layer)
 ├── export-templates/         # Handlebars template for the slate export
 ├── ai-guidance/              # AI guidance applet configs (/ai)

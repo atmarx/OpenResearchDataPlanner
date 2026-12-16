@@ -16,7 +16,16 @@ const props = defineProps({
   category: { type: Object, default: null },
   mappingsIndex: { type: Object, default: () => ({}) },
   servicesBySlug: { type: Object, default: () => ({}) },
-  tierClass: { type: Function, required: true }
+  tierClass: { type: Function, required: true },
+  // The service's family, resolved (lib/serviceFamilies familyView), or null.
+  family: { type: Object, default: null },
+  // The primary button.  The services page adds to the slate; the wizard
+  // adds to (or removes from) the plan.
+  addLabel: { type: String, default: 'Add to slate' },
+  added: { type: Boolean, default: false },
+  // Where "Copy link" points.  Off inside the wizard, where a link can't
+  // bring anyone back to this step.
+  shareable: { type: Boolean, default: true }
 })
 const emit = defineEmits(['close', 'add', 'open'])
 
@@ -154,6 +163,60 @@ watch(() => props.service.slug, () => { scroller.value?.scrollTo({ top: 0 }); cl
             </div>
           </section>
 
+          <!-- The family: the other choices within this offering -->
+          <section v-if="family" :aria-labelledby="`service-${service.slug}-family`">
+            <h3 :id="`service-${service.slug}-family`" class="mb-2 text-sm font-semibold text-text">
+              {{ family.optionsLabel }} <span class="font-normal text-text-muted">· {{ family.name }}</span>
+            </h3>
+            <div class="overflow-hidden rounded-lg border border-border">
+              <ul class="divide-y divide-border">
+                <li v-for="m in family.members" :key="m.slug">
+                  <component
+                    :is="m.current || !m.available ? 'div' : 'button'"
+                    :type="m.current || !m.available ? undefined : 'button'"
+                    class="flex w-full items-start gap-3 p-3 text-left text-sm"
+                    :class="m.current ? 'bg-primary/5' : m.available ? 'hover:bg-surface-alt' : 'opacity-70'"
+                    :aria-current="m.current ? 'true' : undefined"
+                    @click="!m.current && m.available && emit('open', m.slug)"
+                  >
+                    <span
+                      class="mt-0.5 h-2 w-2 shrink-0 rounded-full"
+                      :class="m.current ? 'bg-primary' : 'bg-border-strong'"
+                      aria-hidden="true"
+                    />
+                    <span class="min-w-0 flex-1">
+                      <span class="font-medium" :class="m.current || !m.available ? 'text-text' : 'text-primary'">{{ m.label }}</span>
+                      <span v-if="m.current" class="ml-1.5 text-xs text-text-muted">this one</span>
+                      <span v-if="!m.available" class="ml-1.5 text-xs text-text-muted">not offered for your data tier</span>
+                      <span v-if="m.own" class="block text-xs text-text-muted">You enter the machine type and its hourly rate on the Estimate step.</span>
+                      <span v-else-if="m.specs || m.type" class="block text-xs text-text-muted">
+                        <template v-if="m.specs">{{ m.specs }}</template>
+                        <template v-if="m.specs && m.type"> · </template>
+                        <template v-if="m.type">matches <code class="rounded bg-surface-alt px-1 py-px text-[0.7rem]">{{ m.type }}</code></template>
+                      </span>
+                    </span>
+                    <span class="shrink-0 text-right tabular-nums">
+                      <span class="block text-text">{{ m.price }}</span>
+                      <span v-if="m.monthlyAlwaysOn" class="block text-xs text-text-muted">about ${{ m.monthlyAlwaysOn.toLocaleString('en-US') }}/mo always on</span>
+                    </span>
+                  </component>
+                </li>
+              </ul>
+              <div v-if="family.explainer" class="md-body border-t border-border bg-surface-alt/60 px-3 py-2 text-sm text-text-secondary">
+                <AnnotatedHtml :html="renderMarkdown(family.explainer)" />
+              </div>
+              <div v-if="family.pricingUrl" class="border-t border-border bg-surface-alt/60 p-3 text-sm">
+                <a
+                  :href="family.pricingUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                >{{ family.pricingLabel }} <ExternalLink class="h-3 w-3" aria-hidden="true" /><span class="sr-only">(opens in a new tab)</span></a>
+                <span v-if="family.own" class="text-text-muted"> · find your size there, then bring back its name and hourly rate.</span>
+              </div>
+            </div>
+          </section>
+
           <!-- Where you can use it -->
           <section>
             <h3 class="mb-2 text-sm font-semibold text-text">Where you can use it</h3>
@@ -243,6 +306,7 @@ watch(() => props.service.slug, () => { scroller.value?.scrollTo({ top: 0 }); cl
         <!-- Footer: the two things you came to do -->
         <div class="flex flex-wrap items-center gap-2 border-t border-border bg-surface p-4">
           <button
+            v-if="shareable"
             type="button"
             class="inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-sm text-text-muted hover:bg-surface-alt hover:text-text"
             @click="copyLink"
@@ -264,11 +328,14 @@ watch(() => props.service.slug, () => { scroller.value?.scrollTo({ top: 0 }); cl
             </a>
             <button
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-dark"
+              class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold"
+              :class="added
+                ? 'border border-border-strong text-text hover:bg-surface-alt'
+                : 'bg-primary text-on-primary hover:bg-primary-dark'"
               @click="emit('add', service)"
             >
-              <Plus class="h-4 w-4" aria-hidden="true" />
-              Add to slate
+              <component :is="added ? Check : Plus" class="h-4 w-4" aria-hidden="true" />
+              {{ addLabel }}
             </button>
           </div>
         </div>

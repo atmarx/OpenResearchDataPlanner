@@ -2,11 +2,14 @@
 import { computed, ref } from 'vue'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
-import { Check, Plus, Minus, Info, AlertTriangle, Cpu, HardDrive, Cloud, Box, LifeBuoy, Scale } from 'lucide-vue-next'
+import { Check, Plus, Minus, Info, AlertTriangle, Cpu, HardDrive, Cloud, Box, LifeBuoy, Scale, Layers, PanelTopOpen } from 'lucide-vue-next'
 import CompareModal from './CompareModal.vue'
 import AnnotatedText from '@/components/acronyms/AnnotatedText.vue'
 import AnnotatedHtml from '@/components/acronyms/AnnotatedHtml.vue'
 import { renderMarkdown } from '@/lib/markdown'
+import ServiceDetailModal from '@/components/services/ServiceDetailModal.vue'
+import { indexMappings, priceSummary } from '@/lib/serviceInfo'
+import { familyView, familyOf } from '@/lib/serviceFamilies'
 
 const configStore = useConfigStore()
 const sessionStore = useSessionStore()
@@ -22,6 +25,54 @@ const activeNotes = ref({ title: '', content: '' })
 
 // Compare modal state
 const compareCategory = ref(null)
+
+// Details window: one service in full, same window the services page opens.
+const detailSlug = ref(null)
+const detailService = computed(() => detailSlug.value ? configStore.servicesBySlug[detailSlug.value] || null : null)
+const detailFamily = computed(() => detailService.value
+  ? familyView(detailService.value, configStore.config, {
+    tierSlug: sessionStore.selectedTier,
+    isAvailable: (slug, tier) => configStore.isServiceAvailableForTier(slug, tier)
+  })
+  : null)
+const mappingsIndex = computed(() => indexMappings(configStore.config?.mappings || []))
+const tiers = computed(() => configStore.config?.tiers || [])
+const TIER_COLORS = {
+  green: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300',
+  yellow: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300',
+  orange: 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300',
+  red: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+}
+function tierClass(tierSlug) {
+  return TIER_COLORS[configStore.tiersBySlug[tierSlug]?.color] || 'bg-surface-alt text-text'
+}
+// A family member the tier can't use isn't on this step, so its row in the
+// Details window shows the note instead of opening.
+function openDetails(slug) {
+  if (configStore.servicesBySlug[slug]) detailSlug.value = slug
+}
+// "Pairs well with" can open a service this tier doesn't offer: reading about
+// it is fine, adding it is not.
+function toggleFromDetails(service) {
+  if (!isServiceSelected(service.slug) && !configStore.isServiceAvailableForTier(service.slug, sessionStore.selectedTier)) return
+  toggleService(service)
+}
+
+/** "One of 4 sizes": the chip that says a card is one choice among several. */
+function familyChip(service) {
+  const family = familyOf(service, configStore.config)
+  if (!family) return null
+  const n = (configStore.config?.services || []).filter(s => s.family === family.slug && !s.is_archive_tier).length
+  if (n < 2) return null
+  const noun = (family.options_label || 'Options').toLowerCase()
+  return `One of ${n} ${noun}`
+}
+
+/** The price line on a card, in words (never "$1/USD/mo"). */
+function priceLine(service) {
+  const p = priceSummary(service.cost_model)
+  return p.headline
+}
 
 // Category icons mapping
 const categoryIcons = {
@@ -241,19 +292,22 @@ function handleCompareSelect(service) {
                   <AnnotatedText :text="service.description" />
                 </p>
 
-                <!-- Pricing info -->
+                <!-- Pricing info (lib/serviceInfo priceSummary) -->
                 <div class="text-sm mt-2 text-text-muted">
-                  <span v-if="service.cost_model.type === 'unit'">
-                    ${{ service.cost_model.price }}/{{ service.cost_model.unit }}/mo
-                  </span>
-                  <!-- "from" = last tier's price: tiers are volume discounts, cheapest last -->
-                  <span v-else-if="service.cost_model.type === 'tiered'">
-                    Tiered pricing from ${{ service.cost_model.tiers[service.cost_model.tiers.length - 1].price }}/{{ service.cost_model.unit }}
-                  </span>
-                  <span v-else-if="service.cost_model.type === 'consultation'">
-                    Pricing via consultation
-                  </span>
+                  {{ priceLine(service) }}
+                  <template v-if="service.option?.hourly_rate"> · about ${{ Number(service.option.hourly_rate).toFixed(2) }}/hr</template>
                 </div>
+
+                <!-- One choice among several (service-families.yaml) -->
+                <button
+                  v-if="familyChip(service)"
+                  type="button"
+                  class="mt-2 inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 text-xs text-text-secondary hover:border-primary hover:text-primary"
+                  @click.stop="openDetails(service.slug)"
+                >
+                  <Layers class="h-3 w-3" aria-hidden="true" />
+                  {{ familyChip(service) }}
+                </button>
 
                 <!-- Approval badge -->
                 <span
@@ -264,15 +318,28 @@ function handleCompareSelect(service) {
                   Requires {{ getApprovalType(service.slug) }}
                 </span>
 
-                <!-- Notes preview -->
-                <button
-                  v-if="getServiceNotes(service.slug)"
-                  class="flex items-center gap-1 text-xs hover:underline mt-2 text-primary"
-                  @click.stop="showRequirements(service)"
-                >
-                  <Info class="w-3 h-3" />
-                  View requirements
-                </button>
+                <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                  <!-- Details: the whole service, in the same window the services page opens -->
+                  <button
+                    type="button"
+                    class="flex items-center gap-1 text-xs font-medium hover:underline text-primary"
+                    @click.stop="openDetails(service.slug)"
+                  >
+                    <PanelTopOpen class="w-3 h-3" aria-hidden="true" />
+                    Details<span class="sr-only">: {{ service.name }}</span>
+                  </button>
+
+                  <!-- Notes preview -->
+                  <button
+                    v-if="getServiceNotes(service.slug)"
+                    type="button"
+                    class="flex items-center gap-1 text-xs hover:underline text-primary"
+                    @click.stop="showRequirements(service)"
+                  >
+                    <Info class="w-3 h-3" aria-hidden="true" />
+                    View requirements
+                  </button>
+                </div>
               </div>
 
               <!-- Selection button -->
@@ -441,5 +508,23 @@ function handleCompareSelect(service) {
         @select="handleCompareSelect"
       />
     </Teleport>
+
+    <!-- Service details -->
+    <ServiceDetailModal
+      v-if="detailService"
+      :service="detailService"
+      :tiers="tiers"
+      :category="configStore.categoriesBySlug[detailService.category] || null"
+      :mappings-index="mappingsIndex"
+      :services-by-slug="configStore.servicesBySlug"
+      :tier-class="tierClass"
+      :family="detailFamily"
+      :add-label="isServiceSelected(detailService.slug) ? 'In your plan · remove' : 'Add to plan'"
+      :added="isServiceSelected(detailService.slug)"
+      :shareable="false"
+      @close="detailSlug = null"
+      @add="toggleFromDetails"
+      @open="openDetails"
+    />
   </div>
 </template>

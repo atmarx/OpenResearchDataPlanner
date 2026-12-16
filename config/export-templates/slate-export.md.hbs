@@ -22,7 +22,8 @@
 | | |
 |---|---|
 | Quantity | {{number quantity}} {{unit}} |
-{{#if archiveYears}}
+{{#if sizingLabel}}| Budgeted as | {{sizingLabel}} |
+{{/if}}{{#if archiveYears}}
 | Archive after the grant | {{currency archiveTotal}} ({{currency annualEstimate}}/yr × {{archiveYears}} yr) |
 {{else}}
 | Annual Cost | {{currency annualEstimate}} |

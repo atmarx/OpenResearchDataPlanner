@@ -634,6 +634,12 @@ services:
   - slug: stratusquo-compute-small
     name: "StratusQuo Compute - Small"
     category: compute
+    family: stratusquo-compute             # service-families.yaml
+    option:
+      label: "Small"
+      type: "nimbus.s2"                      # the provider's own name for this size
+      specs: "2 vCPU, 8 GB RAM"
+      hourly_rate: 0.08                    # illustrative list price
     pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
@@ -723,6 +729,12 @@ services:
   - slug: stratusquo-compute-medium
     name: "StratusQuo Compute - Medium"
     category: compute
+    family: stratusquo-compute             # service-families.yaml
+    option:
+      label: "Medium"
+      type: "nimbus.m8"                      # the provider's own name for this size
+      specs: "8 vCPU, 32 GB RAM"
+      hourly_rate: 0.38                    # illustrative list price
     pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
@@ -811,6 +823,12 @@ services:
   - slug: stratusquo-compute-large
     name: "StratusQuo Compute - Large"
     category: compute
+    family: stratusquo-compute             # service-families.yaml
+    option:
+      label: "Large"
+      type: "nimbus.l32"                      # the provider's own name for this size
+      specs: "32 vCPU, 128 GB RAM"
+      hourly_rate: 1.50                    # illustrative list price
     pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
     deployment:
       - cloud
@@ -899,6 +917,62 @@ services:
         - label: "Multi-GPU training"
           value: 12000
           description: "8-GPU node at ~50%"
+  # The family's "bring your own size" line.  A researcher who has looked up
+  # the size they will really run types its name and hourly rate on the
+  # Estimate step; the planner turns that into a monthly dollar budget.
+  - slug: stratusquo-compute-own
+    name: "StratusQuo Compute - Your own size"
+    category: compute
+    family: stratusquo-compute             # service-families.yaml
+    option:
+      label: "Your own size"
+      own: true
+    pricing_explainer: paying-less-to-wait   # spot / Flex / preemptible advice (explainers.yaml)
+    deployment:
+      - cloud
+    tech:
+      - "StratusQuo"
+    description: "Any Nimbus Nodes size you choose, budgeted from its hourly rate"
+    long_description: |
+      Small, Medium and Large are reference sizes.  StratusQuo sells many
+      more, and once your project exists you pick whichever you need.  If you
+      already know the size you will run, budget it here: look it up on the
+      StratusQuo price list, then enter its name and hourly rate on the
+      Estimate step.
+
+      Pass-through pricing with no markup. You're responsible for actual usage.
+
+      *StratusQuo is a fictional provider; prices are illustrative.*
+    documentation_url: "https://docs.northwinds.edu/stratusquo"
+
+    cost_model:
+      type: unit
+      unit: "USD"
+      unit_label: "Dollars"
+      price: 1.00
+      billing_period: month
+      note: |
+        Pass-through StratusQuo pricing (1:1 cost passthrough, no markup).
+        Your budget is the hourly rate you enter, times the hours you expect to run.
+
+    subsidies:
+      - slug: stratusquo-credits
+        name: "StratusQuo Research Credits"
+        description: "Apply for StratusQuo research credits (competitive)"
+        condition: "Apply at least 3 months before grant start"
+        discount_type: percent
+        discount_value: 50
+        auto_apply: false
+
+    archive_option: null
+
+    estimation:
+      prompt: "Estimated monthly StratusQuo spend for the size you chose?"
+      default_value: 0
+      min_value: 0
+      max_value: 25000
+      step: 25
+      unit_display: "$"
 
   - slug: stratusquo-storage-hot
     name: "StratusQuo Storage - Hot (Cumulus Blobs)"
@@ -1428,6 +1502,10 @@ services:
     fa_exempt: true  # Internal service center
     name: "Research VDI - Silver"
     category: environment
+    family: research-vdi                   # service-families.yaml
+    option:
+      label: "Silver"
+      specs: "4 vCPU, 16GB RAM"
     deployment:
       - on-prem
       - cloud
@@ -1503,6 +1581,10 @@ services:
     fa_exempt: true  # Internal service center
     name: "Research VDI - Gold"
     category: environment
+    family: research-vdi                   # service-families.yaml
+    option:
+      label: "Gold"
+      specs: "8 vCPU, 32GB RAM"
     deployment:
       - on-prem
       - cloud
@@ -1578,6 +1660,10 @@ services:
     fa_exempt: true  # Internal service center
     name: "Research VDI - Platinum"
     category: environment
+    family: research-vdi                   # service-families.yaml
+    option:
+      label: "Platinum"
+      specs: "16 vCPU, 64GB RAM"
     deployment:
       - on-prem
       - cloud

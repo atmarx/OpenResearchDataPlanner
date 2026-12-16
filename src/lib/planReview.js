@@ -12,6 +12,7 @@
 import { indexMappings, availabilityFor } from './serviceInfo.js'
 import { computeServiceCost, computeFanda } from './pricing.js'
 import { resolveWorkflowSteps } from './workflowSteps.js'
+import { sizingLabel } from './serviceFamilies.js'
 
 // ------------------------------------------------------------- formatting
 
@@ -21,10 +22,11 @@ export function formatMoney(amount) {
   return '$' + Math.round(Number(amount)).toLocaleString('en-US')
 }
 
-/** "100,000 Service Units", "50 TB", "1 GPU Hour". */
+/** "100,000 Service Units", "50 TB", "1 GPU Hour"; a dollar budget reads "$200 a month". */
 export function formatQuantity(quantity, unit) {
   const n = Number(quantity) || 0
   const label = String(unit || 'unit').trim()
+  if (/^(usd|dollars?)$/i.test(label)) return `$${n.toLocaleString('en-US')} a month`
   const abbreviation = /^[A-Z0-9]{1,4}$/.test(label)
   const plural = n === 1 || abbreviation || /s$/i.test(label) ? label : `${label}s`
   return `${n.toLocaleString('en-US')} ${plural}`
@@ -105,6 +107,8 @@ export function reviewPlan(data, config) {
       known: !!service,
       verdict,
       quantityLabel: formatQuantity(item.quantity, item.unit || service?.cost_model?.unit_label),
+      // What a dollar budget stands for, when the researcher worked it out from a rate
+      sizingLabel: sizingLabel(item.sizing) || null,
       monthly: item.monthlyEstimate ?? null,
       annual: item.annualEstimate ?? null,
       priceNow,
@@ -219,7 +223,8 @@ export function reviewReply(plan, config, { staffName = '' } = {}) {
   ]
   for (const item of data.slate?.items || []) {
     const info = r.items.find(i => i.id === item.id)
-    lines.push(`- ${info?.name || item.service} (${info?.quantityLabel || item.quantity}): ${ITEM_STATUS[item.itStatus] || ITEM_STATUS.pending}`)
+    const what = [info?.quantityLabel || item.quantity, info?.sizingLabel].filter(Boolean).join('; ')
+    lines.push(`- ${info?.name || item.service} (${what}): ${ITEM_STATUS[item.itStatus] || ITEM_STATUS.pending}`)
     if (item.itNotes) lines.push(`  ${item.itNotes}`)
   }
   // Findings are written for the reviewer; the ones worth raising carry a
