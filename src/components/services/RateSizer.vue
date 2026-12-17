@@ -7,6 +7,7 @@
 // they typed by hand is never overwritten behind their back.
 import { computed, reactive, watch } from 'vue'
 import { Calculator, ExternalLink, Check } from 'lucide-vue-next'
+import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
 import { defaultSizing, normalizeSizing, sizingMonthly, sizingLabel, HOURS_PER_MONTH } from '@/lib/serviceFamilies'
 
 const props = defineProps({
@@ -37,6 +38,13 @@ const applied = computed(() => {
   return Boolean(a && c && a.type === c.type && a.hourly_rate === c.hourly_rate
     && a.hours_per_month === c.hours_per_month && a.count === c.count)
 })
+// What the same machines would cost left on all month, to show what the
+// chosen hours save.
+const alwaysOn = computed(() => (clean.value ? sizingMonthly({ ...clean.value, hours_per_month: HOURS_PER_MONTH }) : 0))
+const saved = computed(() => Math.max(0, alwaysOn.value - monthly.value))
+// The family's cost advice (explainers.yaml).  The service's own
+// pricing_explainer already sits in Pricing Details on the same card.
+const explainerIds = computed(() => (props.family?.explainers || []).filter(e => e !== props.service.pricing_explainer))
 const id = computed(() => `rate-sizer-${props.service.slug}`)
 </script>
 
@@ -128,12 +136,21 @@ const id = computed(() => `rate-sizer-${props.service.slug}`)
         @click="form.hours_per_month = h.value"
       >{{ h.label }} · {{ h.value }} hr</button>
     </div>
+    <p class="mt-2 text-xs text-text-muted">
+      You pay for the hours a machine is running, in use or not.  Switched off, the hourly charge stops.
+      <template v-for="e in explainerIds" :key="e">
+        <ExplainerJit :explainer-id="e" anchor="rate-sizer" />
+      </template>
+    </p>
 
     <div class="mt-3 flex flex-wrap items-center gap-3">
       <p class="text-sm text-text" aria-live="polite">
         <template v-if="clean">
           <span class="text-text-muted">{{ sizingLabel(form) }} =</span>
           <span class="font-semibold tabular-nums"> ${{ monthly.toLocaleString('en-US') }}/month</span>
+          <span v-if="saved > 0" class="block text-xs text-text-muted">
+            ${{ saved.toLocaleString('en-US') }} a month less than leaving {{ clean.count > 1 ? 'them' : 'it' }} on.
+          </span>
         </template>
         <span v-else class="text-text-muted">Enter a rate to see the monthly figure.</span>
       </p>

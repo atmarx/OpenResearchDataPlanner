@@ -124,3 +124,47 @@ explainers:
       you can defend.  If your work can restart or wait overnight, the
       discount is yours to take when the grant runs — as savings, not as the
       budget.
+
+  # Running a cloud machine for fewer hours, and the other levers on a
+  # pay-as-you-go bill.  ADVICE ONLY: the planner budgets the rate and hours the
+  # researcher enters (the rate helper on the Estimate step); this explains why
+  # the hours matter and what else moves the number.  Surfaces wherever a
+  # service family lists it under `explainers` (service-families.yaml): in the
+  # service's Details window and beside the hours in the rate helper.
+  keeping-cloud-costs-down:
+    title: "How do I keep a cloud bill down?"
+    audience: [researchers, pi, grants]
+
+    jit:
+      link_text: "How do I keep this bill down? →"
+      anchors:
+        - service-details      #   ServiceDetailModal, in "What it costs"
+        - rate-sizer           #   EstimateStep's rate helper, under the hours
+
+    short: >-
+      Mostly by not paying for hours you don't use.  A cloud machine bills for
+      every hour it is running, whether or not anyone is working on it, so one
+      left on around the clock costs about four times as much as one that runs
+      only during the working day.  Turn it off when you're done and the
+      hourly charge stops.  The other levers are smaller: pick the smallest
+      size that does the job, commit to capacity you know you'll run all
+      year, and let work that can restart run on interruptible machines.
+
+    table:
+      caption: "Four ways to spend less on the same work"
+      columns: ["", "What you do", "What it saves", "Watch for"]
+      rows:
+        - ["Turn it off when idle", "Set an automatic shut-down schedule; start the machine when you need it", "Working hours only (8 hours a day, weekdays) is about a quarter of the always-on bill", "Its disks keep billing while it's off.  On some clouds a machine has to be released, not just shut down from inside, before the charge stops"]
+        - ["Fit the size to the work", "Start small, watch what the machine really uses, move up only if it's slow", "Sizes usually double as they go up, and so does the rate", "Changing size means a restart"]
+        - ["Commit ahead", "Reserve capacity you know will run all year", "Often a third or more off the hourly rate", "You pay for it used or not, and the term can outlast the need"]
+        - ["Let it be interrupted", "Run restartable work on spot or preemptible machines", "Large, but it changes hour to hour", "Evictions add runtime; see \"Could this cost less if it waited?\""]
+      footnote: >-
+        Savings are typical ranges, not quotes — check your provider's current
+        terms, and ask your research IT support what is already set up for
+        you: shut-down schedules and committed discounts are often arranged
+        centrally.
+
+    bottom_line: >-
+      Budget the hours you expect the machine to run, then set the shut-down
+      schedule that makes those hours true.  A machine left on over a long
+      weekend is how a careful cloud budget runs over.

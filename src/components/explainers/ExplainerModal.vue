@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, onUnmounted } from 'vue'
 import { ExternalLink, X } from 'lucide-vue-next'
 import { useConfigStore } from '@/stores/configStore'
 import { renderMarkdown } from '@/lib/markdown'
@@ -14,6 +14,14 @@ const props = defineProps({
 const emit = defineEmits(['close'])
 
 const configStore = useConfigStore()
+
+// Esc closes this explainer and nothing under it: it can open on top of
+// another dialog (a service's Details window), which listens for Esc too.
+function onKey(e) {
+  if (e.key === 'Escape') { e.stopPropagation(); emit('close') }
+}
+onMounted(() => document.addEventListener('keydown', onKey, true))
+onUnmounted(() => document.removeEventListener('keydown', onKey, true))
 
 // "Read the full guide →" resolves full_guide.corpus_path against the
 // governance corpus base URL (meta.governance_corpus_url). If no base is
@@ -76,7 +84,9 @@ const fullGuideUrl = computed(() => {
                 >
                   {{ explainer.table.caption }}
                 </caption>
-                <thead v-if="explainer.table.columns?.length">
+                <!-- Phones: no header row; each row stacks, with the column
+                     name in front of each cell (a four-column table doesn't fit). -->
+                <thead v-if="explainer.table.columns?.length" class="hidden sm:table-header-group">
                   <tr class="border-t border-b border-border">
                     <th
                       v-for="(col, i) in explainer.table.columns"
@@ -87,19 +97,22 @@ const fullGuideUrl = computed(() => {
                     </th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody class="border-t border-border sm:border-t-0">
                   <tr
                     v-for="(row, i) in explainer.table.rows"
                     :key="i"
-                    class="border-b last:border-b-0 border-border"
+                    class="block px-3 py-2 sm:table-row sm:p-0 border-b last:border-b-0 border-border"
                   >
                     <td
                       v-for="(cell, j) in row"
                       :key="j"
-                      class="px-3 py-2 align-top"
+                      class="block py-0.5 sm:table-cell sm:px-3 sm:py-2 align-top"
                       :class="j === 0 ? 'font-medium text-text' : 'text-text-secondary'"
                     >
-                      {{ cell }}
+                      <span
+                        v-if="j > 0 && explainer.table.columns?.[j]"
+                        class="sm:hidden text-xs font-medium text-text-muted"
+                      >{{ explainer.table.columns[j] }}: </span>{{ cell }}
                     </td>
                   </tr>
                 </tbody>

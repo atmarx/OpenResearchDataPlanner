@@ -896,6 +896,8 @@ service_families:
     explainer: |                         # Markdown, shown under the list
       The provider sells many sizes.  We picked three to budget with.
       **They are not a limit:** once your account is set up you choose your own.
+    explainers:                          # cost advice from explainers.yaml
+      - keeping-cloud-costs-down
     pricing_url: "https://provider.example/pricing"
     pricing_label: "Provider price list"
 ```
@@ -906,6 +908,7 @@ service_families:
 | `options_label` | optional | The list's heading: "Sizes", "Tiers", "Plans" (default "Options") |
 | `open_choice` | optional | `true`: the listed options are budgeting references and the researcher may pick anything the provider sells.  With no `explainer`, a built-in sentence says so.  `false` (default): the listed options are the offering |
 | `explainer` | optional | Markdown under the list.  Say what the options are for, in your own words |
+| `explainers` | optional | List of ids from `explainers.yaml`.  Each shows as a quiet link in every member's Details window and beside the hours in the rate helper.  The base ships `keeping-cloud-costs-down` (turn the machine off when idle, fit the size, commit ahead, run interruptible) |
 | `pricing_url`, `pricing_label` | optional | Link to the provider's price list (must be `http(s)://`) |
 
 A service joins a family with two fields in `services.yaml`:
@@ -2276,7 +2279,15 @@ The terms layer. Have your counsel review it before go-live (the file's `counsel
 
 ### explainers.yaml
 
-Short in-app explainers, keyed by id under `explainers:`. The app currently renders one id, `overhead-and-direct-costs`, as a "→" nudge on the results step, slate, and Service Matrix cost column.
+Short in-app explainers, keyed by id under `explainers:`.  Each renders as a "→" nudge that opens the explainer.  The base ships three:
+
+| Id | Where it shows |
+|----|----------------|
+| `overhead-and-direct-costs` | Results step, slate, and Service Matrix cost column |
+| `paying-less-to-wait` | Any service that sets `pricing_explainer: paying-less-to-wait` (Estimate step and Details window), and the LLM API calculator |
+| `keeping-cloud-costs-down` | Any service family that lists it under `explainers` (Details window and the rate helper) |
+
+The base text names no prices: your layer supplies any numbers.
 
 | Key | Purpose |
 |-----|---------|

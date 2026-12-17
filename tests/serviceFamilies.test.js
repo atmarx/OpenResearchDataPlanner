@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
   HOURS_PER_MONTH, familyOf, familyView, canSizeByRate,
-  normalizeSizing, sizingMonthly, sizingLabel, defaultSizing
+  normalizeSizing, sizingMonthly, sizingLabel, defaultSizing, costExplainerIds
 } from '../src/lib/serviceFamilies.js'
 import { validateConfig } from '../scripts/build-config.js'
 import { formatQuantity, reviewPlan, reviewReply } from '../src/lib/planReview.js'
@@ -111,6 +111,26 @@ describe('budgeting from an hourly rate', () => {
   })
 })
 
+describe('cost explainers on a family', () => {
+  const explainers = { 'spend-less': { title: 'Spend less' }, 'wait': { title: 'Wait' } }
+  const withAdvice = {
+    ...config,
+    explainers,
+    service_families: [{ ...config.service_families[0], explainers: ['spend-less', 'gone', 'spend-less'] }, config.service_families[1]]
+  }
+
+  it('lists the ones explainers.yaml has, once each', () => {
+    expect(familyView(bySlug['vm-s'], withAdvice).explainers).toEqual(['spend-less'])
+    expect(familyView(bySlug['vm-s'], config).explainers).toEqual([])
+  })
+
+  it("puts the family's advice ahead of the service's own pricing explainer", () => {
+    expect(costExplainerIds({ ...bySlug['vm-s'], pricing_explainer: 'wait' }, withAdvice)).toEqual(['spend-less', 'wait'])
+    expect(costExplainerIds({ ...bySlug.loner, pricing_explainer: 'wait' }, withAdvice)).toEqual(['wait'])
+    expect(costExplainerIds(bySlug.loner, withAdvice)).toEqual([])
+  })
+})
+
 describe('service family validation (build-config validateConfig)', () => {
   const base = (over = {}) => ({
     tiers: [{ slug: 'low' }],
@@ -142,6 +162,13 @@ describe('service family validation (build-config validateConfig)', () => {
 
   it('rejects a family nobody belongs to', () => {
     expect(errorsOf(base({ service_families: [{ slug: 'cloud-vm', name: 'x' }, { slug: 'empty', name: 'Empty' }] }))).toMatch(/"empty" has no members/)
+  })
+
+  it('rejects a family pointing at an explainer that does not exist', () => {
+    const service_families = [{ slug: 'cloud-vm', name: 'Cloud VMs', explainers: ['nope'] }]
+    expect(errorsOf(base({ service_families }))).toMatch(/"cloud-vm" explainers references unknown explainer: "nope"/)
+    expect(validateConfig(base({ service_families, explainers: { nope: { title: 'x' } } })).errors).toEqual([])
+    expect(errorsOf(base({ service_families: [{ slug: 'cloud-vm', name: 'Cloud VMs', explainers: 'nope' }] }))).toMatch(/must be a list/)
   })
 
   it('rejects an hourly rate on a service that is not budgeted in dollars', () => {
@@ -203,6 +230,20 @@ describe('the Northwinds demo shows both kinds of family', () => {
     expect(f.own?.slug).toBe('stratusquo-compute-own')
     expect(f.pricingUrl).toMatch(/^https:\/\//)
     expect(f.explainer).toMatch(/not a limit/i)
+  })
+
+  it('the base ships the keep-the-bill-down explainer, leading with turning the machine off', () => {
+    const e = built.explainers['keeping-cloud-costs-down']
+    expect(e.jit.link_text).toBeTruthy()
+    expect(e.short).toMatch(/turn it off/i)
+    expect(e.table.rows.every(r => r.length === e.table.columns.length)).toBe(true)
+    expect(e.table.rows[0][0]).toMatch(/turn it off/i)
+  })
+
+  it.runIf(northwinds)('the open-choice cloud family carries that advice; the fixed desktops do not', () => {
+    const cloud = familyView(built.services.find(s => s.slug === 'stratusquo-compute-own'), built)
+    expect(cloud.explainers).toContain('keeping-cloud-costs-down')
+    expect(familyView(built.services.find(s => s.slug === 'research-vdi-gold'), built).explainers).toEqual([])
   })
 
   it.runIf(northwinds)('a fixed-choice family that just puts the sizes side by side', () => {

@@ -58,9 +58,26 @@ export function familyView(service, config, { tierSlug = null, isAvailable = nul
     openChoice: Boolean(family.open_choice),
     pricingUrl: family.pricing_url || null,
     pricingLabel: family.pricing_label || "The provider's price list",
+    explainers: knownExplainers(family.explainers, config),
     members,
     own: members.find(m => m.own) || null
   }
+}
+
+/** The ids in `ids` that explainers.yaml really has, once each, in order. */
+function knownExplainers(ids, config) {
+  const list = Array.isArray(ids) ? ids : ids ? [ids] : []
+  return [...new Set(list)].filter(id => Boolean(config?.explainers?.[id]))
+}
+
+/**
+ * Every cost explainer that applies to a service: its family's `explainers`
+ * (advice about the whole offering, such as turning a machine off when idle)
+ * and then its own `pricing_explainer`.
+ */
+export function costExplainerIds(service, config) {
+  const family = familyOf(service, config)
+  return knownExplainers([...(Array.isArray(family?.explainers) ? family.explainers : []), service?.pricing_explainer].filter(Boolean), config)
 }
 
 const OPEN_CHOICE_FALLBACK =

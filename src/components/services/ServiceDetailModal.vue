@@ -7,6 +7,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { X, Plus, ExternalLink, Link2, Check, AlertTriangle, Info, XCircle, ShieldCheck, Minus } from 'lucide-vue-next'
 import AnnotatedText from '@/components/acronyms/AnnotatedText.vue'
 import AnnotatedHtml from '@/components/acronyms/AnnotatedHtml.vue'
+import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
 import { renderMarkdown } from '@/lib/markdown'
 import { availabilityFor, complianceFor, priceSummary, featuresFor } from '@/lib/serviceInfo'
 
@@ -39,6 +40,9 @@ const features = computed(() => featuresFor(props.service, props.category))
 const related = computed(() => (props.service.recommended_with || [])
   .map(r => ({ ...r, target: props.servicesBySlug[r.service] }))
   .filter(r => r.target))
+// Cost advice from explainers.yaml: the family's (how to keep the bill down),
+// then the service's own pricing_explainer.  ExplainerJit skips unknown ids.
+const explainerIds = computed(() => [...new Set([...(props.family?.explainers || []), props.service.pricing_explainer].filter(Boolean))])
 const docLabel = computed(() => props.service.documentation_label || 'Full service page')
 
 const STATUS = {
@@ -160,6 +164,12 @@ watch(() => props.service.slug, () => { scroller.value?.scrollTo({ top: 0 }); cl
                 rel="noopener noreferrer"
                 class="mt-2 inline-flex items-center gap-1 text-sm text-primary hover:underline"
               >Estimate on the provider's pricing calculator <ExternalLink class="h-3 w-3" aria-hidden="true" /></a>
+              <!-- Cost advice (explainers.yaml): the family's, then the service's own -->
+              <ul v-if="explainerIds.length" class="mt-2 space-y-1 border-t border-border pt-2">
+                <li v-for="id in explainerIds" :key="id">
+                  <ExplainerJit :explainer-id="id" anchor="service-details" />
+                </li>
+              </ul>
             </div>
           </section>
 

@@ -186,6 +186,12 @@ export function validateConfig(config) {
     if (members.filter(s => s.option?.own).length > 1) {
       errors.push(`Service family "${family.slug}" has more than one member marked option.own`)
     }
+    if (family.explainers != null && !Array.isArray(family.explainers)) {
+      errors.push(`Service family "${family.slug}" explainers must be a list of explainer ids`)
+    }
+    for (const id of Array.isArray(family.explainers) ? family.explainers : []) {
+      if (!config.explainers?.[id]) errors.push(`Service family "${family.slug}" explainers references unknown explainer: "${id}"`)
+    }
     if (family.pricing_url && !/^https?:\/\//.test(family.pricing_url)) {
       errors.push(`Service family "${family.slug}" pricing_url must start with http:// or https://`)
     }

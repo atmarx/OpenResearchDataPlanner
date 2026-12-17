@@ -695,7 +695,7 @@ services:
       billing_period: month
       note: |
         Pass-through StratusQuo pricing (1:1 cost passthrough, no markup).
-        Illustrative reference rates: small node ~$0.08/hr ($60/mo always-on).
+        Illustrative reference rates: small node ~$0.08/hr ($58/mo always-on).
 
     subsidies:
       - slug: stratusquo-credits
@@ -789,7 +789,7 @@ services:
       billing_period: month
       note: |
         Pass-through StratusQuo pricing (1:1 cost passthrough, no markup).
-        Illustrative reference rates: medium node ~$0.38-0.50/hr ($280-365/mo always-on).
+        Illustrative reference rates: medium node ~$0.38-0.50/hr ($277-365/mo always-on).
 
     subsidies:
       - slug: stratusquo-credits

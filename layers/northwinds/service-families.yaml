@@ -19,6 +19,8 @@ service_families:
       Already know the size you want?  Look it up on the price list and budget
       it as **Your own size**.  You enter the machine type and its hourly
       rate, and the planner works out the monthly figure.
+    explainers:
+      - keeping-cloud-costs-down          # turn it off when idle, and the other levers
     pricing_url: "https://docs.northwinds.edu/stratusquo/pricing"
     pricing_label: "StratusQuo price list"
 
