@@ -2,8 +2,8 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: b155bea
-reviewed_at: '2026-12-16'
+base_commit: b3fdb4a
+reviewed_at: '2026-12-17'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
   acronyms.yaml#acronyms[archive]: d96017aeff93
@@ -187,6 +187,7 @@ units:
   clinical/irb-amendment.yaml#sample_language.protocol_amendment: ccbad12e373c
   clinical/irb-amendment.yaml#sample_language.submission_checklist: 65b922c6a042
   dmp-templates/README.txt: 3afdab38805b
+  explainers.yaml#explainers.keeping-cloud-costs-down: 5c0d6766fc44
   explainers.yaml#explainers.overhead-and-direct-costs: 8539fda78ebd
   explainers.yaml#explainers.paying-less-to-wait: 3fdd55043b2d
   export-templates/slate-export.md.hbs: 085eb410f31e
