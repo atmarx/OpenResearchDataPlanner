@@ -238,6 +238,6 @@ feedback:
   api_key: "changeme-write"
 
 # Template version (included in exports for tracking)
-version: "1.1.1"
+version: "1.1.2"
 schema_version: "1.0"             # Schema version for upgrade compatibility
 last_updated: "2026-11-29"
