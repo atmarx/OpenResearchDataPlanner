@@ -275,3 +275,59 @@ describe('against the built config', () => {
     for (const [id, e] of Object.entries(built.explainers)) expect(lookup(index, e.title).map(x => x.path)).toContain(`explainers.${id}.title`)
   })
 })
+
+// ---------------------------------------------------------------- shown for review
+import { showHiddenForReview } from '../src/lib/configEdits.js'
+import { resolveNavigation } from '../src/lib/navigation.js'
+import { createPinia, setActivePinia } from 'pinia'
+import { useConfigStore } from '../src/stores/configStore.js'
+import { useEditsStore } from '../src/stores/editsStore.js'
+
+describe('what suggest-edits mode shows that the live site hides', () => {
+  const shipped = JSON.parse(readFileSync(new URL('../public/config.json', import.meta.url), 'utf8'))
+  const aiOff = { ...shipped, meta: { ...shipped.meta, ai_disclosure: { ...shipped.meta.ai_disclosure, enabled: false } } }
+  const hasAiMenu = (config) => resolveNavigation(config).some(g => g.sections.length)
+
+  it('leaves a site with AI on exactly as it is', () => {
+    const on = { ...shipped, meta: { ...shipped.meta, ai_disclosure: { ...shipped.meta.ai_disclosure, enabled: true } } }
+    const out = showHiddenForReview(on)
+    expect(out.config).toBe(on)
+    expect(out.shown).toEqual([])
+  })
+
+  it('puts the AI section back for looking at, without touching the real config', () => {
+    const out = showHiddenForReview(aiOff)
+    expect(out.shown).toEqual(['ai'])
+    expect(out.config.meta.ai_disclosure.enabled).toBe(true)
+    expect(out.config.meta.ai_disclosure.banner).toEqual(aiOff.meta.ai_disclosure.banner)
+    expect(aiOff.meta.ai_disclosure.enabled).toBe(false)
+    expect(hasAiMenu(aiOff)).toBe(false)
+    expect(hasAiMenu(out.config)).toBe(true)
+  })
+
+  it('the store shows it only while the mode is on, and keeps rewrites working', () => {
+    setActivePinia(createPinia())
+    const configStore = useConfigStore()
+    const edits = useEditsStore()
+    configStore.config = aiOff
+
+    expect(hasAiMenu(configStore.config)).toBe(false)
+    expect(configStore.shownForReview).toEqual([])
+
+    edits.setEnabled(true)
+    expect(hasAiMenu(configStore.config)).toBe(true)
+    expect(configStore.shownForReview).toEqual(['ai'])
+    expect(configStore.baseConfig.meta.ai_disclosure.enabled).toBe(false)
+
+    const svc = aiOff.services[0]
+    edits.save({ kind: 'config', path: `services[slug=${svc.slug}].name`, label: 'x', page: '/', was: svc.name, now: 'Renamed for review' })
+    expect(configStore.config.services[0].name).toBe('Renamed for review')
+    expect(hasAiMenu(configStore.config)).toBe(true)
+    expect(configStore.staleEdits).toEqual([])
+
+    edits.setEnabled(false)
+    expect(hasAiMenu(configStore.config)).toBe(false)
+    expect(configStore.config.services[0].name).toBe(svc.name)
+    expect(configStore.shownForReview).toEqual([])
+  })
+})

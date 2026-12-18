@@ -1,7 +1,7 @@
 <script setup>
 import StartingPointNote from '@/components/StartingPointNote.vue'
-// The home page: the same three doors as the header (Plan / AI in Research /
-// Browse), drawn from the same config/navigation.yaml, with the same lead-card
+// The home page: the same doors as the header (Plan / AI in Research /
+// Browse, as shipped), drawn from the same config/navigation.yaml, with the same lead-card
 // state.  Each door says what it's for and offers one clear next step, so an
 // institution that rewrites its menus rewrites its front page in the same edit.
 import { computed } from 'vue'
@@ -10,7 +10,7 @@ import { ArrowRight, RotateCcw } from 'lucide-vue-next'
 import { useConfigStore } from '@/stores/configStore'
 import { useSlateStore } from '@/stores/slateStore'
 import { useHeaderNav } from '@/composables/useHeaderNav'
-import { leadView } from '@/lib/navigation'
+import { leadView, doorColumns } from '@/lib/navigation'
 import { navIcon } from '@/components/layout/nav/icons'
 
 const emit = defineEmits(['next'])
@@ -31,6 +31,19 @@ const doors = computed(() => groups.value.map(g => {
     tone: g.lead?.live === 'plan' ? 'plan' : g.sections.length ? 'feature' : 'quiet'
   }
 }))
+
+// The doors fill the row whatever their number (AI off leaves two; a school
+// can add or drop menus), and a narrower row is centred under the title
+// rather than leaving an empty column.
+const GRID = {
+  1: 'max-w-md mx-auto',
+  2: 'md:grid-cols-2 max-w-3xl mx-auto',
+  3: 'lg:grid-cols-3'
+}
+const gridClass = computed(() => {
+  const cols = doorColumns(doors.value.length)
+  return cols === 3 && doors.value.length > 3 ? 'md:grid-cols-2 lg:grid-cols-3' : GRID[cols]
+})
 
 function follow(door) {
   // The plan lives on this page: its door steps the wizard forward rather than
@@ -57,7 +70,7 @@ function follow(door) {
         </div>
       </div>
 
-      <div class="grid gap-5 lg:grid-cols-3 items-start">
+      <div class="grid gap-5 items-start" :class="gridClass">
         <section
           v-for="door in doors"
           :key="door.id"

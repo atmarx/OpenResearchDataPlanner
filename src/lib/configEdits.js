@@ -271,6 +271,23 @@ export function coerce(input, was) {
 export const kindOf = change => (change.now === null || change.now === undefined ? 'flag' : 'rewrite')
 
 /**
+ * What suggest-edits mode shows a reviewer that the live site hides.  A school
+ * can switch its AI content off (meta.ai_disclosure.enabled) until it has been
+ * approved, and the people approving it still need to see it where it will
+ * sit: in the menus, on the home page, with its banner and footer line.  So
+ * for looking at, the switch reads as on.  The pages were always reachable by
+ * URL; this only puts back the way in.
+ * @returns {{ config: object, shown: string[] }}  shown = what was unhidden ('ai')
+ */
+export function showHiddenForReview(config) {
+  if (!config || config.meta?.ai_disclosure?.enabled) return { config, shown: [] }
+  return {
+    config: { ...config, meta: { ...config.meta, ai_disclosure: { ...config.meta?.ai_disclosure, enabled: true } } },
+    shown: ['ai']
+  }
+}
+
+/**
  * The config with the suggested rewrites laid over it, for looking at.
  * A change whose "was" no longer matches the config is left out and reported
  * as stale: the text moved on since it was suggested.

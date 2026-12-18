@@ -144,6 +144,20 @@ export function resolveNavigation(config) {
     .filter(g => g.lead || g.items.length || g.sections.length)
 }
 
+/**
+ * How many columns the home page's doors sit in, for a given number of doors.
+ * Three is the shipped layout (Plan / AI in Research / Browse); with the AI
+ * content off there are two, and a school can add or drop menus.  The point is
+ * never to leave an empty column: 1 → 1, 2 → 2, 3 → 3, 4 → 2 (two rows of
+ * two), 5 or more → 3.
+ */
+export function doorColumns(count) {
+  const n = Math.max(0, Math.floor(Number(count) || 0))
+  if (n <= 1) return 1
+  if (n === 2 || n === 4) return 2
+  return 3
+}
+
 /** Every route a group reaches, for deciding which menu "you are in". */
 function groupRoutes(group) {
   return [

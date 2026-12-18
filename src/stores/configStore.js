@@ -1,19 +1,24 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useEditsStore } from './editsStore.js'
-import { applyChanges } from '../lib/configEdits.js'
+import { applyChanges, showHiddenForReview } from '../lib/configEdits.js'
 
 export const useConfigStore = defineStore('config', () => {
   // What /config.json holds.
   const baseConfig = ref(null)
-  // Suggest-edits mode (stores/editsStore) lays a reviewer's rewrites over the
-  // config so they see their wording in place.  Off, or with nothing
-  // suggested, this is the config as built.
+  // Suggest-edits mode (stores/editsStore) changes what a reviewer looks at in
+  // two ways: content the school has switched off until it's approved (the AI
+  // section) shows where it will sit, and their own rewrites show in place.
+  // With the mode off, this is the config as built.
   const preview = computed(() => {
     const edits = useEditsStore()
-    if (!baseConfig.value || !edits.enabled || !edits.rewrites) return { config: baseConfig.value, stale: [] }
-    return applyChanges(baseConfig.value, edits.changes)
+    if (!baseConfig.value || !edits.enabled) return { config: baseConfig.value, stale: [], shown: [] }
+    const { config: visible, shown } = showHiddenForReview(baseConfig.value)
+    if (!edits.rewrites) return { config: visible, stale: [], shown }
+    return { ...applyChanges(visible, edits.changes), shown }
   })
+  // What the reviewer is being shown that the live site hides (e.g. ['ai']).
+  const shownForReview = computed(() => preview.value.shown)
   // The config every component reads.  Writable so loadConfig (and tests) can set it.
   const config = computed({
     get: () => preview.value.config,
@@ -132,6 +137,7 @@ export const useConfigStore = defineStore('config', () => {
     config,
     baseConfig,
     staleEdits,
+    shownForReview,
     loading,
     error,
 

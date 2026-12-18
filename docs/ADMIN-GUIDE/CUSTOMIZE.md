@@ -191,6 +191,16 @@ starting_point:
     plan.  They will check that it fits your project, ...
   action: "Schedule a conversation"   # button label; links to contact.consultation_url
 
+# Draft notice: a bar across the top of every page while the site is still
+# being reviewed.  It can't be dismissed, it stays put when the page scrolls,
+# and it prints.  Off as shipped: turn it on in your layer for the review
+# period, and off the day the site goes live.
+draft_notice:
+  enabled: false
+  text: "DRAFT COPY - OPEN FOR REVIEW"
+  detail: null                    # Optional sentence after it, e.g. "Under review by the Privacy Office until January 15."  Hidden on phones.
+  suggest_edits: true             # A "Suggest a change" button that turns on suggest-edits mode (SUGGEST-EDITS.md)
+
 # Shown wherever dollar figures appear (slate, results, exports)
 cost_disclaimer:
   short: "Planning estimate, not a quote — prices are subject to change."

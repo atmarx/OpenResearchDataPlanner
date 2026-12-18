@@ -12,7 +12,8 @@ import {
   leadView,
   guideRoute,
   guideStoreKey,
-  countFor
+  countFor,
+  doorColumns
 } from '../src/lib/navigation.js'
 import { NAV_ICONS } from '../src/components/layout/nav/icons.js'
 
@@ -132,6 +133,18 @@ describe('resolveNavigation', () => {
     expect(links.some((l) => l === '/ai' || l.startsWith('/ai/'))).toBe(false)
     expect(off.some((g) => g.sections.length)).toBe(false)
     expect(off.map((g) => g.id)).toEqual(['plan', 'browse'])
+  })
+
+  it('lays the home page doors out with no empty column, whatever their number', () => {
+    const on = resolveNavigation({ ...shipped, meta: { ...shipped.meta, ai_disclosure: { enabled: true } } })
+    const off = resolveNavigation({ ...shipped, meta: { ...shipped.meta, ai_disclosure: { enabled: false } } })
+    expect(doorColumns(on.length)).toBe(3)
+    expect(doorColumns(off.length)).toBe(2)
+    expect([0, 1, 2, 3, 4, 5, 6].map(doorColumns)).toEqual([1, 1, 2, 3, 2, 3, 3])
+    // The home page asks the rule rather than assuming three.
+    const home = fs.readFileSync(path.resolve(__dirname, '../src/components/wizard/WelcomeStep.vue'), 'utf8')
+    expect(home).toMatch(/doorColumns\(doors\.value\.length\)/)
+    expect(home).not.toMatch(/class="grid[^"]*lg:grid-cols-3/)
   })
 
   it('fills live counts from the institution config', () => {

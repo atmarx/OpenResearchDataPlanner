@@ -17,6 +17,7 @@ import yaml from 'js-yaml'
 import { fileURLToPath } from 'url'
 import { resolveCalculatorTarget } from '../src/lib/calculatorTargets.js'
 import { validateNavigation } from '../src/lib/navigation.js'
+import { validateDraftNotice } from '../src/lib/draftNotice.js'
 import { staleGuides, staleGuidesMessage } from '../src/lib/guideReviews.js'
 import { selectLayer, createConfigReader, reviewMode, inCI } from './lib/layers.js'
 import { buildQueue } from './review-upstream.js'
@@ -311,6 +312,9 @@ export function validateConfig(config) {
   const nav = validateNavigation(config)
   errors.push(...nav.errors)
   warnings.push(...nav.warnings)
+
+  // The draft notice bar (meta.draft_notice)
+  errors.push(...validateDraftNotice(config))
 
   return { errors, warnings }
 }

@@ -11,6 +11,7 @@ import { useRoute } from 'vue-router'
 import { PencilLine, ListChecks, MousePointerClick, Power } from 'lucide-vue-next'
 import { useEditsStore } from '@/stores/editsStore'
 import { useConfigStore } from '@/stores/configStore'
+import { useSiteBar } from '@/composables/useSiteBars'
 import { buildIndex, lookup, getAt, labelFor, fileFor, squash, corroborated, SHORT_TEXT } from '@/lib/configEdits'
 import { renderMarkdown } from '@/lib/markdown'
 import EditDialog from './EditDialog.vue'
@@ -21,34 +22,14 @@ const configStore = useConfigStore()
 const route = useRoute()
 
 // ---------------------------------------------------------------- the bar
-// The header and a couple of panels stick below `--site-bar-height` (an
-// institution's own bar can set it).  While the mode is on, the bar adds its
-// height to that, and puts back what was there when it goes.
+// The header sticks below every bar above it (composables/useSiteBars): while
+// the mode is on, this bar takes its place in that stack, under the draft
+// notice if the site shows one.
 const bar = ref(null)
-const baseOffset = ref(0)
-let previousInline = null
-let observer = null
-const root = () => document.documentElement
-
-function syncOffset() {
-  if (bar.value) root().style.setProperty('--site-bar-height', `${baseOffset.value + bar.value.offsetHeight}px`)
-}
-function attachBar() {
-  previousInline = root().style.getPropertyValue('--site-bar-height')
-  root().style.removeProperty('--site-bar-height')
-  baseOffset.value = parseFloat(getComputedStyle(root()).getPropertyValue('--site-bar-height')) || 0
-  syncOffset()
-  observer = new ResizeObserver(syncOffset)
-  if (bar.value) observer.observe(bar.value)
-}
-function detachBar() {
-  observer?.disconnect()
-  observer = null
-  if (previousInline) root().style.setProperty('--site-bar-height', previousInline)
-  else root().style.removeProperty('--site-bar-height')
-}
+const showsHiddenAi = computed(() => configStore.shownForReview.includes('ai'))
+const { top: barTop, attach: attachBar, detach: detachBar } = useSiteBar('edits')
 watch(() => edits.enabled, async (on) => {
-  if (on) { await nextTick(); attachBar() } else detachBar()
+  if (on) { await nextTick(); attachBar(bar.value) } else detachBar()
 }, { immediate: true })
 
 // ---------------------------------------------------------------- finding what was clicked
@@ -200,7 +181,7 @@ function turnOff() {
     ref="bar"
     data-edit-ui
     class="edit-bar sticky z-[60] border-b border-amber-600 bg-amber-300 text-amber-950"
-    :style="{ top: `${baseOffset}px` }"
+    :style="{ top: `${barTop}px` }"
     role="region"
     aria-label="Suggest-edits mode"
   >
@@ -209,7 +190,9 @@ function turnOff() {
         <PencilLine class="h-4 w-4 shrink-0" aria-hidden="true" />
         <span v-if="edits.picking">Click the text you want to change.  <span class="font-normal">Esc to cancel.</span></span>
         <span v-else>
-          Suggest-edits mode<span class="hidden font-normal sm:inline"> · not the live site: this page may show your own suggested wording</span>
+          Suggest-edits mode<span class="hidden font-normal sm:inline"> · not the live site<template v-if="!showsHiddenAi">: this page may show your own suggested wording</template></span>
+          <!-- Say so when the reviewer is looking at something visitors can't reach from the menus. -->
+          <span v-if="showsHiddenAi" class="font-normal"> · <span class="font-semibold">AI section shown for review</span><span class="hidden md:inline"> (off on the live site)</span></span>
         </span>
       </p>
       <div class="flex flex-wrap items-center gap-1.5">

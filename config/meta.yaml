@@ -147,6 +147,20 @@ starting_point:
     gets set up.
   action: "Schedule a conversation"
 
+# Draft notice: a bar across the top of every page while the site is still
+# being reviewed, so nobody (and no screenshot) takes it for the finished
+# thing.  It can't be dismissed.  Turn it on in your layer for the review
+# period and off when the site goes live.
+#   text           the notice itself
+#   detail         an optional sentence after it (who is reviewing, until when)
+#   suggest_edits  offer reviewers a "Suggest a change" button that turns on
+#                  suggest-edits mode (docs/ADMIN-GUIDE/SUGGEST-EDITS.md)
+draft_notice:
+  enabled: false
+  text: "DRAFT COPY - OPEN FOR REVIEW"
+  detail: null
+  suggest_edits: true
+
 # Indirect costs / F&A (Facilities & Administration)
 # Used to calculate fully-loaded costs for grant proposals
 indirect_costs:
