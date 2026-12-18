@@ -382,11 +382,11 @@ function getNextApplet() {
       class="mt-6 p-4 rounded-lg border bg-green-50 border-green-200 dark:bg-green-900/20 dark:border-green-800"
     >
       <p class="font-medium text-green-800 dark:text-green-300">
-        ✅ AI Guidance Complete
+        ✅ You've reached the end of this path
       </p>
       <p class="text-sm mt-1 text-green-700 dark:text-green-400">
-        You've completed all available applets. Return to the AI Guidance home to review your results
-        or explore other sections.
+        Bias Assessment is the last guide in the sequence.  Return to AI Guidance to review your
+        results or pick another guide.
       </p>
     </div>
   </AppletFrame>

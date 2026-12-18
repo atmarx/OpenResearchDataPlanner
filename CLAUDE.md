@@ -141,7 +141,7 @@ src/
       nav/        # Header menus: HeaderNav (desktop panels), MobileNavSheet, lead cards (config from navigation.yaml)
   composables/    # Reusable logic (useWizard, useDMPGenerator, useExport, usePdfExport, etc.)
   stores/         # Pinia stores (configStore, sessionStore, preferencesStore, slateStore, workbenchStore)
-  lib/            # Pure logic (pricing, llmPricing, tierChange, handlebars helpers, classifyTier, classificationFlags, dataCheckQuestions, workflowSteps, aiDisclosure, navigation, serviceInfo, serviceFamilies, startingPoint, planReview)
+  lib/            # Pure logic (pricing, llmPricing, tierChange, handlebars helpers, classifyTier, classificationFlags, dataCheckQuestions, workflowSteps, aiDisclosure, navigation, serviceInfo, serviceFamilies, startingPoint, planReview, appletNext)
   router/         # Vue Router config (planner.routes.js, guidance.routes.js)
   views/          # Routed pages (WizardView, WorkbenchPage, AboutAIPage, ServiceMatrix, Glossary,
                   #   TierQuestionnaire, SoftwareCatalog, CalculatorBrowser)

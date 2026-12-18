@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAiGuidanceStore } from '../stores/aiGuidanceStore'
 import {
   ArrowLeft,
@@ -9,6 +9,7 @@ import {
   Home
 } from 'lucide-vue-next'
 import PageFeedback from '@/components/feedback/PageFeedback.vue'
+import { nextStep } from '@/lib/appletNext'
 
 const props = defineProps({
   appletId: {
@@ -54,6 +55,7 @@ const props = defineProps({
 const emit = defineEmits(['complete'])
 
 const router = useRouter()
+const route = useRoute()
 const aiStore = useAiGuidanceStore()
 
 // PageFeedback already POSTs to the feedback API; this just mirrors the vote
@@ -70,17 +72,14 @@ function goHome() {
   router.push('/ai')
 }
 
-function goToNext() {
-  if (props.getNextApplet) {
-    const output = aiStore.getAppletOutput(props.appletId)
-    const next = props.getNextApplet(output)
-    if (next) {
-      router.push(`/ai/${next}`)
-    }
-  } else if (props.nextApplet) {
-    router.push(`/ai/${props.nextApplet}`)
-  }
-}
+// The button under a finished guide: on to the next guide, or, at the end of
+// a path, back to the page the guides are listed on (lib/appletNext).
+const step = computed(() => nextStep({
+  getNextApplet: props.getNextApplet,
+  nextApplet: props.nextApplet,
+  output: aiStore.getAppletOutput(props.appletId),
+  path: route.path
+}))
 </script>
 
 <template>
@@ -149,19 +148,21 @@ function goToNext() {
         <!-- Feedback -->
         <PageFeedback
           :page-id="appletId"
-          prompt="Was this applet helpful?"
+          prompt="Was this guide helpful?"
           :metadata="{ appletId, type: 'ai-guidance' }"
           @feedback="handleFeedbackEvent"
         />
 
-        <!-- Next Action -->
-        <div v-if="nextApplet || getNextApplet" class="flex justify-end">
+        <!-- Next Action: Continue, or Return at the end of a path -->
+        <div class="flex justify-end">
           <button
-            @click="goToNext"
+            type="button"
+            @click="router.push(step.to)"
             class="flex items-center gap-2 px-6 py-3 bg-primary text-on-primary rounded-lg font-medium hover:bg-primary-dark transition-colors"
           >
-            Continue
-            <ArrowRight class="w-5 h-5" />
+            <Home v-if="step.end" class="w-5 h-5" aria-hidden="true" />
+            {{ step.label }}
+            <ArrowRight v-if="!step.end" class="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
       </div>
