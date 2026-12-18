@@ -410,7 +410,7 @@ This is the researcher-side export emitted by `exportJSON()` in
   `last_reviewed_by` / `review_status` — all snake_case.
 
 **Key changes from v1.1:**
-- `schema_version` bumped to `1.2` (now `1.3`: adds `classification_flags`, `grant_period`, `retention`, and an optional `sizing` on a slate item: `{ type, hourly_rate, hours_per_month, count }`, how a dollar budget was worked out from an hourly rate)
+- `schema_version` bumped to `1.2` (now `1.3`: adds `classification_flags`, `grant_period`, `retention`, and an optional `sizing` on a slate item: `{ type, hourly_rate, hours_per_month, count }` for machines or `{ basis: "gb_month", type, gb_month_rate, tb }` for storage, how a dollar budget was worked out from the provider's rate)
 - Flat `project_name` replaces `request.id` — no auto-generated IDs (the
   workbench derives a local id by slugifying `project_name` + `exported_at`)
 - Flat `tier` + `tier_name` carry the classification

@@ -4,7 +4,11 @@ Research data will be stored using {{institution.name}}'s managed cloud
 storage infrastructure with pass-through pricing and no overhead.
 
 **Storage Allocation:**
+{{#if service.in_dollars}}
+- Storage budgeted: {{#if service.sizing_label}}{{service.sizing_label}}{{else}}a tier chosen from the provider's price list{{/if}}
+{{else}}
 - Storage requested: {{number service.estimate}} TB
+{{/if}}
 - Estimated monthly cost: {{currency service.monthly_cost}}
 - Grant period cost: {{currency service.total_cost}}
 

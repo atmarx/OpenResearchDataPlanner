@@ -24,6 +24,9 @@ const props = defineProps({
   // adds to (or removes from) the plan.
   addLabel: { type: String, default: 'Add to slate' },
   added: { type: Boolean, default: false },
+  // Why this service can't be added from here, in a few words (or null).
+  // Shown in place of the primary button: reading about it is still fine.
+  addBlocked: { type: String, default: null },
   // Where "Copy link" points.  Off inside the wizard, where a link can't
   // bring anyone back to this step.
   shareable: { type: Boolean, default: true }
@@ -198,7 +201,7 @@ watch(() => props.service.slug, () => { scroller.value?.scrollTo({ top: 0 }); cl
                       <span class="font-medium" :class="m.current || !m.available ? 'text-text' : 'text-primary'">{{ m.label }}</span>
                       <span v-if="m.current" class="ml-1.5 text-xs text-text-muted">this one</span>
                       <span v-if="!m.available" class="ml-1.5 text-xs text-text-muted">not offered for your data tier</span>
-                      <span v-if="m.own" class="block text-xs text-text-muted">You enter the machine type and its hourly rate on the Estimate step.</span>
+                      <span v-if="m.own" class="block text-xs text-text-muted">{{ family.rateBasis === 'gb_month' ? 'You enter the tier and its price per GB on the Estimate step.' : 'You enter the machine type and its hourly rate on the Estimate step.' }}</span>
                       <span v-else-if="m.specs || m.type" class="block text-xs text-text-muted">
                         <template v-if="m.specs">{{ m.specs }}</template>
                         <template v-if="m.specs && m.type"> · </template>
@@ -222,7 +225,7 @@ watch(() => props.service.slug, () => { scroller.value?.scrollTo({ top: 0 }); cl
                   rel="noopener noreferrer"
                   class="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                 >{{ family.pricingLabel }} <ExternalLink class="h-3 w-3" aria-hidden="true" /><span class="sr-only">(opens in a new tab)</span></a>
-                <span v-if="family.own" class="text-text-muted"> · find your size there, then bring back its name and hourly rate.</span>
+                <span v-if="family.own" class="text-text-muted"> · {{ family.rateBasis === 'gb_month' ? 'find your tier there, then bring back its name and price per GB.' : 'find your size there, then bring back its name and hourly rate.' }}</span>
               </div>
             </div>
           </section>
@@ -336,7 +339,9 @@ watch(() => props.service.slug, () => { scroller.value?.scrollTo({ top: 0 }); cl
               <ExternalLink class="h-4 w-4" aria-hidden="true" />
               <span class="sr-only">(opens in a new tab)</span>
             </a>
+            <p v-if="addBlocked" class="max-w-[16rem] text-right text-sm text-text-muted">{{ addBlocked }}</p>
             <button
+              v-else
               type="button"
               class="inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-semibold"
               :class="added

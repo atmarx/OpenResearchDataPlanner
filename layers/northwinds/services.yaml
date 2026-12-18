@@ -977,6 +977,11 @@ services:
   - slug: stratusquo-storage-hot
     name: "StratusQuo Storage - Hot (Cumulus Blobs)"
     category: storage
+    family: stratusquo-storage             # service-families.yaml
+    option:
+      label: "Hot"
+      specs: "Read any time, no retrieval fee"
+    pricing_explainer: keeping-storage-costs-down   # tiering, retrieval, transfer-out (explainers.yaml)
     deployment:
       - cloud
     tech:
@@ -1053,6 +1058,11 @@ services:
   - slug: stratusquo-storage-cool
     name: "StratusQuo Storage - Cool (Cumulus Blobs)"
     category: storage
+    family: stratusquo-storage             # service-families.yaml
+    option:
+      label: "Cool"
+      specs: "Read less than once a month; retrieval fee applies"
+    pricing_explainer: keeping-storage-costs-down   # tiering, retrieval, transfer-out (explainers.yaml)
     deployment:
       - cloud
     tech:
@@ -1128,6 +1138,10 @@ services:
   - slug: stratusquo-storage-archive
     name: "StratusQuo Storage - Archive (Permafrost)"
     category: storage
+    family: stratusquo-storage             # service-families.yaml
+    option:
+      label: "Archive (Permafrost)"
+      specs: "Retention only; 12-48 hours to get data back"
     deployment:
       - cloud
     tech:
@@ -1199,6 +1213,57 @@ services:
         - label: "Large project"
           value: 500
           description: "Data-intensive, long retention"
+
+  # The "bring your own tier" line of the StratusQuo Storage family.  Budgeted
+  # in dollars: the researcher brings a tier and its price per GB back from
+  # the price list, and the rate helper works out the monthly figure.
+  - slug: stratusquo-storage-own
+    name: "StratusQuo Storage - Your own tier"
+    category: storage
+    family: stratusquo-storage             # service-families.yaml
+    option:
+      label: "Your own tier"
+      own: true
+    deployment:
+      - cloud
+    tech:
+      - "StratusQuo"
+    description: "Any StratusQuo storage tier you choose, budgeted from its price per GB"
+    long_description: |
+      Hot, Cool and Archive are the tiers we list to budget with.  StratusQuo
+      sells others, and options such as keeping copies in a second region.  If
+      you already know the tier you will use, budget it here: look it up on
+      the StratusQuo price list, then enter its name and its price per GB a
+      month on the Estimate step.
+
+      The figure covers keeping the data.  Reading it back and moving it out
+      of StratusQuo are billed separately.
+
+      Pass-through pricing with no markup. You're responsible for actual usage.
+
+      *StratusQuo is a fictional provider; prices are illustrative.*
+    documentation_url: "https://docs.northwinds.edu/stratusquo"
+
+    cost_model:
+      type: unit
+      unit: "USD"
+      unit_label: "Dollars"
+      price: 1.00
+      billing_period: month
+      note: |
+        Pass-through StratusQuo pricing (1:1 cost passthrough, no markup).
+        Your budget is the price per GB you enter, times the data you keep there.
+
+    subsidies: []
+    archive_option: null
+
+    estimation:
+      prompt: "Estimated monthly StratusQuo spend for the tier you chose?"
+      default_value: 0
+      min_value: 0
+      max_value: 25000
+      step: 25
+      unit_display: "$"
 
   # =============================================================================
   # UNIVERSITY SERVICES (All Tiers)

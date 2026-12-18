@@ -908,7 +908,8 @@ service_families:
 | `options_label` | optional | The list's heading: "Sizes", "Tiers", "Plans" (default "Options") |
 | `open_choice` | optional | `true`: the listed options are budgeting references and the researcher may pick anything the provider sells.  With no `explainer`, a built-in sentence says so.  `false` (default): the listed options are the offering |
 | `explainer` | optional | Markdown under the list.  Say what the options are for, in your own words |
-| `explainers` | optional | List of ids from `explainers.yaml`.  Each shows as a quiet link in every member's Details window and beside the hours in the rate helper.  The base ships `keeping-cloud-costs-down` (turn the machine off when idle, fit the size, commit ahead, run interruptible) |
+| `rate_basis` | optional | How the "bring your own" line is budgeted.  `hourly` (default): machines, from dollars per hour.  `gb_month`: storage, from dollars per GB a month |
+| `explainers` | optional | List of ids from `explainers.yaml`.  Each shows as a quiet link in every member's Details window and in the rate helper.  The base ships `keeping-cloud-costs-down` (turn the machine off when idle, fit the size, commit ahead, run interruptible) and `keeping-storage-costs-down` (keep less, move it colder, buy only the copies you need, watch the way out) |
 | `pricing_url`, `pricing_label` | optional | Link to the provider's price list (must be `http(s)://`) |
 
 A service joins a family with two fields in `services.yaml`:
@@ -935,7 +936,12 @@ A service joins a family with two fields in `services.yaml`:
 
 **The rate helper needs a pass-through cost model.**  `hourly_rate` and `own` only work on services budgeted in dollars (`cost_model: { type: unit, unit: "USD", price: 1.00 }`), because the helper's answer *is* the monthly dollar figure.  The build rejects them anywhere else.  A family of fixed-price options (three desktop sizes at $75 / $150 / $300 a month) needs no rates: the list shows each member's own price.
 
-The build also rejects a `family:` that names no family, a family with no members, and more than one `own` member.
+**Storage tiers work the same way.**  Give the family `rate_basis: gb_month` and its own line becomes "Your own tier": the researcher types the tier's name, its price per GB a month and the terabytes they will keep there, and the plan says "20 TB of S3 Glacier Instant Retrieval at $0.004/GB/mo".  The listed tiers (hot, cool) keep their ordinary per-TB `cost_model` and need no rate.  Two things to know:
+
+- An archive tier (`is_archive_tier: true`) can sit in the family so the list shows the whole ladder.  In the wizard it still joins a plan through another service's `archive_option`, and its Details window says so in place of the add button.
+- The own-tier service is budgeted in dollars, so a DMP template that prints `{{number service.estimate}} TB` would print money as terabytes.  Templates get `service.in_dollars` and `service.sizing_label` for this; see `layers/northwinds/dmp-templates/cloud-storage/default.md`.
+
+The build also rejects a `family:` that names no family, a family with no members, more than one `own` member, an unknown `rate_basis`, and an `hourly_rate` inside a `gb_month` family.
 
 ---
 
@@ -2286,6 +2292,7 @@ Short in-app explainers, keyed by id under `explainers:`.  Each renders as a "â†
 | `overhead-and-direct-costs` | Results step, slate, and Service Matrix cost column |
 | `paying-less-to-wait` | Any service that sets `pricing_explainer: paying-less-to-wait` (Estimate step and Details window), and the LLM API calculator |
 | `keeping-cloud-costs-down` | Any service family that lists it under `explainers` (Details window and the rate helper) |
+| `keeping-storage-costs-down` | Any service family that lists it under `explainers`, or service that sets it as `pricing_explainer` |
 
 The base text names no prices: your layer supplies any numbers.
 
@@ -2328,6 +2335,7 @@ Each template renders **once per selected service**, so the context describes th
 {{service.unit}}  {{service.unit_label}}
 {{service.free_units}}  {{service.billable}}
 {{service.monthly_cost}}  {{service.total_cost}}   {{!-- total = whole grant period --}}
+{{service.in_dollars}}    {{service.sizing_label}} {{!-- pass-through service budgeted in dollars; how the rate helper worked it out, e.g. "2 x m7i.2xlarge at $0.40/hr, 730 hr/mo" --}}
 {{service.notes}}         {{!-- researcher's note, else the mapping's notes --}}
 
 {{!-- Archive tail (null unless the researcher added archive) --}}

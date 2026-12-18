@@ -186,6 +186,12 @@ export function validateConfig(config) {
     if (members.filter(s => s.option?.own).length > 1) {
       errors.push(`Service family "${family.slug}" has more than one member marked option.own`)
     }
+    if (family.rate_basis != null && !['hourly', 'gb_month'].includes(family.rate_basis)) {
+      errors.push(`Service family "${family.slug}" rate_basis must be "hourly" or "gb_month"`)
+    }
+    if (family.rate_basis === 'gb_month' && members.some(s => s.option?.hourly_rate != null)) {
+      errors.push(`Service family "${family.slug}" is budgeted by the GB-month: its members can't carry option.hourly_rate`)
+    }
     if (family.explainers != null && !Array.isArray(family.explainers)) {
       errors.push(`Service family "${family.slug}" explainers must be a list of explainer ids`)
     }

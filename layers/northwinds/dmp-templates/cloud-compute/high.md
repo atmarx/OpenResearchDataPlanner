@@ -6,6 +6,9 @@ enhanced security controls configured for regulated data.
 
 **Resource Allocation:**
 - Estimated monthly spend: {{currency service.estimate}}
+{{#if service.sizing_label}}
+- Budgeted as: {{service.sizing_label}}
+{{/if}}
 - Grant period total: {{currency service.total_cost}}
 
 **Security Controls:**

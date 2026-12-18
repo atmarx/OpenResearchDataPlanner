@@ -14,7 +14,7 @@
 /** Hours in an average month (8,760 / 12).  What "always on" means. */
 export const HOURS_PER_MONTH = 730
 
-const money = n => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: n < 10 && n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`
+const money = n => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`
 
 /** The family a service belongs to, or null. */
 export function familyOf(service, config) {
@@ -31,7 +31,7 @@ export function familyView(service, config, { tierSlug = null, isAvailable = nul
   const family = familyOf(service, config)
   if (!family) return null
   const members = (config?.services || [])
-    .filter(s => s.family === family.slug && !s.is_archive_tier)
+    .filter(s => s.family === family.slug)
     .map(s => {
       const o = s.option || {}
       const hourlyRate = Number(o.hourly_rate) > 0 ? Number(o.hourly_rate) : null
@@ -44,6 +44,7 @@ export function familyView(service, config, { tierSlug = null, isAvailable = nul
         hourlyRate,
         monthlyAlwaysOn: hourlyRate ? Math.round(hourlyRate * HOURS_PER_MONTH) : null,
         own: Boolean(o.own),
+        archive: Boolean(s.is_archive_tier),
         price: memberPrice(s, hourlyRate),
         current: s.slug === service.slug,
         available: tierSlug && isAvailable ? Boolean(isAvailable(s.slug, tierSlug)) : true
@@ -59,6 +60,7 @@ export function familyView(service, config, { tierSlug = null, isAvailable = nul
     pricingUrl: family.pricing_url || null,
     pricingLabel: family.pricing_label || "The provider's price list",
     explainers: knownExplainers(family.explainers, config),
+    rateBasis: rateBasisOf(family),
     members,
     own: members.find(m => m.own) || null
   }
@@ -93,7 +95,9 @@ function memberPrice(service, hourlyRate) {
   if (cm.unit === 'USD') return 'At cost'
   const price = Number(cm.price) || 0
   if (!price) return 'Free'
-  return `${money(price)}/${cm.billing_period === 'year' ? 'yr' : 'mo'}`
+  // "$23/TB/mo" for a metered unit; "$75/mo" when the unit is the period itself (VM-month)
+  const per = cm.unit && !/month|year/i.test(cm.unit) ? `/${cm.unit}` : ''
+  return `${money(price)}${per}/${cm.billing_period === 'year' ? 'yr' : 'mo'}`
 }
 
 /**
@@ -106,40 +110,71 @@ export function canSizeByRate(service) {
   return Boolean(service.option?.own) || Number(service.option?.hourly_rate) > 0
 }
 
-/** A clean sizing record, or null when it doesn't add up to a cost. */
+/** Price lists quote storage per GB; people budget in TB. */
+export const GB_PER_TB = 1000
+
+/**
+ * How a family's own-rate line is budgeted: by the hour (machines, the
+ * default) or by the GB-month (storage).  `rate_basis` in service-families.yaml.
+ */
+export function rateBasisOf(family) {
+  return family?.rate_basis === 'gb_month' ? 'gb_month' : 'hourly'
+}
+
+const cleanType = t => String(t || '').trim().slice(0, 80) || null
+// Storage rates run to fractions of a cent: $0.0125, $0.00099
+const smallMoney = n => `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 5 })}`
+
+/**
+ * A clean sizing record, or null when it doesn't add up to a cost.
+ *   by the hour:      { type, hourly_rate, hours_per_month, count }
+ *   by the GB-month:  { basis: 'gb_month', type, gb_month_rate, tb }
+ */
 export function normalizeSizing(input) {
   if (!input) return null
+  if (input.basis === 'gb_month') {
+    const gb_month_rate = Number(input.gb_month_rate)
+    const tb = Number(input.tb)
+    if (!(gb_month_rate > 0) || !(tb > 0)) return null
+    return { basis: 'gb_month', type: cleanType(input.type), gb_month_rate, tb }
+  }
   const hourly_rate = Number(input.hourly_rate)
   const hours_per_month = Number(input.hours_per_month)
   const count = Number(input.count)
   if (!(hourly_rate > 0) || !(hours_per_month > 0) || !(count > 0)) return null
   return {
-    type: String(input.type || '').trim().slice(0, 80) || null,
+    type: cleanType(input.type),
     hourly_rate,
     hours_per_month: Math.min(hours_per_month, 744),
     count: Math.max(1, Math.round(count))
   }
 }
 
-/** Monthly dollars for a sizing: rate x hours x machines, to the dollar. */
+/** Monthly dollars for a sizing, to the dollar: rate x hours x machines, or rate x GB. */
 export function sizingMonthly(input) {
   const s = normalizeSizing(input)
-  return s ? Math.round(s.hourly_rate * s.hours_per_month * s.count) : 0
+  if (!s) return 0
+  if (s.basis === 'gb_month') return Math.round(s.gb_month_rate * s.tb * GB_PER_TB)
+  return Math.round(s.hourly_rate * s.hours_per_month * s.count)
 }
 
-/** "2 x nimbus.m8 at $0.42/hr, 730 hr/mo" */
+/** "2 x nimbus.m8 at $0.42/hr, 730 hr/mo", or "20 TB of Cumulus Cold at $0.004/GB/mo" */
 export function sizingLabel(input) {
   const s = normalizeSizing(input)
   if (!s) return ''
+  if (s.basis === 'gb_month') {
+    return `${s.tb.toLocaleString('en-US')} TB of ${s.type || 'storage'} at ${smallMoney(s.gb_month_rate)}/GB/mo`
+  }
   const what = s.type || 'machine'
   const lead = s.count > 1 ? `${s.count} x ${what}` : what
   return `${lead} at ${money(s.hourly_rate)}/hr, ${s.hours_per_month.toLocaleString('en-US')} hr/mo`
 }
 
 /** The starting values for the rate helper on a given service. */
-export function defaultSizing(service, existing = null) {
+export function defaultSizing(service, existing = null, basis = 'hourly') {
   const kept = normalizeSizing(existing)
-  if (kept) return kept
+  if (kept && (kept.basis || 'hourly') === basis) return kept
+  if (basis === 'gb_month') return { basis: 'gb_month', type: '', gb_month_rate: null, tb: null }
   const o = service?.option || {}
   return {
     type: o.own ? '' : (o.type || ''),

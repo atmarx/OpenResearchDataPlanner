@@ -380,6 +380,40 @@ mappings:
       audit_logging: true
       encryption: both
 
+  # StratusQuo Storage - Your own tier (same terms as Hot)
+  - service: stratusquo-storage-own
+    tier: low
+    approval: automatic
+    notes: null
+    dmp_template: "cloud-storage/default"
+
+  - service: stratusquo-storage-own
+    tier: medium
+    approval: automatic
+    notes: |
+      Enable soft delete and access logging.
+    dmp_template: "cloud-storage/default"
+
+  - service: stratusquo-storage-own
+    tier: high
+    approval: review
+    approval_contact: "cloud-team@northwinds.edu"
+    notes: |
+      **Additional requirements:**
+      - Private endpoints only
+      - Customer-managed encryption keys
+      - Access logging required
+    dmp_template: "cloud-storage/high"
+    compliance:
+      frameworks: [hipaa, ferpa]
+      baa_status: in_place
+      baa_reference: "StratusQuo DPA, BAA terms (signed annually)"
+      training_required:
+        - "HIPAA Security Awareness (annual)"
+      timeline: "Same day after security assessment"
+      audit_logging: true
+      encryption: both
+
   # =============================================================================
   # UNIVERSITY SERVICES - Low through High
   # =============================================================================

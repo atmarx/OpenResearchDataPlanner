@@ -168,3 +168,47 @@ explainers:
       Budget the hours you expect the machine to run, then set the shut-down
       schedule that makes those hours true.  A machine left on over a long
       weekend is how a careful cloud budget runs over.
+
+  # Keeping data on a pay-as-you-go cloud for less.  ADVICE ONLY: the planner
+  # budgets the tier and amount the researcher picks; this explains what moves
+  # the number, and which charges a storage rate leaves out.  Surfaces wherever
+  # a service family lists it under `explainers` (service-families.yaml) or a
+  # service sets `pricing_explainer: keeping-storage-costs-down`.
+  keeping-storage-costs-down:
+    title: "How do I keep a storage bill down?"
+    audience: [researchers, pi, grants]
+
+    jit:
+      link_text: "How do I keep this bill down? →"
+      anchors:
+        - service-details      #   ServiceDetailModal, in "What it costs"
+        - service-pricing      #   EstimateStep, in a service's Pricing Details
+        - rate-sizer           #   EstimateStep's rate helper, for "your own tier"
+
+    short: >-
+      By keeping less, and by keeping it somewhere colder.  Cloud storage
+      bills for every month the data sits there, so the two levers are how
+      much you store and which tier it sits in.  Colder tiers cost less to
+      hold and more to read: you pay to get data back out, and most of them
+      bill a minimum stay.  The storage rate is the price you see.  Reading
+      data back and moving it out of the cloud are the charges that surprise
+      people.
+
+    table:
+      caption: "Five ways to spend less on the same data"
+      columns: ["", "What you do", "What it saves", "Watch for"]
+      rows:
+        - ["Keep less", "Delete scratch and intermediate files you can regenerate; keep raw data and final results", "Every terabyte you don't store, every month", "Check your retention requirements before you delete anything"]
+        - ["Move cold data down a tier", "Shift data you have stopped reading to a cooler tier; a lifecycle rule can do it by age", "A cooler tier often holds data for half the hot rate or less", "Reading it back costs more, and deleting early can still be billed for a minimum stay"]
+        - ["Archive what you only have to keep", "Put finished-project data that is kept for retention in the archive tier", "The lowest rate there is", "Getting it back takes hours and is billed.  Not for anything you will open again soon"]
+        - ["Buy only the copies you need", "Pick single-region storage unless the data has to survive losing a region", "Geo-redundant copies cost about twice as much", "Your data tier or funder may require the extra copies"]
+        - ["Watch the way out", "Analyze data in the cloud it lives in; plan large downloads ahead", "Transfer-out charges, which can exceed the storage itself", "Some providers waive part of this for research institutions; ask before you budget it"]
+      footnote: >-
+        Savings are typical ranges, not quotes — check your provider's current
+        terms, and ask your research IT support what is already set up for
+        you: lifecycle rules and transfer waivers are often arranged centrally.
+
+    bottom_line: >-
+      Budget the tier your data needs today, and plan the move down for when
+      you stop reading it.  Then ask what it costs to get the data back out,
+      because that is the number the storage rate leaves off.

@@ -35,6 +35,15 @@ const detailFamily = computed(() => detailService.value
     isAvailable: (slug, tier) => configStore.isServiceAvailableForTier(slug, tier)
   })
   : null)
+// Why the open service can't be added from its Details window, or null.
+const detailBlocked = computed(() => {
+  const s = detailService.value
+  if (!s || isServiceSelected(s.slug)) return null
+  // An archive tier joins the plan with the storage it archives (archive_option)
+  if (s.is_archive_tier) return 'Added on the Estimate step, with the storage it archives.'
+  if (!configStore.isServiceAvailableForTier(s.slug, sessionStore.selectedTier)) return 'Not offered for your data tier.'
+  return null
+})
 const mappingsIndex = computed(() => indexMappings(configStore.config?.mappings || []))
 const tiers = computed(() => configStore.config?.tiers || [])
 const TIER_COLORS = {
@@ -54,7 +63,7 @@ function openDetails(slug) {
 // "Pairs well with" can open a service this tier doesn't offer: reading about
 // it is fine, adding it is not.
 function toggleFromDetails(service) {
-  if (!isServiceSelected(service.slug) && !configStore.isServiceAvailableForTier(service.slug, sessionStore.selectedTier)) return
+  if (detailBlocked.value) return
   toggleService(service)
 }
 
@@ -62,7 +71,7 @@ function toggleFromDetails(service) {
 function familyChip(service) {
   const family = familyOf(service, configStore.config)
   if (!family) return null
-  const n = (configStore.config?.services || []).filter(s => s.family === family.slug && !s.is_archive_tier).length
+  const n = (configStore.config?.services || []).filter(s => s.family === family.slug).length
   if (n < 2) return null
   const noun = (family.options_label || 'Options').toLowerCase()
   return `One of ${n} ${noun}`
@@ -521,6 +530,7 @@ function handleCompareSelect(service) {
       :family="detailFamily"
       :add-label="isServiceSelected(detailService.slug) ? 'In your plan · remove' : 'Add to plan'"
       :added="isServiceSelected(detailService.slug)"
+      :add-blocked="detailBlocked"
       :shareable="false"
       @close="detailSlug = null"
       @add="toggleFromDetails"

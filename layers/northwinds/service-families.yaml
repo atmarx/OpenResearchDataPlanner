@@ -33,3 +33,27 @@ service_families:
       Research VDI comes in three sizes.  Start with the one that fits today:
       you can move up or down a size later without rebuilding your desktop,
       and the monthly price changes with it.
+
+  # Open choice, budgeted by the GB-month: the tiers are one storage service
+  # at different prices, data moves between them, and StratusQuo sells more
+  # than we list.  The archive tier is in the list for the picture; in the
+  # wizard it joins a plan through Hot or Cool's archive_option.
+  - slug: stratusquo-storage
+    name: "StratusQuo Storage"
+    options_label: "Tiers"
+    open_choice: true
+    rate_basis: gb_month
+    explainer: |
+      These are one storage service at different prices.  The colder the
+      tier, the less it costs to keep data there and the more it costs to
+      read it back.  **A tier is not a limit, or a one-time choice:** data
+      can move down a tier as a project ages, and StratusQuo sells tiers and
+      copy options we don't list here.
+
+      Want a different one?  Look it up on the price list and budget it as
+      **Your own tier**.  You enter the tier and its price per GB, and the
+      planner works out the monthly figure.
+    explainers:
+      - keeping-storage-costs-down        # keep less, move it colder, watch the way out
+    pricing_url: "https://docs.northwinds.edu/stratusquo/pricing"
+    pricing_label: "StratusQuo price list"

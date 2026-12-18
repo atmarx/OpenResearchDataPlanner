@@ -1,3 +1,4 @@
+import { sizingLabel } from '@/lib/serviceFamilies'
 import { computed } from 'vue'
 import { startingPointMarkdown } from '@/lib/startingPoint'
 import Handlebars from '@/lib/handlebars'
@@ -50,6 +51,11 @@ export function useDMPGenerator() {
         // templates (stratusquo-ai, librechat) print.
         total_estimate: (Number(service.estimate) || 0) * sessionStore.grantMonths,
         unit: serviceConfig?.cost_model?.unit,
+        // A pass-through service budgeted in dollars: `estimate` is money, not a
+        // quantity.  `sizing_label` says how it was worked out from the
+        // provider's rate, when the rate helper was used (lib/serviceFamilies).
+        in_dollars: serviceConfig?.cost_model?.unit === 'USD',
+        sizing_label: sizingLabel(service.sizing) || null,
         unit_label: serviceConfig?.cost_model?.unit_label,
         free_units: li.freeUnits,
         billable: li.billable,

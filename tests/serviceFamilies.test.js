@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
+import Handlebars from 'handlebars'
 import {
   HOURS_PER_MONTH, familyOf, familyView, canSizeByRate,
-  normalizeSizing, sizingMonthly, sizingLabel, defaultSizing, costExplainerIds
+  normalizeSizing, sizingMonthly, sizingLabel, defaultSizing, costExplainerIds, rateBasisOf, GB_PER_TB
 } from '../src/lib/serviceFamilies.js'
 import { validateConfig } from '../scripts/build-config.js'
 import { formatQuantity, reviewPlan, reviewReply } from '../src/lib/planReview.js'
@@ -111,6 +112,58 @@ describe('budgeting from an hourly rate', () => {
   })
 })
 
+describe('a storage family: tiers, budgeted by the GB-month', () => {
+  const tb = { type: 'unit', unit: 'TB', unit_label: 'Terabyte', price: 23, billing_period: 'month' }
+  const storage = {
+    service_families: [{ slug: 'blobs', name: 'Blobs', options_label: 'Tiers', open_choice: true, rate_basis: 'gb_month' }],
+    services: [
+      { slug: 'blob-own', name: 'Blobs - Your own tier', family: 'blobs', option: { label: 'Your own tier', own: true }, cost_model: usd },
+      { slug: 'blob-hot', name: 'Blobs - Hot', family: 'blobs', option: { label: 'Hot', specs: 'Read any time' }, cost_model: tb },
+      { slug: 'blob-cold', name: 'Blobs - Archive', family: 'blobs', is_archive_tier: true, option: { label: 'Archive' }, cost_model: { ...tb, price: 1 } }
+    ]
+  }
+  const s = Object.fromEntries(storage.services.map(x => [x.slug, x]))
+
+  it('lists the archive tier with the others, own tier last, each priced per TB', () => {
+    const f = familyView(s['blob-hot'], storage)
+    expect(f.rateBasis).toBe('gb_month')
+    expect(f.members.map(m => m.slug)).toEqual(['blob-hot', 'blob-cold', 'blob-own'])
+    expect(f.members.map(m => m.price)).toEqual(['$23/TB/mo', '$1/TB/mo', 'Your rate'])
+    expect(f.members.map(m => m.archive)).toEqual([false, true, false])
+    expect(familyView(bySlug['vm-s'], config).rateBasis).toBe('hourly')
+    expect(rateBasisOf(null)).toBe('hourly')
+  })
+
+  it('offers the rate helper on the own tier only: the listed tiers already have a price per TB', () => {
+    expect(canSizeByRate(s['blob-own'])).toBe(true)
+    expect(canSizeByRate(s['blob-hot'])).toBe(false)
+  })
+
+  it('works out price per GB x terabytes, to the dollar', () => {
+    expect(GB_PER_TB).toBe(1000)
+    expect(sizingMonthly({ basis: 'gb_month', gb_month_rate: 0.0125, tb: 20 })).toBe(250)
+    expect(sizingMonthly({ basis: 'gb_month', gb_month_rate: 0.004, tb: 2.5 })).toBe(10)
+    expect(sizingMonthly({ basis: 'gb_month', gb_month_rate: 0, tb: 20 })).toBe(0)
+    expect(normalizeSizing({ basis: 'gb_month', gb_month_rate: 0.01, tb: 0 })).toBeNull()
+    expect(normalizeSizing({ basis: 'gb_month', gb_month_rate: '0.0125', tb: '20', type: ' Cumulus Cold ' }))
+      .toEqual({ basis: 'gb_month', type: 'Cumulus Cold', gb_month_rate: 0.0125, tb: 20 })
+  })
+
+  it('says what the figure stands for, down to fractions of a cent', () => {
+    expect(sizingLabel({ basis: 'gb_month', type: 'Cumulus Cold', gb_month_rate: 0.0125, tb: 20 })).toBe('20 TB of Cumulus Cold at $0.0125/GB/mo')
+    expect(sizingLabel({ basis: 'gb_month', gb_month_rate: 0.00099, tb: 1500 })).toBe('1,500 TB of storage at $0.00099/GB/mo')
+  })
+
+  it('starts the own tier from nothing, and never reuses a machine sizing for storage', () => {
+    const blank = { basis: 'gb_month', type: '', gb_month_rate: null, tb: null }
+    expect(defaultSizing(s['blob-own'], null, 'gb_month')).toEqual(blank)
+    expect(defaultSizing(s['blob-own'], { type: 'x', hourly_rate: 1, hours_per_month: 730, count: 1 }, 'gb_month')).toEqual(blank)
+    const kept = { basis: 'gb_month', type: 'Cold', gb_month_rate: 0.004, tb: 5 }
+    expect(defaultSizing(s['blob-own'], kept, 'gb_month')).toEqual(kept)
+    expect(defaultSizing(bySlug['vm-own'], kept)).toEqual({ type: '', hourly_rate: null, hours_per_month: HOURS_PER_MONTH, count: 1 })
+  })
+})
+
 describe('cost explainers on a family', () => {
   const explainers = { 'spend-less': { title: 'Spend less' }, 'wait': { title: 'Wait' } }
   const withAdvice = {
@@ -169,6 +222,13 @@ describe('service family validation (build-config validateConfig)', () => {
     expect(errorsOf(base({ service_families }))).toMatch(/"cloud-vm" explainers references unknown explainer: "nope"/)
     expect(validateConfig(base({ service_families, explainers: { nope: { title: 'x' } } })).errors).toEqual([])
     expect(errorsOf(base({ service_families: [{ slug: 'cloud-vm', name: 'Cloud VMs', explainers: 'nope' }] }))).toMatch(/must be a list/)
+  })
+
+  it('rejects a rate basis it does not know, and hourly rates in a family budgeted by the GB-month', () => {
+    expect(errorsOf(base({ service_families: [{ slug: 'cloud-vm', name: 'Cloud VMs', rate_basis: 'weekly' }] }))).toMatch(/rate_basis must be "hourly" or "gb_month"/)
+    expect(errorsOf(base({ service_families: [{ slug: 'cloud-vm', name: 'Cloud VMs', rate_basis: 'gb_month' }] }))).toMatch(/budgeted by the GB-month/)
+    const services = [{ slug: 'vm-s', category: 'compute', family: 'cloud-vm', option: { label: 'Own', own: true }, cost_model: usd }]
+    expect(validateConfig(base({ services, service_families: [{ slug: 'cloud-vm', name: 'x', rate_basis: 'gb_month' }] })).errors).toEqual([])
   })
 
   it('rejects an hourly rate on a service that is not budgeted in dollars', () => {
@@ -244,6 +304,37 @@ describe('the Northwinds demo shows both kinds of family', () => {
     const cloud = familyView(built.services.find(s => s.slug === 'stratusquo-compute-own'), built)
     expect(cloud.explainers).toContain('keeping-cloud-costs-down')
     expect(familyView(built.services.find(s => s.slug === 'research-vdi-gold'), built).explainers).toEqual([])
+  })
+
+  it('the base ships the keep-the-storage-bill-down explainer, with the way out in it', () => {
+    const e = built.explainers['keeping-storage-costs-down']
+    expect(e.jit.link_text).toBeTruthy()
+    expect(e.table.rows.every(r => r.length === e.table.columns.length)).toBe(true)
+    expect(JSON.stringify(e.table.rows)).toMatch(/transfer-out/i)
+  })
+
+  it.runIf(northwinds)('an open-choice storage family: three tiers to budget with, and your own', () => {
+    const f = familyView(built.services.find(x => x.slug === 'stratusquo-storage-cool'), built)
+    expect(f.optionsLabel).toBe('Tiers')
+    expect(f.rateBasis).toBe('gb_month')
+    expect(f.members.map(m => m.label)).toEqual(['Hot', 'Cool', 'Archive (Permafrost)', 'Your own tier'])
+    expect(f.members.map(m => m.price)).toEqual(['$23/TB/mo', '$12.50/TB/mo', '$1/TB/mo', 'Your rate'])
+    expect(f.explainers).toEqual(['keeping-storage-costs-down'])
+    expect(f.explainer).toMatch(/not a limit/i)
+    const tiersOf = slug => built.mappings.filter(m => m.service === slug).map(m => `${m.tier}:${m.approval}`).sort()
+    expect(tiersOf('stratusquo-storage-own')).toEqual(tiersOf('stratusquo-storage-hot'))
+  })
+
+  it.runIf(northwinds)('the storage DMP text never prints a dollar budget as terabytes', () => {
+    const tpl = Handlebars.compile(built.dmpTemplates['cloud-storage/default'])
+    Handlebars.registerHelper('number', n => String(n))
+    Handlebars.registerHelper('currency', n => `$${n}`)
+    const ctx = over => ({ institution: { name: 'X' }, service: { estimate: 250, monthly_cost: 250, total_cost: 9000, ...over } })
+    expect(tpl(ctx({}))).toMatch(/Storage requested: 250 TB/)
+    const own = tpl(ctx({ in_dollars: true, sizing_label: '20 TB of Cumulus Cold at $0.0125/GB/mo' }))
+    expect(own).toMatch(/Storage budgeted: 20 TB of Cumulus Cold at \$0\.0125\/GB\/mo/)
+    expect(own).not.toMatch(/250 TB/)
+    expect(tpl(ctx({ in_dollars: true }))).toMatch(/Storage budgeted: a tier chosen from the provider/)
   })
 
   it.runIf(northwinds)('a fixed-choice family that just puts the sizes side by side', () => {
