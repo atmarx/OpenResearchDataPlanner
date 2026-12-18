@@ -46,14 +46,31 @@ There are two kinds of change:
 
 | `kind` | What it is | How it gets applied |
 |--------|------------|---------------------|
-| `config` | Text or a number that comes from the config.  `path` names the exact value, `file` the YAML file it lives in (in your layer, or the base) | Set that value in **your layer**, never in the base.  `path` uses the same identities a layer file does: `services[slug=...]`, `mappings[service@tier]`, `explainers.<id>` |
+| `config` | Text or a number that comes from the config.  `path` names the exact value, `file` the YAML file it lives in (in your layer, or the base) | `npm run apply-edits` sets that value in **your layer**, never in the base.  `path` uses the same identities a layer file does: `services[slug=...]`, `mappings[service@tier]`, `explainers.<id>` |
 | `text` | Words written into the app itself (a heading in a component, a guide's body).  `page` and `was` say where and what | By hand, or by an agent: search the source for `was` |
 
 `now: null` means the reviewer flagged the text and gave a reason without rewriting it.
 
 `was` is what the reviewer was looking at.  If the site's text has changed since, the suggestion is stale: the mode leaves it off the page and says so in the list.  Check `was` against the current value before applying anything.
 
-**There is no apply command yet.**  Today a person or an agent reads the file and makes the changes in the layer; the config build then checks them like any other edit.
+## Applying a file
+
+```bash
+npm run apply-edits -- suggested-edits-jane-doe-2026-12-18.json --dry-run   # say what would happen
+npm run apply-edits -- suggested-edits-jane-doe-2026-12-18.json             # do it
+```
+
+The command writes into your layer (the one `ORDP_LAYER` or `.ordp-layer` names), never into the base, and then builds the config.
+
+- **`config` rewrites are applied.**  Each one changes only the characters of its value.  Comments, spacing and quoting around it are left exactly as written: a new description in a 2,600-line `services.yaml` is a one-line diff.  If your layer doesn't override that value yet, the command adds the few lines that do: the entry's identity and the changed key, nothing more.
+- **Every change is checked twice.**  First on its own: the file is parsed again and merged over the base, and unless that one value changed and nothing else did, the change is refused and listed for a person.  Then together: if the config no longer builds, every file is put back and nothing is applied.
+- **Stale suggestions are skipped**, with what the reviewer saw, what the site says now, and what they wanted.  `--force` applies them anyway, once you have looked.
+- **Flags and page text are listed for a person.**  For page text the command says where it found the words in `src/`.
+- **It ends with a commit message** naming the reviewer and their reasons, so the record of who asked for what goes into history.
+
+It does not commit.  Read `git diff`, then commit.
+
+A few things it refuses rather than guesses, and lists for a person: adding a key to a map or list your layer wrote on one line (`{ ... }`, `[ ... ]`), and a change that names a whole section instead of one value.
 
 ## How a click finds its value
 
@@ -67,7 +84,7 @@ Text built from a template with placeholders (`{assistant}`), and computed text 
 ## Limits
 
 - The picker needs a pointer or a tap.  It can't be driven from the keyboard alone.
-- It reads the config as built, so it can't tell which values come from your layer and which from the base.  The person applying the file decides where each change goes (your layer).
+- The site reads the config as built, so it can't tell which values come from your layer and which from the base.  `apply-edits` settles it: everything goes into your layer.
 - It doesn't know who anyone is.  Any visitor can turn it on; all they can do is make a file.
 
-Code: `src/lib/configEdits.js` (the logic, tested in `tests/configEdits.test.js`), `src/stores/editsStore.js`, `src/components/edits/`.
+Code: `src/lib/configEdits.js` (the logic, tested in `tests/configEdits.test.js`), `src/stores/editsStore.js`, `src/components/edits/`; `scripts/apply-edits.js` and `scripts/lib/applyEdits.js` (tested in `tests/applyEdits.test.js`).

@@ -43,7 +43,7 @@ function getReader() {
 // config.json — validation runs after everything is loaded. Each file becomes
 // config.<basename with - -> _> (tier-questionnaire.yaml -> tier_questionnaire),
 // which is the key the app reads.
-const CONFIG_FILES = [
+export const CONFIG_FILES = [
   'meta.yaml',
   'categories.yaml',
   'tiers.yaml',
