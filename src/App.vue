@@ -9,6 +9,7 @@ import { useHeroBackgrounds } from '@/composables/useHeroBackgrounds'
 import { initSkin } from '@/composables/useSkin'
 
 import GetHelpModal from '@/components/layout/GetHelpModal.vue'
+import EditLayer from '@/components/edits/EditLayer.vue'
 import { MessageCircle } from 'lucide-vue-next'
 
 const configStore = useConfigStore()
@@ -129,6 +130,8 @@ watch(() => configStore.config?.meta?.branding, injectCustomStyles)
     v-else
     class="min-h-screen flex flex-col transition-colors duration-200 relative bg-canvas"
   >
+    <!-- Suggest-edits mode (the gear's debug switch): its bar, picker and windows -->
+    <EditLayer />
     <!-- Hero background: fixed, viewport-sized layers BEHIND the content. The
          photo used to sit on this flex-col root with `bg-cover`, so as the page
          grew taller (more wizard steps, the slate, expanded panels) bg-cover

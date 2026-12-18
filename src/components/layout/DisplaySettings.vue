@@ -4,13 +4,15 @@
 // at the foot of the phone menu; same controls, same stores.
 import { computed } from 'vue'
 import { usePreferencesStore } from '@/stores/preferencesStore'
+import { useEditsStore } from '@/stores/editsStore'
 import { useHeroBackgrounds } from '@/composables/useHeroBackgrounds'
 import SkinPicker from '@/components/layout/SkinPicker.vue'
-import { Sun, Moon, Image, ImageOff, Images, Sparkles } from 'lucide-vue-next'
+import { Sun, Moon, Image, ImageOff, Images, Sparkles, PencilLine } from 'lucide-vue-next'
 
 defineEmits(['open-backgrounds'])
 
 const preferencesStore = usePreferencesStore()
+const edits = useEditsStore()
 const { backgrounds } = useHeroBackgrounds()
 
 // Any background configured at all → show the control. More than one → the
@@ -142,6 +144,30 @@ const spacingLevels = [
         :class="preferencesStore.uxEnhancements ? 'text-primary' : 'text-text-muted'"
       >
         {{ preferencesStore.uxEnhancements ? 'On' : 'Off' }}
+      </span>
+    </button>
+
+    <!-- Suggest edits: a debug mode.  Click text to propose a change; the
+         suggestions download as a file.  A yellow bar marks the page while
+         it is on (components/edits/EditLayer.vue). -->
+    <button
+      @click="edits.setEnabled(!edits.enabled)"
+      class="w-full flex items-start justify-between gap-2 px-2 py-1.5 rounded-md text-sm text-text-secondary hover:bg-surface-alt transition-colors border-t border-border pt-3"
+      role="switch"
+      :aria-checked="edits.enabled"
+    >
+      <span class="flex items-start gap-2 text-left">
+        <PencilLine class="w-4 h-4 mt-0.5 flex-shrink-0" />
+        <span>
+          Suggest edits
+          <span class="block text-xs text-text-muted">Debug mode: click text to propose a change</span>
+        </span>
+      </span>
+      <span
+        class="text-xs font-medium mt-0.5 flex-shrink-0"
+        :class="edits.enabled ? 'text-primary' : 'text-text-muted'"
+      >
+        {{ edits.enabled ? 'On' : 'Off' }}
       </span>
     </button>
   </div>

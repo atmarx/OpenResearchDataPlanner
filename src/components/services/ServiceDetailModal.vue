@@ -46,6 +46,11 @@ const related = computed(() => (props.service.recommended_with || [])
 // Cost advice from explainers.yaml: the family's (how to keep the bill down),
 // then the service's own pricing_explainer.  ExplainerJit skips unknown ids.
 const explainerIds = computed(() => [...new Set([...(props.family?.explainers || []), props.service.pricing_explainer].filter(Boolean))])
+// A flat unit price is one number in the config; tiered and pass-through
+// prices have no single value to point at.
+const editablePrice = computed(() => (props.service.cost_model?.type === 'unit' && props.service.cost_model?.unit !== 'USD' && typeof props.service.cost_model?.price === 'number'
+  ? `services[slug=${props.service.slug}].cost_model.price`
+  : undefined))
 const docLabel = computed(() => props.service.documentation_label || 'Full service page')
 
 const STATUS = {
@@ -145,8 +150,9 @@ watch(() => props.service.slug, () => { scroller.value?.scrollTo({ top: 0 }); cl
           <section>
             <h3 class="mb-2 text-sm font-semibold text-text">What it costs</h3>
             <div class="rounded-lg border border-border bg-surface-alt/60 p-3">
+              <!-- data-edit-path: in suggest-edits mode a click here edits the price itself -->
               <p class="font-semibold text-text">
-                {{ price.headline }}
+                <span :data-edit-path="editablePrice">{{ price.headline }}</span>
                 <span v-if="price.billing" class="font-normal text-text-muted">· {{ price.billing }}</span>
               </p>
               <table v-if="price.rows.length" class="mt-2 w-full text-sm">

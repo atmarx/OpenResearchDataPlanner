@@ -1,8 +1,29 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { useEditsStore } from './editsStore.js'
+import { applyChanges } from '../lib/configEdits.js'
 
 export const useConfigStore = defineStore('config', () => {
-  const config = ref(null)
+  // What /config.json holds.
+  const baseConfig = ref(null)
+  // Suggest-edits mode (stores/editsStore) lays a reviewer's rewrites over the
+  // config so they see their wording in place.  Off, or with nothing
+  // suggested, this is the config as built.
+  const preview = computed(() => {
+    const edits = useEditsStore()
+    if (!baseConfig.value || !edits.enabled || !edits.rewrites) return { config: baseConfig.value, stale: [] }
+    return applyChanges(baseConfig.value, edits.changes)
+  })
+  // The config every component reads.  Writable so loadConfig (and tests) can set it.
+  const config = computed({
+    get: () => preview.value.config,
+    set: (v) => { baseConfig.value = v }
+  })
+  // Ids of suggestions whose "was" no longer matches the site's text.
+  const staleEdits = computed(() => {
+    const edits = useEditsStore()
+    return baseConfig.value && edits.count ? applyChanges(baseConfig.value, edits.changes).stale : []
+  })
   const loading = ref(true)
   const error = ref(null)
 
@@ -109,6 +130,8 @@ export const useConfigStore = defineStore('config', () => {
   return {
     // State
     config,
+    baseConfig,
+    staleEdits,
     loading,
     error,
 
