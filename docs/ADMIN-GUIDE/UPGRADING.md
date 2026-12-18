@@ -94,6 +94,7 @@ Notes for configs written against early 1.0 snapshots:
 - **Config layers.**  `config/` is now the generic base, and a school's changes live in `layers/<name>/`.  The Northwinds demo moved to `layers/northwinds/`: its services, mappings, bundles, software list and DMP templates, plus its name, contacts and branding.  Forks that edited `config/` in place: see [LAYERS.md → Already edited config/ directly?](./LAYERS.md#already-edited-config-directly).
 - **Calculator slate targets** moved from code into `calculators.yaml` `default_targets` (`storage` / `cpu` / `gpu` → a service slug).  The base leaves them null.  Before this, the app assumed `hpc-storage`, `hpc-compute` and `hpc-gpu`; set them in your layer, or `layer:from-config` sets them for you.
 - **Service families** are a new file, `config/service-families.yaml`.  The base ships it empty and the build stops with `Config file not found` without it, so copy it from upstream.  To use it, add families in your layer and `family:` / `option:` to the member services: see [CUSTOMIZE.md → service-families.yaml](./CUSTOMIZE.md#service-familiesyaml).  Nothing changes for a catalog with no families.
+- **1.1.0: storage families and cost advice.**  A service family can set `rate_basis: gb_month` (a "your own tier" line budgeted from dollars per GB a month) and `explainers:` (ids from `explainers.yaml`).  The base ships two new explainers, `keeping-cloud-costs-down` and `keeping-storage-costs-down`; with a layer in `review: enforce` they appear in your review queue.  DMP templates gain `service.in_dollars` and `service.sizing_label`: a template that prints `{{number service.estimate}} TB` for a service budgeted in dollars needs the guard shown in `layers/northwinds/dmp-templates/cloud-storage/default.md`.
 - The header menus come from two new files: `config/navigation.yaml` (the menus) and `config/ai-guidance/catalog.yaml` (the AI guide list, also read by the `/ai` home page).  Both are required, and the build stops with `Config file not found` without `navigation.yaml`.  Copy them from upstream, then adjust labels and blurbs to your institution.  See [CUSTOMIZE.md → navigation.yaml](./CUSTOMIZE.md#navigationyaml).
 
 ---
@@ -188,5 +189,6 @@ See [GitHub Releases](https://github.com/atmarx/OpenResearchDataPlanner/releases
 | Version | Date | Notes |
 |---------|------|-------|
 | 1.0.0 | 2026-04-16 | Initial release (config `schema_version: "1.0"`) |
+| 1.1.0 | 2026-12-18 | Service families (cloud sizes and storage tiers, with bring-your-own-size budgeting), cost explainers, suggest-edits mode, the IT Workbench's plan checks, the starting-point note on every output, a reworked LLM API estimator.  Config `schema_version` is still `"1.0"`; plan export files are `1.3` |
 
 <!-- Future versions will be added here -->

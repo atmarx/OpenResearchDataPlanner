@@ -26,7 +26,7 @@ The file is JSON, written to be read:
   "version": 1,
   "summary": "3 suggestions from Jane Doe (Privacy Office) on 2026-12-18: 2 rewrites, 1 flagged without a rewrite.",
   "author": { "name": "Jane Doe", "office": "Privacy Office" },
-  "site": { "institution": "Example University", "version": "1.0.7", "url": "https://planner.example.edu" },
+  "site": { "institution": "Example University", "version": "1.1.0", "url": "https://planner.example.edu" },
   "changes": [
     {
       "kind": "config",
