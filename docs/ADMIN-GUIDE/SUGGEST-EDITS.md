@@ -15,17 +15,17 @@ draft_notice:
   detail: "Under review by the Privacy Office until January 15."
 ```
 
-A bar with that wording sits at the top of every page, so nobody takes the site for the finished one, and it carries a **Suggest a change** button.  Reviewers don't have to find the gear: the button turns this mode on for them.  Set `suggest_edits: false` to show the notice without the button.  Turn the notice off when the site goes live.
+A bar with that wording sits at the top of every page, so nobody takes the site for the finished one, and it carries a **Suggest a change** button.  Reviewers don't have to find the gear: the button turns this mode on for them, and their next click picks the text.  Set `suggest_edits: false` to show the notice without the button.  Turn the notice off when the site goes live.
 
 **Content you've switched off still shows to reviewers.**  If the AI section is off on your site (`ai_disclosure.enabled: false`) because it hasn't been approved yet, the people approving it need to see it where it will sit.  While suggest-edits mode is on, the AI menu, its door on the home page, the first-visit banner and the footer line all show as they would with the switch on, and the yellow bar says "AI section shown for review (off on the live site)".  Turning the mode off hides them again.  This isn't a way around a secret: those pages were always reachable by typing their address, and the mode only puts back the links.
 
 ## For the person reviewing
 
-1. Open the gear (top right; on a phone, the foot of the Menu) and switch on **Suggest edits**.  On a site showing a draft notice, the **Suggest a change** button in that bar does the same thing.
+1. Open the gear (top right; on a phone, the foot of the Menu) and switch on **Suggest edits**.  On a site showing a draft notice, the **Suggest a change** button in that bar does it for you and goes straight to step 2's click.
 2. In the yellow bar, choose **Suggest a change**, then click the text.  The outline shows what you are about to pick.  Esc cancels.
 3. Write your version, and say why if you like.  To flag something without rewriting it, leave the text as it is and give the reason.
 4. Carry on browsing.  Your wording shows in place, in your browser only.
-5. Open **Suggestions** in the bar, add your name and office, and **Download the file**.  Send it to whoever runs the site.
+5. Open **Suggestions** in the bar, add your name and office, and **Download the file** (it asks for your name if you skipped it).  Then email the file to the address shown; **Start the email** opens a message for you to attach it to.
 
 Turning the mode off shows the real site again and keeps your list.  The list lives in that browser: it does not follow you to another device.
 

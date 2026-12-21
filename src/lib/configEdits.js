@@ -125,7 +125,7 @@ export function labelFor(path, config) {
   for (const s of segs) {
     node = step(node, s)
     if ('key' in s) parts.push(words(s.key))
-    else if ('index' in s) parts.push(`#${s.index + 1}`)
+    else if ('index' in s) parts.push(String(node?.label || node?.title || node?.name || `#${s.index + 1}`))
     else if ('service' in s) parts.push(`${s.service} at ${s.tier}`)
     else parts.push(String(node?.name || node?.title || node?.label || node?.term || s.id))
   }

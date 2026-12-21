@@ -3,12 +3,12 @@
 // file they send in.  Also where someone loads a file they were sent, to look
 // at the site the way its author wants it.
 import { computed, onMounted, onUnmounted, ref } from 'vue'
-import { X, Download, Copy, Check, Upload, Trash2, Mail, AlertTriangle } from 'lucide-vue-next'
+import { X, Download, Upload, Trash2, Mail, AlertTriangle } from 'lucide-vue-next'
 import { useEditsStore } from '@/stores/editsStore'
 import { useConfigStore } from '@/stores/configStore'
 import { buildChangeSet, summarize, parseChangeSet, kindOf } from '@/lib/configEdits'
 
-const emit = defineEmits(['close', 'open'])
+const emit = defineEmits(['close'])
 const edits = useEditsStore()
 const configStore = useConfigStore()
 
@@ -32,18 +32,34 @@ const fileName = computed(() => {
   return `suggested-edits-${name}-${new Date().toISOString().slice(0, 10)}.json`
 })
 
+// A file nobody can put a name to is little use to whoever receives it, so the
+// name comes first.
+const nameInput = ref(null)
+const askedForName = ref(false)
+const needsName = computed(() => askedForName.value && !edits.author.name.trim())
+function named() {
+  if (edits.author.name.trim()) return true
+  askedForName.value = true
+  nameInput.value?.focus()
+  return false
+}
+
+const saved = ref(null)   // the file name, once downloaded
 function download() {
+  if (!named()) return
   const blob = new Blob([JSON.stringify(changeSet(), null, 2) + '\n'], { type: 'application/json' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
   a.download = fileName.value
   a.click()
+  saved.value = fileName.value
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 const copied = ref(false)
 async function copySummary() {
+  if (!named()) return
   try { await navigator.clipboard.writeText(summarize(changeSet())) } catch { return }
   copied.value = true
   setTimeout(() => { copied.value = false }, 1800)
@@ -108,7 +124,8 @@ onUnmounted(() => document.removeEventListener('keydown', onKey, true))
           <div class="grid gap-3 sm:grid-cols-2">
             <div>
               <label for="edit-author-name" class="block text-xs font-medium text-text-secondary">Your name</label>
-              <input id="edit-author-name" v-model="edits.author.name" type="text" autocomplete="name" class="mt-1 block w-full rounded-md border border-border-strong bg-surface px-2 py-1.5 text-sm text-text" />
+              <input id="edit-author-name" ref="nameInput" v-model="edits.author.name" type="text" :aria-invalid="needsName" autocomplete="name" class="mt-1 block w-full rounded-md border border-border-strong bg-surface px-2 py-1.5 text-sm text-text" />
+              <p v-if="needsName" class="mt-1 text-xs text-red-600 dark:text-red-400" role="alert">Add your name, so we know who these are from.</p>
             </div>
             <div>
               <label for="edit-author-office" class="block text-xs font-medium text-text-secondary">Office or role</label>
@@ -155,7 +172,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKey, true))
         </div>
 
         <div class="space-y-2 border-t border-border px-5 py-3">
-          <div class="flex flex-wrap gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <button
               type="button"
               class="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-on-primary hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
@@ -164,28 +181,22 @@ onUnmounted(() => document.removeEventListener('keydown', onKey, true))
             >
               <Download class="h-4 w-4" aria-hidden="true" /> Download the file
             </button>
-            <button
-              type="button"
-              class="inline-flex items-center gap-1.5 rounded-md border border-border-strong px-3 py-2 text-sm text-text-secondary hover:bg-surface-alt disabled:cursor-not-allowed disabled:opacity-50"
-              :disabled="!edits.count"
-              @click="copySummary"
-            >
-              <component :is="copied ? Check : Copy" class="h-4 w-4" aria-hidden="true" /> {{ copied ? 'Copied' : 'Copy as text' }}
-            </button>
             <a
-              v-if="mailto"
+              v-if="saved && mailto"
               :href="mailto"
               class="inline-flex items-center gap-1.5 rounded-md border border-border-strong px-3 py-2 text-sm text-text-secondary hover:bg-surface-alt"
             >
-              <Mail class="h-4 w-4" aria-hidden="true" /> Email
+              <Mail class="h-4 w-4" aria-hidden="true" /> Start the email
             </a>
           </div>
-          <p class="text-xs text-text-muted">
-            Download the file, then send it to
-            <template v-if="sendTo"><strong>{{ sendTo }}</strong></template><template v-else>whoever runs this site</template>.
-            The Email button starts a message; attach the file to it yourself.
+          <!-- Two steps, in order: get the file, then send it. -->
+          <p class="text-xs text-text-muted" role="status">
+            <template v-if="saved">Saved as <code>{{ saved }}</code>.  Now attach it to an email to </template>
+            <template v-else>Download the file, then email it to </template>
+            <strong v-if="sendTo">{{ sendTo }}</strong><template v-else>whoever runs this site</template>.
           </p>
-          <div class="flex flex-wrap items-center gap-3 pt-1 text-xs">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-xs">
+            <button v-if="edits.count" type="button" class="text-primary hover:underline" @click="copySummary">{{ copied ? 'Copied' : 'Copy as text' }}</button>
             <button type="button" class="inline-flex items-center gap-1 text-primary hover:underline" @click="picker?.click()">
               <Upload class="h-3.5 w-3.5" aria-hidden="true" /> Load a file someone sent you
             </button>

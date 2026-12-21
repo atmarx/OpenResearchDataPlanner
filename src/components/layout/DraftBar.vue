@@ -2,8 +2,8 @@
 // The draft notice (meta.draft_notice): a bar that stays at the top of every
 // page while a site is still under review, so a visitor, or a screenshot,
 // can't take it for the finished thing.  It can't be dismissed.  Reviewers get
-// a button that turns on suggest-edits mode; once that's on, its own bar sits
-// below this one and carries the controls.
+// a button that turns on suggest-edits mode with the picker already armed; once
+// that's on, its own bar sits below this one and carries the controls.
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { PencilLine } from 'lucide-vue-next'
 import { useConfigStore } from '@/stores/configStore'
@@ -21,6 +21,13 @@ watch(() => !!notice.value, async (on) => {
   if (on) { await nextTick(); attach(bar.value) } else detach()
 }, { immediate: true })
 onUnmounted(detach)
+
+// One press and the next click picks text: the reviewer shouldn't have to find
+// a second "Suggest a change" in the bar that appears.
+function suggest() {
+  edits.setEnabled(true)
+  edits.picking = true
+}
 </script>
 
 <template>
@@ -44,7 +51,7 @@ onUnmounted(detach)
         type="button"
         class="draft-bar__action inline-flex items-center gap-1.5 rounded-md px-2.5 py-0.5 text-xs font-semibold sm:text-sm print:hidden"
         aria-label="Suggest a change"
-        @click="edits.setEnabled(true)"
+        @click="suggest"
       >
         <PencilLine class="h-3.5 w-3.5" aria-hidden="true" />
         Suggest<span class="hidden sm:inline"> a change</span>

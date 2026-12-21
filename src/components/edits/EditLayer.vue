@@ -140,7 +140,7 @@ function arm(on) {
     if (on) document.addEventListener(name, fn, true)
     else document.removeEventListener(name, fn, true)
   }
-  root().classList.toggle('edit-picking', on)
+  document.documentElement.classList.toggle('edit-picking', on)
   pageKeys = new WeakMap()   // the page may have changed since the last pick
   if (!on) clearOutline()
 }
@@ -169,10 +169,6 @@ function open(hit) {
   const asText = { kind: 'text', was: text, label: `Page text on ${route.path}` }
   target.value = { page, options: [asText, ...settings], unsure: settings.length > 0 }
 }
-
-function turnOff() {
-  edits.setEnabled(false)
-}
 </script>
 
 <template>
@@ -186,9 +182,9 @@ function turnOff() {
     aria-label="Suggest-edits mode"
   >
     <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-1.5 text-sm">
-      <p class="flex min-w-0 flex-1 items-center gap-2 font-medium">
+      <p class="flex w-full min-w-0 items-center gap-2 font-medium sm:w-auto sm:flex-1">
         <PencilLine class="h-4 w-4 shrink-0" aria-hidden="true" />
-        <span v-if="edits.picking">Click the text you want to change.  <span class="font-normal">Esc to cancel.</span></span>
+        <span v-if="edits.picking">Click the text you want to change.<span class="hidden font-normal sm:inline">  Esc to cancel.</span></span>
         <span v-else>
           Suggest-edits mode<span class="hidden font-normal sm:inline"> · not the live site<template v-if="!showsHiddenAi">: this page may show your own suggested wording</template></span>
           <!-- Say so when the reviewer is looking at something visitors can't reach from the menus. -->
@@ -218,7 +214,7 @@ function turnOff() {
           type="button"
           class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-sm hover:bg-amber-200"
           title="Turn suggest-edits mode off.  Your suggestions are kept."
-          @click="turnOff"
+          @click="edits.setEnabled(false)"
         >
           <Power class="h-4 w-4" aria-hidden="true" />
           <span class="hidden sm:inline">Turn off</span><span class="sr-only sm:hidden">Turn off</span>
