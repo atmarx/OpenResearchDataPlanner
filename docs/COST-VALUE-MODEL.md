@@ -66,10 +66,10 @@ trustworthy (the Bramford trust-gap lesson).
 - On-demand A100 ≈ $3.67–4.10/GPU-hr (~10–20× gap); 1-yr reserved/committed ≈ $2.20–2.75
   (~6–14× gap). The "reserved" floor is a **financial** construct (prepay discount), **not
   a capacity reservation** — that distinction is itself a teaching moment (see primer A4).
-- GCP: include as a **price reference only** (third independent provider kills the
-  "cherry-picked" critique; HIPAA-eligible). **Do NOT** add GCP as a provisionable service
-  in the catalog (no agreement; needless matrix bloat). In Northwinds (fictional, idealized)
-  GCP *could* be papered low/med — keep as a reference unless we deliberately showcase it.
+- All three are **price references only**: generic hyperscalers whose public list prices
+  anchor the range (a third independent provider kills the "cherry-picked" critique). **None
+  is a provisionable service in the catalog.** Northwinds buys its cloud from StratusQuo, and
+  is quite pleased with the service.
 
 **Engine:** `computeCloudValue(service, quantity)` in `src/lib/pricing.js`, beside
 `computeServiceCost`. Returns per-provider monthly + a `{ low, high }` range. Value scales
@@ -126,7 +126,7 @@ Make the planner *steer*, not stay neutral. Order (in `config/categories.yaml`; 
    exists in `categories.yaml` (~line 114, "National Resources"); it just needs to float up
    (and likely needs services populated under it — verify).
 2. **On-prem** (HPC, NorthStar, Ceph, NWFiles) → highlighted, the default.
-3. **Commercial cloud** (AWS/Azure/GCP) → **bottom**, the fallback (high-tier without a BAA,
+3. **Commercial cloud** (StratusQuo, at Northwinds) → **bottom**, the fallback (high-tier without a BAA,
    burst, a specific managed service).
 - **Storage-first defaulting:** "we buy all this storage — use it." On-prem storage is the
   default recommendation; cloud storage is the exception you reach for with a reason.
@@ -134,15 +134,16 @@ Make the planner *steer*, not stay neutral. Order (in `config/categories.yaml`; 
 ### A4. Cloud-concepts primer (woven in, not a course transplant)
 
 A small home in the existing **guidance hub** (`src/router/guidance.routes.js`) + **just-in-
-time links** from the surfaces. Link *out* to the existing institutional Azure course for
+time links** from the surfaces. Link *out* to the institution's existing cloud course for
 depth (xram to provide a copy) — don't re-teach it. Three short explainers:
 
 1. **What you're actually paying for** — on-demand vs reserved-as-credit vs **capacity
    reservation** vs spot; the prepay-to-spend-down-a-grant play. → explains the cost range.
 2. **On-prem vs cloud, honestly** — the gap table above, CPU-parity and all. → explains why
    the institution runs its own iron.
-3. **Why off-prem data needs a BAA/DUA** — the most ORDP-shaped page. The OpenAI-vs-Azure-
-   Foundry parable: *same model weights*, but compliance is **who is contractually on the
+3. **Why off-prem data needs a BAA/DUA** — the most ORDP-shaped page. The one-model-two-
+   contracts parable: the *same model weights*, offered by the lab that built them and
+   through a hyperscaler's enterprise platform, but compliance is **who is contractually on the
    hook and where the data lives**, not what algorithm runs. **AND** the instrument is
    necessary-not-sufficient: a BAA/DUA is *permission to try*; compliant = defensible
    architecture + documented hardening + best-practices, **versioned as governance
@@ -198,7 +199,8 @@ Public list/benchmark/co-op numbers (what we used) = publishable. A real *negoti
 - **OSS + academic infra → keep names:** Ceph, iRODS, BeeGFS, Kubernetes, Globus. (Crediting
   the sharing giants *is* the ethos.)
 - **Public clouds → named only as price sources:** AWS, Azure, GCP appear in the cloud
-  comparison, where their public list prices *are* the comparison. Nowhere else.
+  comparison as generic hyperscalers, where their public list prices *are* the comparison.
+  Nowhere else, and never as Northwinds' provider.
 - **Northwinds' own systems → never a real product name.** Northwinds is fiction: its cloud
   is StratusQuo, and its cloud-on-prem cluster is StratusQuo's **Settling Fog** (the vendor's
   cloud software on hardware the campus owns). Licence terms are told as StratusQuo's.
