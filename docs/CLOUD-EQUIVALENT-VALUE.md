@@ -3,6 +3,12 @@
 **Status:** greenlit (xram), spec'd, **NOT YET BUILT.** This is the next feature
 build for OpenResearchDataPlanner.
 
+> **➜ Now part of the broader plan — see [`COST-VALUE-MODEL.md`](COST-VALUE-MODEL.md).**
+> That master plan incorporates this feature (as Part A1) plus the on-prem defensible-cost
+> model, the `cost_basis` schema, the Research Accounting approval workflow, the service
+> reorder, the cloud-concepts primer, and the Northwinds governance substrate. Build from
+> the master plan; this doc remains the detailed cloud-value sub-spec.
+
 ## Why
 Show, alongside the researcher's cost, what the equivalent *compliant* cloud
 service would cost — turning "$0 / free tier" into "$0, valued at ~$35/mo." It
