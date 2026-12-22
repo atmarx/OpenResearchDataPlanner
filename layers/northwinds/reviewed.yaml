@@ -2,7 +2,7 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: 9d09ac5
+base_commit: 9c2103e
 reviewed_at: '2026-12-22'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
@@ -186,7 +186,13 @@ units:
   clinical/irb-amendment.yaml#sample_language.consent_form_additions: 2ac3880d8f4e
   clinical/irb-amendment.yaml#sample_language.protocol_amendment: ccbad12e373c
   clinical/irb-amendment.yaml#sample_language.submission_checklist: 65b922c6a042
+  cloud-prices.yaml#cloud_prices[cpu-core-hour-interruptible]: 5524fce1dd8b
+  cloud-prices.yaml#cloud_prices[cpu-core-hour]: 17992672faaf
+  cloud-prices.yaml#cloud_prices[gpu-a100-hour-interruptible]: c26b22660782
+  cloud-prices.yaml#cloud_prices[gpu-a100-hour]: 54173f96d1a5
+  cloud-prices.yaml#cloud_prices[storage-tb-month]: 8fdf2c18ea9f
   dmp-templates/README.txt: 3afdab38805b
+  explainers.yaml#explainers.campus-and-cloud-prices: 4461267924c4
   explainers.yaml#explainers.keeping-cloud-costs-down: 5c0d6766fc44
   explainers.yaml#explainers.keeping-storage-costs-down: c02b184b55fb
   explainers.yaml#explainers.overhead-and-direct-costs: 8539fda78ebd
