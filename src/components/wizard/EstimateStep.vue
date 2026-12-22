@@ -2,11 +2,13 @@
 import { computed, ref } from 'vue'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
-import { Info, ChevronDown, ChevronUp, AlertTriangle } from 'lucide-vue-next'
+import { Info, ChevronDown, ChevronUp, AlertTriangle, Calculator } from 'lucide-vue-next'
 import { renderMarkdown } from '@/lib/markdown'
 import { archiveYearsFor } from '@/lib/pricing'
 import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
 import RateSizer from '@/components/services/RateSizer.vue'
+import CalculatorPicker from '@/components/estimate/CalculatorPicker.vue'
+import { calculatorsForService } from '@/lib/calculatorTargets'
 import { canSizeByRate, familyView, sizingLabel } from '@/lib/serviceFamilies'
 
 const configStore = useConfigStore()
@@ -43,6 +45,16 @@ function toggleExpand(slug) {
 // Update estimate for a service
 function updateEstimate(serviceSlug, value) {
   sessionStore.updateServiceEstimate(serviceSlug, parseFloat(value) || 0)
+}
+
+// Help Me Estimate: calculators that count in the unit a service is priced in.
+const calculatorsFor = (service) => calculatorsForService(service, configStore.config?.calculators)
+const estimatingSlug = ref(null)
+const estimatingService = computed(() => configStore.servicesBySlug[estimatingSlug.value] || null)
+
+function applyCalculator(quantity) {
+  sessionStore.updateServiceEstimate(estimatingSlug.value, quantity)
+  estimatingSlug.value = null
 }
 
 // Budget a pass-through cloud service from an hourly rate (RateSizer).
@@ -185,6 +197,17 @@ function toggleAcknowledgment(serviceSlug, acknowledged) {
                 </button>
               </div>
             </div>
+
+            <!-- Calculators, for services counted in TB, SU or GPU-hours -->
+            <button
+              v-if="calculatorsFor(service.config).length"
+              type="button"
+              @click="estimatingSlug = service.service_slug"
+              class="mt-3 inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
+            >
+              <Calculator class="h-4 w-4" aria-hidden="true" />
+              Not sure? Use a calculator<span class="sr-only"> for {{ service.config.name }}</span>
+            </button>
 
             <!-- What the figure stands for, when it came from an hourly rate -->
             <p v-if="service.sizing" class="mt-2 text-xs text-text-muted">
@@ -411,5 +434,13 @@ function toggleAcknowledgment(serviceSlug, acknowledged) {
         </p>
       </div>
     </div>
+
+    <CalculatorPicker
+      v-if="estimatingService"
+      :service="estimatingService"
+      :calculators="calculatorsFor(estimatingService)"
+      @apply="applyCalculator"
+      @close="estimatingSlug = null"
+    />
   </div>
 </template>

@@ -65,7 +65,11 @@ function handleAddToSlate() {
 }
 ```
 
-The estimate is **not** emitted as a payload. `addToSlate()` (from the composable) writes it to the Pinia slate store via `slateStore.addItem({ service, quantity, unit, fromCalculator, calculatorInputs })`. Reset is handled by `resetInputs()`, not a `clear` event.
+The estimate is **not** emitted as a payload. `addToSlate()` (from the composable) writes it to the Pinia slate store via `slateStore.addItem({ service, quantity, unit, fromCalculator, calculatorInputs })`, or, when the calculator was opened from the wizard's Estimate step, to that service's estimate. Reset is handled by `resetInputs()`, not a `clear` event.
+
+**Quantities are per month.** A CPU or GPU calculator's `result` is the total for the job, so `<BaseCalculator>` asks how often the work happens (once during the grant, every year, every month) and `addToSlate()` sends the monthly figure (`monthlyQuantity()` in `src/lib/calculatorTargets.js`). Your calculator gets this without any code: return the job's total. Storage results are a size held all along and go through unchanged.
+
+**In the wizard,** a service offers the calculators whose category matches its `cost_model.unit`: `TB` for storage, `SU` for cpu, `GPU-hour` for gpu. A service priced in any other unit offers none.
 
 The shared `<BaseCalculator>` wrapper emits the UI events the component listens for: `applyPreset`, `calculate`, `addToSlate`, and `reset`.
 
@@ -176,17 +180,17 @@ Save your component in `src/components/estimate/`.
 
 ### 2. Register the Component
 
-Add it to the `calculatorComponents` map in `src/views/CalculatorBrowser.vue`:
+Add it to the `calculatorComponents` map in `src/components/estimate/registry.js` (the calculators page and the wizard both read it):
 
 ```javascript
-const calculatorComponents = {
+export const calculatorComponents = {
   microscopy: defineAsyncComponent(() => import('@/components/estimate/MicroscopyCalculator.vue')),
   // ...existing calculators
   'my-custom': defineAsyncComponent(() => import('@/components/estimate/MyCustomCalculator.vue'))  // Add mapping
 }
 ```
 
-If your calculator uses a new icon, import it from `lucide-vue-next` and add it to the `iconMap` in the same file (this maps the `icon:` string in `calculators.yaml` to the imported icon).
+If your calculator uses a new icon, import it from `lucide-vue-next` and add it to `calculatorIcons` in the same file (this maps the `icon:` string in `calculators.yaml` to the imported icon).
 
 ### 3. Enable in calculators.yaml
 
@@ -202,7 +206,7 @@ enabled_calculators:
 calculator_config:
   my-custom:
     name: "My Custom Calculator"
-    icon: "beaker"            # Must exist in iconMap (step 2)
+    icon: "beaker"            # Must exist in calculatorIcons (step 2)
     description: "Estimate storage for custom samples"
 
     # Optional: presets for quick selection. applyPreset() copies every key

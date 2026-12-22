@@ -1,7 +1,8 @@
-import { ref, computed, reactive, watch } from 'vue'
+import { ref, computed, reactive, watch, inject, provide } from 'vue'
 import { useConfigStore } from '@/stores/configStore'
+import { useSessionStore } from '@/stores/sessionStore'
 import { useSlateStore } from '@/stores/slateStore'
-import { resolveCalculatorTarget } from '@/lib/calculatorTargets'
+import { resolveCalculatorTarget, monthlyQuantity, needsUsagePeriod } from '@/lib/calculatorTargets'
 import { llmCost, llmLoad, tiersForModel } from '@/lib/llmPricing'
 
 /**
@@ -24,6 +25,12 @@ function debounce(fn, delay = 150) {
 export function useCalculator(calculatorId) {
   const configStore = useConfigStore()
   const slateStore = useSlateStore()
+  const sessionStore = useSessionStore()
+
+  // Where the result goes when it isn't the slate: the wizard's Estimate step
+  // provides { service, apply(quantity) } (CalculatorPicker) for the service
+  // being estimated.
+  const planTarget = inject('calculatorPlanTarget', null)
 
   // Calculator configuration from config
   const config = computed(() => {
@@ -83,6 +90,24 @@ export function useCalculator(calculatorId) {
 
   // Whether the result has a real service to land on in the slate
   const canAddToSlate = computed(() => !!configStore.servicesBySlug[targetService.value])
+
+  // How often the sized work happens (lib/calculatorTargets USAGE_PERIODS), and
+  // the per-month figure that makes: what the slate and the plan are priced on.
+  const usagePeriod = ref('grant')
+  const monthly = computed(() => monthlyQuantity(
+    result.value, category.value, usagePeriod.value, sessionStore.grantMonths
+  ))
+
+  // For BaseCalculator, which asks the question and labels the button.
+  // Provided rather than passed so each calculator doesn't have to forward it.
+  provide('calculatorUsage', {
+    asks: computed(() => needsUsagePeriod(category.value)),
+    period: usagePeriod,
+    monthly,
+    unit: outputUnit,
+    grantMonths: computed(() => sessionStore.grantMonths),
+    planService: planTarget?.service || null
+  })
 
   /**
    * Get alternative target services
@@ -606,13 +631,19 @@ export function useCalculator(calculatorId) {
   }
 
   /**
-   * Add current result to the slate
+   * Add current result to the slate, or to the plan when a wizard service is
+   * being estimated. Either way the quantity is per month.
    * @param {string} serviceSlug - Optional service to add to (defaults to targetService)
    */
   function addToSlate(serviceSlug = null) {
     if (!result.value || result.value <= 0) {
       error.value = 'Calculate a result first'
       return false
+    }
+
+    if (planTarget) {
+      planTarget.apply(monthly.value)
+      return true
     }
 
     const service = serviceSlug || targetService.value
@@ -626,10 +657,12 @@ export function useCalculator(calculatorId) {
 
     slateStore.addItem({
       service,
-      quantity: result.value,
+      quantity: monthly.value,
       unit: outputUnit.value.label,
       fromCalculator: calculatorId,
-      calculatorInputs: { ...inputs }
+      calculatorInputs: needsUsagePeriod(category.value)
+        ? { ...inputs, usage_period: usagePeriod.value }
+        : { ...inputs }
     })
 
     return true
@@ -757,6 +790,8 @@ export function useCalculator(calculatorId) {
     alternativeServices,
     relatableComparison,
     displayResult,
+    usagePeriod,
+    monthly,
 
     // Methods
     resetInputs,

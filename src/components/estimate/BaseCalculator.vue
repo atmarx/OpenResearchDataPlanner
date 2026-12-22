@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, inject, useId } from 'vue'
 import {
   ChevronDown,
   ChevronUp,
@@ -10,6 +10,7 @@ import {
   AlertCircle
 } from 'lucide-vue-next'
 import PageFeedback from '@/components/feedback/PageFeedback.vue'
+import { USAGE_PERIODS } from '@/lib/calculatorTargets'
 
 // Presentational shell shared by every "Help Me Estimate" calculator. It does
 // no math: each wrapper (e.g. GenomicsStorageCalculator) owns its inputs via
@@ -125,6 +126,13 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['applyPreset', 'calculate', 'addToSlate', 'reset'])
+
+// How often the work happens, and where the result goes: provided by
+// useCalculator, so wrappers don't forward it.
+const usage = inject('calculatorUsage', null)
+const asksPeriod = computed(() => Boolean(usage?.asks.value))
+const planService = usage?.planService || null
+const periodName = useId()
 
 const showBreakdown = ref(false)
 const showComparison = ref(false)
@@ -340,8 +348,28 @@ function handleReset() {
           </div>
         </div>
 
-        <!-- Add to Slate Button -->
-        <p v-if="!canAddToSlate" class="mt-6 text-center text-sm text-text-muted">
+        <!-- How often: turns a job's total into the monthly figure budgets use -->
+        <fieldset v-if="asksPeriod && (canAddToSlate || planService)" class="mt-6 rounded-lg border border-border bg-surface p-4">
+          <legend class="px-1 text-sm font-medium text-text-secondary">How often will you do this work?</legend>
+          <div class="flex flex-wrap gap-x-5 gap-y-2">
+            <label v-for="p in USAGE_PERIODS" :key="p.id" class="flex cursor-pointer items-center gap-2 text-sm text-text">
+              <input
+                v-model="usage.period.value"
+                type="radio"
+                :name="periodName"
+                :value="p.id"
+                class="border-border-strong text-primary focus:ring-primary"
+              />
+              {{ p.label }}
+            </label>
+          </div>
+          <p class="mt-3 text-sm text-text" aria-live="polite">
+            Budgeted as <strong>{{ usage.monthly.value.toLocaleString() }} {{ usage.unit.value.plural }} a month</strong><template v-if="usage.period.value === 'grant'">, spread over your {{ usage.grantMonths.value }}-month grant</template><template v-else-if="usage.period.value === 'year'">, spread over 12 months</template>.
+          </p>
+        </fieldset>
+
+        <!-- Add to Slate / plan button -->
+        <p v-if="!canAddToSlate && !planService" class="mt-6 text-center text-sm text-text-muted">
           No slate service is priced this way. Carry this figure into your budget directly.
         </p>
         <div v-else class="mt-6 flex justify-center">
@@ -351,14 +379,14 @@ function handleReset() {
             class="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-600 transition-colors shadow-sm"
           >
             <Plus class="w-5 h-5" />
-            Add to Slate
+            {{ planService ? `Use for ${planService}` : 'Add to Slate' }}
           </button>
           <div
             v-else
             class="flex items-center gap-2 px-6 py-3 bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-300 rounded-lg font-medium"
           >
             <Check class="w-5 h-5" />
-            Added to Slate!
+            {{ planService ? 'Added to your plan' : 'Added to Slate!' }}
           </div>
         </div>
 

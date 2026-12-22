@@ -166,7 +166,8 @@ Calculators translate your research into infrastructure requirements.
 3. **Adjust inputs** for your specific situation
 4. **View the calculation** breakdown (click "Show calculation")
 5. **See relatable comparison** (e.g., "About 200,000 photos")
-6. **Add to your slate** when satisfied
+6. **Say how often** (compute and GPU only). The result is the total for the work you described, but budgets run by the month. Pick once during the grant, every year, or every month, and the calculator shows the monthly figure it will budget
+7. **Add to your slate** when satisfied
 
 ### Safety Buffer
 
@@ -299,7 +300,7 @@ Select any licensed or campus software your project needs. This step is optional
 
 Enter how much of each service you need:
 - Use presets for quick estimates
-- Use calculators for precision
+- Click **Not sure? Use a calculator** under a storage, compute or GPU estimate to work it out from your samples, files or runs. The result fills in that service's estimate
 - Apply available subsidies
 
 ### Step 8: Results

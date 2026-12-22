@@ -81,10 +81,10 @@ contextual_help:
   estimate:
     title: "Unsure about storage needs?"
     message: |
-      Try our calculators, or describe your data types and we'll help
-      estimate. It's better to start with a rough estimate - you can
-      always adjust later.
-    show_calculator_cta: true
+      Services measured in storage, compute or GPU time have a "Use a
+      calculator" link under the estimate. Or describe your data types and
+      we'll help estimate. It's better to start with a rough estimate - you
+      can always adjust later.
 
   high-tier-workflow:
     title: "Questions about the compliance process?"
