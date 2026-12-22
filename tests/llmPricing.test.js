@@ -38,9 +38,10 @@ describe('processing options are filtered by provider (and model)', () => {
   })
 
   it('Anthropic Fast mode only where a per-model price exists', () => {
-    expect(ids(byId['claude-opus-5-5'])).toEqual(['standard', 'batch', 'fast'])
+    // Opus 5.6 Fast is sold only through Google Cloud, not Anthropic's own API
+    expect(ids(byId['claude-opus-5-6'])).toEqual(['standard', 'batch'])
     expect(ids(byId['claude-fable-5-2'])).toEqual(['standard', 'batch', 'fast'])
-    expect(ids(byId['claude-sonnet-5-5'])).toEqual(['standard', 'batch'])
+    expect(ids(byId['claude-sonnet-5-6'])).toEqual(['standard', 'batch'])
   })
 
   it('Google: Batch, Flex, Priority.  DeepSeek: off-peak only', () => {
@@ -84,7 +85,6 @@ describe('multiplier math', () => {
   })
 
   it('Anthropic Fast uses its own per-model prices, not a multiple', () => {
-    expect(ratesFor(byId['claude-opus-5-5'], tier(byId['claude-opus-5-5'], 'fast'))).toEqual({ input: 8, output: 40 })
     expect(ratesFor(byId['claude-fable-5-2'], tier(byId['claude-fable-5-2'], 'fast'))).toEqual({ input: 16, output: 80 })
   })
 
@@ -98,7 +98,7 @@ describe('multiplier math', () => {
   })
 
   it('llmCost: tokens x requests / 1M x rate, Standard by default', () => {
-    const m = byId['claude-sonnet-5-5'] // $2 / $10
+    const m = byId['claude-sonnet-5-6'] // $2 / $10
     const load = { inputTokens: 1000, outputTokens: 500, requests: 300 }
     const std = llmCost(m, load)
     expect(std.input).toBeCloseTo(0.6, 9)   // 300K in x $2/M
@@ -151,7 +151,7 @@ describe('thinking tokens', () => {
   })
 
   it('bill at the output rate', () => {
-    const m = byId['claude-sonnet-5-5'] // $2 / $10
+    const m = byId['claude-sonnet-5-6'] // $2 / $10
     const c = llmCost(m, { inputTokens: 1000, outputTokens: 500, thinkingTokens: 1000, requests: 1000 })
     expect(c.thinking).toBeCloseTo(10, 9) // 1M thinking x $10
     expect(c.total).toBeCloseTo(2 + 5 + 10, 9)

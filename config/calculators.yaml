@@ -471,20 +471,23 @@ calculator_config:
         output_per_million: 40.00
         context_window: 1000000
         description: "Anthropic's most capable widely released model. No long-context surcharge"
-      - label: "Claude Opus 5.5"
-        api_id: "claude-opus-5-5"
+        checked: "2026-12-22"
+      - label: "Claude Opus 5.6"
+        api_id: "claude-opus-5-6"
         provider: "Anthropic"
         input_per_million: 4.00
         output_per_million: 20.00
         context_window: 1000000
         description: "No long-context surcharge"
-      - label: "Claude Sonnet 5.5"
-        api_id: "claude-sonnet-5-5"
+        checked: "2026-12-22"
+      - label: "Claude Sonnet 5.6"
+        api_id: "claude-sonnet-5-6"
         provider: "Anthropic"
         input_per_million: 2.00
         output_per_million: 10.00
         context_window: 1000000
         description: "Mid-price. No long-context surcharge"
+        checked: "2026-12-22"
       - label: "Claude Haiku 5.5"
         api_id: "claude-haiku-5-5"
         provider: "Anthropic"
@@ -493,6 +496,7 @@ calculator_config:
         long_context: { over: 100000, input: 0.50, output: 2.50 }
         context_window: 1000000
         description: "Cheapest Anthropic model"
+        checked: "2026-12-22"
 
       # Google (Gemini API)
       - label: "Gemini 4 Carbon"
@@ -574,10 +578,11 @@ calculator_config:
           multiplier: 0.5
           waits: true
           note: "Half price; results come back later"
+        # Opus 5.6 has Fast mode only through Google Cloud, not on Anthropic's
+        # own API (checked 2026-12-22), and this list is direct prices.
         - id: fast
           label: "Fast mode"
           prices:
-            "claude-opus-5-5": { input: 8.00, output: 40.00 }
             "claude-fable-5-2": { input: 16.00, output: 80.00 }
           note: "Priced per model"
       Google:
