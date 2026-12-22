@@ -2,7 +2,7 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: 32ea9fa
+base_commit: 9d09ac5
 reviewed_at: '2026-12-22'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
@@ -242,7 +242,7 @@ units:
   help-videos.yaml#wizard_steps[wizard-results]: 88dcf3210f0c
   help-videos.yaml#wizard_steps[wizard-service-selection]: 298e6b33ca0b
   help-videos.yaml#wizard_steps[wizard-tier-selection]: 4157f3d72e94
-  help.yaml#contact_options: 17f44dbeb8c2
+  help.yaml#contact_options: 763d6f569d7f
   help.yaml#contextual_help.calculators: 817f8fc21bd0
   help.yaml#contextual_help.comparison-modal: 145a92ba241a
   help.yaml#contextual_help.estimate: dba2b82cc4d4
@@ -252,7 +252,7 @@ units:
   help.yaml#export_state.email_format: 408a619e417a
   help.yaml#export_state.include: 02680cd8616b
   help.yaml#export_state.shareable_link: 750c407a763d
-  help.yaml#faq: be5b151613cd
+  help.yaml#faq: 4f9f40a254bd
   help.yaml#global.emphasized_pages: 5206974d2e2b
   help.yaml#global.floating_button: 943e3639587b
   help.yaml#global.help_cta_link: 2defa5301d3b
@@ -313,6 +313,7 @@ units:
   meta.yaml#contact.security: 6ee728ab457e
   meta.yaml#cost_disclaimer.long: 4d5e8b6dc63a
   meta.yaml#cost_disclaimer.short: 76160857d7a6
+  meta.yaml#demo_site: fcbcf165908d
   meta.yaml#draft_notice.detail: 74234e98afe7
   meta.yaml#draft_notice.enabled: fcbcf165908d
   meta.yaml#draft_notice.suggest_edits: b5bea41b6c62
@@ -341,7 +342,7 @@ units:
   meta.yaml#starting_point.heading: 866a48d91cd3
   meta.yaml#starting_point.long: a6b1c2c45c8d
   meta.yaml#starting_point.short: 3fb6fc890003
-  meta.yaml#version: 78c9c1af4b96
+  meta.yaml#version: c1f37a273eb9
   navigation.yaml#navigation.groups[ai]: c906f1210e36
   navigation.yaml#navigation.groups[browse]: 49e1465dbcea
   navigation.yaml#navigation.groups[plan]: b17be933c6bf
