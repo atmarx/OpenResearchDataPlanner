@@ -35,6 +35,7 @@ This guide is the complete reference for customizing OpenResearchDataPlanner for
    - [bundles.yaml](#bundlesyaml) - Pre-configured combinations
    - [mappings.yaml](#mappingsyaml) - Tier-to-service availability
    - [service-families.yaml](#service-familiesyaml) - Options within one offering (cloud sizes), bring-your-own-size
+   - [cloud-prices.yaml](#cloud-pricesyaml) - What a commercial cloud lists for the same thing
    - [navigation.yaml](#navigationyaml) - Header menus
 4. [Help & Explanation System](#help--explanation-system)
    - [acronyms.yaml](#acronymsyaml) - Terminology definitions
@@ -97,6 +98,7 @@ config/
 ├── explainers.yaml           # Plain-language explainers + just-in-time nudges
 ├── navigation.yaml           # Header menus: groups, entries, blurbs, lead cards
 ├── service-families.yaml     # Services that are choices within one offering (cloud sizes)
+├── cloud-prices.yaml         # Public cloud list prices, for comparing with services you run
 ├── dmp-templates/            # Handlebars templates for DMP output
 │   ├── hpc-compute/
 │   ├── hpc-storage/
@@ -715,6 +717,7 @@ services:
 | `documentation_url` | optional | Your own page for this service (knowledge base, service catalog).  The Details dialog's **Full service page** button opens it in a new tab |
 | `documentation_label` | optional | That button's text (default "Full service page") — e.g. "Read the KB article" |
 | `family` | optional | Slug of a family in [`service-families.yaml`](#service-familiesyaml): this service is one choice among several |
+| `cloud_equivalent.items/per` | optional | What one unit of this service amounts to on a commercial cloud: a list of `{ price, quantity }` naming entries in [`cloud-prices.yaml`](#cloud-pricesyaml) |
 | `option.label/type/specs/hourly_rate/own` | optional | This service's row in its family's list.  `hourly_rate` and `own` need a `USD` cost model; see [service-families.yaml](#service-familiesyaml) |
 | `is_archive_tier` | optional | `true` hides the service from service selection and comparison — it's reachable only as another service's `archive_option` |
 
@@ -889,6 +892,49 @@ Build rule: listing `hipaa` in `frameworks` requires `baa_status` of `in_place` 
 > **Note — schema changes from earlier versions:**
 >
 > Older drafts of this doc described a top-level `defaults:` block (per-tier defaults like `self_service` or `security_review_required`).  No such block exists in the current schema — all approval behavior is per-mapping, and tier-level rules live in `tiers.yaml` (e.g. `consultation_required`).  If you have an older config with a `defaults:` block, you can delete it.
+
+---
+
+## Cloud Comparison
+
+### cloud-prices.yaml
+
+For a service your own staff run, the **Details** window can say what a commercial cloud lists for the same thing: "A commercial cloud lists the same thing at about $1.70 to $3.60 per GPU hour."  Under it, "Where this number comes from" shows each provider, the machine or tier compared, a link to its price page, what the price leaves out, and the date it was checked.
+
+The base ships the reference prices.  Nothing shows until a service in your layer points at one:
+
+```yaml
+# layers/<your-school>/services.yaml
+- slug: hpc-gpu
+  cloud_equivalent:
+    items:
+      - { price: gpu-a100-hour }        # one unit of this service = one A100 hour
+```
+
+A free allowance can add several prices up.  It then needs its own `per`:
+
+```yaml
+  cloud_equivalent:
+    per: "month, if you use the whole allowance"
+    items:
+      - { price: gpu-a100-hour-interruptible, quantity: 100 }
+      - { price: cpu-core-hour-interruptible, quantity: 1000 }
+```
+
+| Price shipped | What it is |
+|---|---|
+| `gpu-a100-hour` | One A100, for an hour |
+| `cpu-core-hour` | One **whole** CPU core for an hour, not a vCPU |
+| `storage-tb-month` | A terabyte of object storage, for a month |
+| `gpu-a100-hour-interruptible`, `cpu-core-hour-interruptible` | The same at spot prices.  Use these if your jobs can be preempted |
+
+**It compares honestly, including when you lose.**  Prices round down, the cloud's lowest price is compared with your highest, and if the cloud is cheaper the window says so.  To add your own reference price, add an entry with a new `slug` in your layer's `cloud-prices.yaml`; `slug`, `name`, `per`, `as_of` and at least one provider (`name`, `what`, `low`, `high`, `url`) are required.
+
+Don't point a pass-through service (`unit: "USD"`) at one: it already bills at the provider's price, and the build stops you.
+
+**This is for choosing a service, not for a proposal.**  The comparison never reaches a budget, an export or DMP text.  NSF prohibits voluntary committed cost sharing unless the solicitation requires it, and wants campus resources described with no "quantifiable financial information" ([PAPPG 24-1](https://www.nsf.gov/policies/pappg/24-1/ch-2-proposal-preparation), II.D.2.f(xii) and II.D.2.g).  The explainer linked under the comparison, `campus-and-cloud-prices`, tells researchers the same.
+
+Re-check the prices monthly: see [MONTHLY-CHECKS.md](./MONTHLY-CHECKS.md).
 
 ---
 

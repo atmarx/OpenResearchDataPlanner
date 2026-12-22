@@ -52,6 +52,7 @@ export const CONFIG_FILES = [
   'tier-workflow.yaml',
   'services.yaml',
   'service-families.yaml',
+  'cloud-prices.yaml',
   'mappings.yaml',
   'bundles.yaml',
   'retention.yaml',
@@ -132,6 +133,7 @@ export function validateConfig(config) {
   const categorySlugs = new Set(config.categories?.map(c => c.slug) || [])
   const serviceSlugs = new Set(config.services?.map(s => s.slug) || [])
   const familySlugs = new Set((Array.isArray(config.service_families) ? config.service_families : []).map(f => f.slug))
+  const cloudPriceSlugs = new Set((Array.isArray(config.cloud_prices) ? config.cloud_prices : []).map(p => p.slug))
   const templateKeys = new Set(Object.keys(config.dmpTemplates || {}))
 
   // 1. Validate services reference valid categories
@@ -162,6 +164,25 @@ export function validateConfig(config) {
         if ((o.own || o.hourly_rate != null) && service.cost_model?.unit !== 'USD') {
           errors.push(`Service "${service.slug}" option.${o.own ? 'own' : 'hourly_rate'} needs a pass-through cost model (cost_model.unit: "USD"), because the rate is turned into a monthly dollar budget`)
         }
+      }
+    }
+
+    // Validate cloud_equivalent (cloud-prices.yaml)
+    if (service.cloud_equivalent != null) {
+      const items = service.cloud_equivalent.items
+      if (!Array.isArray(items) || !items.length) {
+        errors.push(`Service "${service.slug}" cloud_equivalent needs an items list ({ price, quantity })`)
+      } else {
+        for (const it of items) {
+          if (!cloudPriceSlugs.has(it?.price)) errors.push(`Service "${service.slug}" cloud_equivalent references unknown cloud price: "${it?.price}" (cloud-prices.yaml)`)
+          if (it?.quantity != null && !(Number(it.quantity) > 0)) errors.push(`Service "${service.slug}" cloud_equivalent quantity must be a number above 0`)
+        }
+        if (items.length > 1 && !service.cloud_equivalent.per) {
+          errors.push(`Service "${service.slug}" cloud_equivalent adds up several prices, so it needs its own "per" (e.g. "month")`)
+        }
+      }
+      if (service.cost_model?.unit === 'USD') {
+        errors.push(`Service "${service.slug}" is billed at the provider's price already, so cloud_equivalent has nothing to compare`)
       }
     }
 
@@ -201,6 +222,24 @@ export function validateConfig(config) {
     }
     if (family.pricing_url && !/^https?:\/\//.test(family.pricing_url)) {
       errors.push(`Service family "${family.slug}" pricing_url must start with http:// or https://`)
+    }
+  }
+
+  // 1c. Validate cloud reference prices
+  if (config.cloud_prices != null && !Array.isArray(config.cloud_prices)) {
+    errors.push('cloud-prices.yaml: cloud_prices must be a list')
+  }
+  for (const price of Array.isArray(config.cloud_prices) ? config.cloud_prices : []) {
+    const at = `Cloud price "${price.slug || price.name || '?'}"`
+    if (!price.slug || !price.name || !price.per) errors.push(`${at} needs a slug, a name and a per`)
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(price.as_of || '')) errors.push(`${at} as_of must be a quoted "YYYY-MM-DD" date`)
+    if (!Array.isArray(price.providers) || !price.providers.length) {
+      errors.push(`${at} needs at least one provider`)
+      continue
+    }
+    for (const p of price.providers) {
+      if (!(Number(p.low) > 0) || !(Number(p.high) >= Number(p.low))) errors.push(`${at}, ${p.name}: low must be above 0 and no higher than high`)
+      if (!/^https:\/\//.test(p.url || '')) errors.push(`${at}, ${p.name}: url must be the provider's own price page (https://)`)
     }
   }
 

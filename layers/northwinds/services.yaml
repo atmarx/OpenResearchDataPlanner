@@ -60,6 +60,13 @@ services:
       billing_period: month
       note: "Free tier with resource limits. Upgrade to paid tiers for guaranteed resources."
 
+    # The allowance above, at interruptible prices: free-tier jobs can be preempted.
+    cloud_equivalent:
+      per: "month, if you use the whole allowance"
+      items:
+        - { price: gpu-a100-hour-interruptible, quantity: 100 }
+        - { price: cpu-core-hour-interruptible, quantity: 1000 }
+
     subsidies: []
     archive_option: null
 
@@ -142,6 +149,10 @@ services:
         - up_to: null
           price: 0.04
           label: "High Volume"
+
+    cloud_equivalent:                      # cloud-prices.yaml
+      items:
+        - { price: cpu-core-hour }
 
     subsidies: []
     archive_option: null
@@ -230,6 +241,10 @@ services:
           price: 0.20
           label: "Heavy Use"
 
+    cloud_equivalent:                      # cloud-prices.yaml
+      items:
+        - { price: gpu-a100-hour }
+
     subsidies: []
     archive_option: null
 
@@ -311,6 +326,10 @@ services:
       unit_label: "Terabyte"
       price: 4.00
       billing_period: month
+
+    cloud_equivalent:                      # cloud-prices.yaml
+      items:
+        - { price: storage-tb-month }
 
     subsidies:
       - slug: base-hpc-allocation
@@ -586,6 +605,10 @@ services:
       price: 3.50
       billing_period: month
       note: "Includes Fauxbus transfers at no additional cost."
+
+    cloud_equivalent:                      # cloud-prices.yaml
+      items:
+        - { price: storage-tb-month }
 
     subsidies:
       - slug: base-northstar-allocation
@@ -1316,6 +1339,10 @@ services:
       unit_label: "Terabyte"
       price: 3.00
       billing_period: month
+
+    cloud_equivalent:                      # cloud-prices.yaml
+      items:
+        - { price: storage-tb-month }
 
     subsidies:
       - slug: dept-allocation

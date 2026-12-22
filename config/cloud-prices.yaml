@@ -1,0 +1,128 @@
+# Cloud reference prices: what the big commercial clouds list for the kinds of
+# thing a campus runs itself.
+#
+# A service your own staff run can point at one of these with
+# `cloud_equivalent:` (services.yaml).  Its Details window then says what the
+# same thing would list for commercially, next to what you charge, and shows
+# where the number came from.
+#
+# These are PUBLIC LIST PRICES used as a yardstick.  Naming a provider here
+# doesn't mean your institution offers it.
+#
+# The rules that keep the comparison honest:
+#   - Compare like with like.  A CPU price is per whole core, never per vCPU
+#     (on many machines a vCPU is half a core, which doubles the real price).
+#     Something that can be interrupted is compared with interruptible prices.
+#   - Pick a close match from each provider, not a flattering one, and round
+#     down.
+#   - `low` and `high` are the same thing bought two ways; `low_basis` and
+#     `high_basis` say which.  The range shown runs from the lowest `low` to
+#     the highest `high`.
+#   - `excludes` names what the price leaves out.
+#
+# Re-check monthly: `node scripts/cloud-price-check.mjs` compares the AWS and
+# Azure rows with the providers' own price feeds.  Google's need a look at the
+# linked page.  Then move `as_of`.
+# Field reference: docs/ADMIN-GUIDE/CUSTOMIZE.md#cloud-pricesyaml
+cloud_prices:
+
+  - slug: gpu-a100-hour
+    name: "One NVIDIA A100 GPU"
+    per: "GPU hour"
+    as_of: "2026-12-22"
+    low_basis: "committing to a full year"
+    high_basis: "paying by the hour"
+    excludes: "Storage, moving data out, and the time to set it up and look after it."
+    providers:
+      - name: AWS
+        what: "p4d.24xlarge, one of its 8 GPUs (rented only as a set of 8)"
+        low: 1.7401
+        high: 2.7447
+        url: "https://aws.amazon.com/ec2/pricing/on-demand/"
+      - name: Azure
+        what: "NC24ads A100 v4"
+        low: 2.4010
+        high: 3.6730
+        url: "https://azure.microsoft.com/en-us/pricing/details/virtual-machines/linux/"
+      - name: Google Cloud
+        what: "a2-highgpu-1g"
+        low: 2.3142
+        high: 3.6734
+        url: "https://cloud.google.com/products/compute/pricing/accelerator-optimized"
+
+  - slug: cpu-core-hour
+    name: "One CPU core"
+    per: "core hour"
+    as_of: "2026-12-22"
+    low_basis: "committing to a full year"
+    high_basis: "paying by the hour"
+    excludes: "Storage, moving data out, and the time to set it up and look after it.  The lowest prices mean renting a whole machine of about 100 cores."
+    providers:
+      - name: AWS
+        what: "c7a.4xlarge, 16 whole cores"
+        low: 0.0339
+        high: 0.0513
+        url: "https://aws.amazon.com/ec2/pricing/on-demand/"
+      - name: Azure
+        what: "HB120rs v3, 120 whole cores"
+        low: 0.0225
+        high: 0.0300
+        url: "https://azure.microsoft.com/en-us/pricing/details/virtual-machines/linux/"
+      - name: Google Cloud
+        what: "h3-standard-88, 88 whole cores"
+        low: 0.0458
+        high: 0.0559
+        url: "https://cloud.google.com/products/compute/pricing/compute-optimized"
+
+  - slug: storage-tb-month
+    name: "One terabyte of object storage"
+    per: "terabyte per month"
+    as_of: "2026-12-22"
+    low_basis: "a tier for data you rarely read"
+    high_basis: "the everyday tier"
+    excludes: "Reading and writing the data, and moving it out.  Object storage is also the cheapest kind; a shared drive costs more."
+    providers:
+      - name: AWS
+        what: "S3 Standard-IA to S3 Standard"
+        low: 12.50
+        high: 23.00
+        url: "https://aws.amazon.com/s3/pricing/"
+      - name: Azure
+        what: "Blob Storage, Cool to Hot (one region)"
+        low: 15.20
+        high: 20.80
+        url: "https://azure.microsoft.com/en-us/pricing/details/storage/blobs/"
+      - name: Google Cloud
+        what: "Cloud Storage, Nearline to Standard (one region)"
+        low: 10.00
+        high: 20.00
+        url: "https://cloud.google.com/storage/pricing"
+
+  # Interruptible ("spot") prices move month to month and differ by region.
+  - slug: gpu-a100-hour-interruptible
+    name: "One NVIDIA A100 GPU, interruptible"
+    per: "GPU hour"
+    as_of: "2026-12-22"
+    low_basis: "the cheapest US region checked"
+    high_basis: "the dearest US region checked"
+    excludes: "Storage, moving data out, and the time to set it up and look after it."
+    providers:
+      - name: Azure
+        what: "NC24ads A100 v4, spot price"
+        low: 0.6787
+        high: 0.8432
+        url: "https://azure.microsoft.com/en-us/pricing/spot-advisor/"
+
+  - slug: cpu-core-hour-interruptible
+    name: "One CPU core, interruptible"
+    per: "core hour"
+    as_of: "2026-12-22"
+    low_basis: "a whole 120-core machine"
+    high_basis: "a small general-purpose machine"
+    excludes: "Storage, moving data out, and the time to set it up and look after it."
+    providers:
+      - name: Azure
+        what: "HB120rs v3 to D16as v5 (8 whole cores), spot price"
+        low: 0.0055
+        high: 0.0181
+        url: "https://azure.microsoft.com/en-us/pricing/spot-advisor/"

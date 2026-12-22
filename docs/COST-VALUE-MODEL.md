@@ -43,6 +43,22 @@ version of the claim.
 
 ### A1. Cloud-equivalent value engine + surfaces
 
+> **Part built 2026-12-22, with four changes.  Where this section disagrees, the build wins.**
+> - **No dollar figure in anything a researcher submits.**  Surface (3) below, and the
+>   "cost-share a PI writes into a budget justification" above, are out.  NSF prohibits
+>   voluntary committed cost sharing unless the solicitation requires it (PAPPG 24-1,
+>   II.D.2.f(xii)), and says campus resources belong in Facilities, Equipment and Other
+>   Resources, in words, with no "quantifiable financial information" (II.D.2.g).
+> - **Prices re-sourced; the table below is the June one.**  The A100 is now $1.74–3.67 per
+>   GPU-hr (AWS had cut its price), so the gap is about 5–18×.  CPU is $0.02–0.06 per
+>   **whole core** (June's figure was per vCPU, which is often half a core); parity holds.
+>   Current figures: `config/cloud-prices.yaml`.
+> - **The prices live in one base file**, not in each service, so every school shares them.
+> - **The free tier is compared with spot prices**, because its jobs can be preempted.
+>
+> Built: the engine (`src/lib/cloudValue.js`) and the service Details window.  Not built: the
+> slate total, surface (2).
+
 Show, beside the researcher's cost, what the equivalent **compliant** cloud service would
 cost — turning "$0 / free tier" into "$0, valued at ~$35/mo." Hard rule: apples-to-apples
 **with compliance** (BAA/DUA, isolated tenancy, encryption). No non-compliant consumer
@@ -313,9 +329,9 @@ thesis.
 - [ ] Board record posted to `#openresearchdataplanner` (backup continuity)
 
 **ORDP — build (start here; most self-contained, everything leans on it)**
-- [ ] A1 `computeCloudValue()` in `src/lib/pricing.js` + `cloud_equivalent` blocks in
-  `config/services.yaml` + tests
-- [ ] A1 surfaces: ServiceMatrix, SlateFooter total, DMP/budget export
+- [x] A1 engine (`src/lib/cloudValue.js`), `config/cloud-prices.yaml`, tests, price checker
+- [x] A1 surface: service Details window
+- [ ] A1 surface: slate total (the DMP/budget export line is dropped, see A1)
 - [ ] A2 `cost_basis` schema + `status:approved`-only gating in the planner
 - [ ] A3 reorder `config/categories.yaml` (National → on-prem → cloud; storage-first; verify
   National Resources is populated)

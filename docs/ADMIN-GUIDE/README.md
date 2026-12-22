@@ -50,6 +50,7 @@ config/                       # The base: generic defaults upstream ships (don't
 ├── explainers.yaml           # Concept explainers + just-in-time nudges
 ├── navigation.yaml           # Header menus
 ├── service-families.yaml     # Choices within one offering (cloud sizes)
+├── cloud-prices.yaml         # Cloud list prices, to compare your own services with
 ├── dmp-templates/            # Handlebars templates for DMP output (in your layer)
 ├── export-templates/         # Handlebars template for the slate export
 ├── ai-guidance/              # AI guidance applet configs (/ai)

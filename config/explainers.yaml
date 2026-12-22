@@ -212,3 +212,46 @@ explainers:
       Budget the tier your data needs today, and plan the move down for when
       you stop reading it.  Then ask what it costs to get the data back out,
       because that is the number the storage rate leaves off.
+
+  # Why a campus price sits next to a commercial one, and what the number is
+  # not for.  Surfaces under the comparison in the Details window of any
+  # service with `cloud_equivalent` (cloud-prices.yaml).
+  # Sources, read 2026-12-22: 2 CFR 200.306(a); NSF PAPPG 24-1, Chapter
+  # II.D.2.f(xii) (cost sharing) and II.D.2.g (facilities).
+  campus-and-cloud-prices:
+    title: "Why show me what a cloud would charge?"
+    audience: [researchers, pi, grants]
+
+    jit:
+      link_text: "Why show me this? →"
+      anchors:
+        - cloud-value          #   ServiceDetailModal, in "What it costs"
+
+    short: >-
+      So you can see what the campus service is worth, and when the cloud is
+      the better buy.  It isn't always cheaper here.  The campus runs hardware
+      that stays busy all year, which tends to win on GPUs and storage.  Plain
+      CPU time often costs about the same either way.  The commercial figure
+      is a range because the same machine has several prices: more by the
+      hour, less if you commit to a year.  We pick a close match from each provider
+      and round down.
+
+    table:
+      caption: "Which one fits"
+      columns: ["", "Campus service", "Commercial cloud"]
+      rows:
+        - ["Steady work all year", "Usually the better price", "Pays for idle time unless you switch it off"]
+        - ["A short burst, much bigger than usual", "You may wait in a queue", "Starts when you need it, if you can cover the bill"]
+        - ["Who looks after it", "Research IT staff, included in the price", "You or your lab, unless you pay for help"]
+        - ["Sensitive data", "Only where your data tier allows it", "Needs a signed agreement and an approved setup.  An agreement alone doesn't make it compliant"]
+        - ["Moving data out", "Usually free", "Often billed, and easy to forget"]
+      footnote: >-
+        These are public list prices, not quotes, and naming a provider here
+        doesn't mean your institution offers it.
+
+    bottom_line: >-
+      Use this to choose, not to budget.  Don't put the difference in a
+      proposal as a contribution from your institution.  NSF doesn't allow
+      voluntary committed cost sharing unless the solicitation asks for it,
+      and wants campus resources described in words, with no dollar figures.
+      Your sponsored programs office can tell you what other funders expect.

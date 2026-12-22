@@ -10,6 +10,8 @@ import AnnotatedHtml from '@/components/acronyms/AnnotatedHtml.vue'
 import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
 import { renderMarkdown } from '@/lib/markdown'
 import { availabilityFor, complianceFor, priceSummary, featuresFor } from '@/lib/serviceInfo'
+import { cloudValue } from '@/lib/cloudValue'
+import { useConfigStore } from '@/stores/configStore'
 
 const props = defineProps({
   service: { type: Object, required: true },
@@ -40,6 +42,12 @@ const availability = computed(() => props.tiers.map(t => ({ tier: t, ...availabi
 const compliance = computed(() => complianceFor(props.service.slug, props.mappingsIndex))
 const price = computed(() => priceSummary(props.service.cost_model))
 const features = computed(() => featuresFor(props.service, props.category))
+// What a commercial cloud lists for the same thing (cloud-prices.yaml), or null.
+const configStore = useConfigStore()
+const cloud = computed(() => cloudValue(props.service, configStore.config?.cloud_prices))
+const cloudAsOf = computed(() => cloud.value?.asOf
+  ? new Date(`${cloud.value.asOf}T00:00:00`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+  : null)
 const related = computed(() => (props.service.recommended_with || [])
   .map(r => ({ ...r, target: props.servicesBySlug[r.service] }))
   .filter(r => r.target))
@@ -173,6 +181,36 @@ watch(() => props.service.slug, () => { scroller.value?.scrollTo({ top: 0 }); cl
                 rel="noopener noreferrer"
                 class="mt-2 inline-flex items-center gap-1 text-sm text-primary hover:underline"
               >Estimate on the provider's pricing calculator <ExternalLink class="h-3 w-3" aria-hidden="true" /></a>
+              <!-- The same thing on a commercial cloud (cloud-prices.yaml).  For
+                   choosing, not for budgeting: it never reaches a total or an export. -->
+              <div v-if="cloud" class="mt-2 border-t border-border pt-2 text-sm text-text-secondary" data-testid="cloud-value">
+                <p>
+                  A commercial cloud lists the same thing at about
+                  <strong class="font-semibold text-text">{{ cloud.range }}</strong> per {{ cloud.per }}.
+                  <template v-if="cloud.comparison">{{ cloud.comparison }}</template>
+                </p>
+                <details class="mt-1">
+                  <summary class="cursor-pointer text-xs text-primary hover:underline">Where this number comes from</summary>
+                  <div v-for="item in cloud.items" :key="item.slug" class="mt-2">
+                    <p class="text-xs font-medium text-text">
+                      {{ item.name }}, per {{ item.per }}<span v-if="item.quantity !== 1" class="font-normal text-text-muted"> × {{ item.quantity.toLocaleString('en-US') }}</span>
+                    </p>
+                    <ul class="mt-1 space-y-1 text-xs">
+                      <li v-for="p in item.providers" :key="p.name" class="flex flex-wrap justify-between gap-x-3">
+                        <span class="min-w-0">
+                          <a :href="p.url" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">{{ p.name }}<span class="sr-only"> price page (opens in a new tab)</span></a>
+                          <span class="text-text-muted"> · {{ p.what }}</span>
+                        </span>
+                        <span class="tabular-nums text-text">{{ p.low }} to {{ p.high }}</span>
+                      </li>
+                    </ul>
+                    <p class="mt-1 text-xs text-text-muted">Low: {{ item.lowBasis }}.  High: {{ item.highBasis }}.</p>
+                  </div>
+                  <p v-for="x in cloud.excludes" :key="x" class="mt-2 text-xs text-text-muted">Not included: {{ x.charAt(0).toLowerCase() + x.slice(1) }}</p>
+                  <p class="mt-1 text-xs text-text-muted">Public list prices<template v-if="cloudAsOf">, checked {{ cloudAsOf }}</template>.  The range above is rounded down.</p>
+                </details>
+                <p class="mt-1"><ExplainerJit explainer-id="campus-and-cloud-prices" anchor="cloud-value" /></p>
+              </div>
               <!-- Cost advice (explainers.yaml): the family's, then the service's own -->
               <ul v-if="explainerIds.length" class="mt-2 space-y-1 border-t border-border pt-2">
                 <li v-for="id in explainerIds" :key="id">

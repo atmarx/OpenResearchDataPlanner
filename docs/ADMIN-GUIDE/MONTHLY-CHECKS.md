@@ -1,6 +1,6 @@
 # Monthly checks
 
-Some of what ORDP tells people goes stale without anyone touching the code: an API price changes, an agency moves a page, a guidance document gets replaced.  Two scripts catch the mechanical part of that.  Run both on the 1st of each month.  Neither one edits anything, and neither one is part of `npm test`, because both depend on the network and on sites that block scripts.
+Some of what ORDP tells people goes stale without anyone touching the code: an API price changes, an agency moves a page, a guidance document gets replaced.  Three scripts catch the mechanical part of that.  Run them on the 1st of each month.  None of them edits anything, and none is part of `npm test`, because they all depend on the network and on sites that block scripts.
 
 ## LLM API prices: `scripts/llm-price-check.mjs`
 
@@ -13,6 +13,16 @@ node scripts/llm-price-check.mjs --prev LAST-MONTH.json --save THIS-MONTH.json
 ```
 
 BenchLM is how we spot a change, not where the number comes from.  Confirm each change on the provider's own pricing page, and put the provider's figure in the config.  BenchLM's data is CC BY-NC 4.0, so keep the saved copies outside the repo.
+
+## Cloud prices: `scripts/cloud-price-check.mjs`
+
+Compares the AWS and Azure rows in `config/cloud-prices.yaml` with those providers' own public price feeds and lists each figure that moved.  These feeds are the source, so its numbers can go straight into the config.  Google has no open feed, so the script prints Google's rows with the page to look at.  Once every row is right, move `as_of`.
+
+```bash
+node scripts/cloud-price-check.mjs
+```
+
+It exits with an error only if a feed couldn't be read, and names the rows it didn't check.  Expect the interruptible prices to move most months.
 
 ## Outside links: `scripts/link-check.mjs`
 
