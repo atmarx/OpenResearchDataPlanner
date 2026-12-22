@@ -6,6 +6,7 @@ institution:
   logo: /images/northwinds_horizontal.png
   logo_dark: /images/northwinds_horizontal_dark.png
   footer_logo: /images/northwinds_logo.png
+demo_site: true
 branding:
   hero_backgrounds:
     - image: /images/backgrounds/college.webp

@@ -121,6 +121,8 @@ export function useExport() {
         ? { longest_years: session.retention.longest_years ?? null, schedules: [...(session.retention.schedules || [])] }
         : null,
       final_notes: finalNotes || null,
+      // The plan itself, so this one file also opens in the planner (lib/planFile)
+      session: { ...session, name: session.name || projectName || null },
       contact: contact || null,
       slate: {
         ...slateStore.slate,

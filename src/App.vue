@@ -3,6 +3,7 @@ import { onMounted, watch, computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
+import { useDraftsStore } from '@/stores/draftsStore'
 import { useSlateStore } from '@/stores/slateStore'
 import { usePreferencesStore } from '@/stores/preferencesStore'
 import { useHeroBackgrounds } from '@/composables/useHeroBackgrounds'
@@ -92,6 +93,8 @@ onMounted(async () => {
   initSkin(configStore.config?.meta?.branding?.default_skin)
   // Try to restore session from localStorage
   sessionStore.loadFromLocalStorage()
+  // ...and file it with this browser's other saved plans
+  useDraftsStore().initialize()
   // Inject any custom styles from config
   injectCustomStyles()
 })

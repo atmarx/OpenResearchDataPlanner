@@ -19,11 +19,12 @@ const emit = defineEmits(['close', 'open-backgrounds'])
 
 const route = useRoute()
 const { motionEnabled } = useMotion()
-const { groups, plan, guides, isGuideDone, resetPlan } = useHeaderNav()
+const { groups, plan, guides, isGuideDone, startNewPlan } = useHeaderNav()
 const sheetRef = ref(null)
 
-function onResetPlan() {
-  if (resetPlan()) emit('close')
+function onNewPlan() {
+  startNewPlan()
+  emit('close')
 }
 
 function onKeydown(e) {
@@ -74,7 +75,7 @@ onUnmounted(() => { document.documentElement.style.overflow = '' })
             :is-guide-done="isGuideDone"
             layout="sheet"
             @navigate="emit('close')"
-            @reset-plan="onResetPlan"
+            @new-plan="onNewPlan"
           />
         </section>
 

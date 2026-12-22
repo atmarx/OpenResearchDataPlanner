@@ -23,7 +23,7 @@ import NavGroupContent from './NavGroupContent.vue'
 
 const route = useRoute()
 const { motionEnabled } = useMotion()
-const { groups, activeGroupId, plan, guides, isGuideDone, resetPlan } = useHeaderNav()
+const { groups, activeGroupId, plan, guides, isGuideDone, startNewPlan } = useHeaderNav()
 
 const openId = ref(null)
 const panelLeft = ref(0)
@@ -127,8 +127,9 @@ function onDocPointerDown(e) {
   if (openId.value && rootRef.value && !rootRef.value.contains(e.target)) close()
 }
 
-function onResetPlan() {
-  if (resetPlan()) close()
+function onNewPlan() {
+  startNewPlan()
+  close()
 }
 
 watch(() => route.fullPath, () => close())
@@ -216,7 +217,7 @@ onUnmounted(() => {
           :is-guide-done="isGuideDone"
           layout="panel"
           @navigate="close()"
-          @reset-plan="onResetPlan"
+          @new-plan="onNewPlan"
         />
       </div>
     </Transition>

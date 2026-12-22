@@ -1,6 +1,8 @@
 <script setup>
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { X, Copy, Check, Mail, Link as LinkIcon } from 'lucide-vue-next'
+import { useConfigStore } from '@/stores/configStore'
+import { supportEmailHref } from '@/lib/helpContact'
 
 const props = defineProps({
   questionId: { type: String, required: true },
@@ -73,9 +75,15 @@ async function copyText(text, target) {
   }
 }
 
-// This planner is a demo, so the send button is a placeholder — no live mailto.
-// Clicking it flashes a transient notice describing what a real deployment would
-// wire up. Same pattern as GetHelpModal's contact buttons.
+// The send button emails the ticket text to help.yaml's email contact.  On a
+// demo site (meta.demo_site) the contacts are made up, so it flashes a notice
+// instead; same pattern as GetHelpModal's contact buttons.  With no email
+// contact there's no button, and the text above can still be copied.
+const configStore = useConfigStore()
+const isDemo = computed(() => Boolean(configStore.config?.meta?.demo_site))
+const supportHref = computed(() => (isDemo.value
+  ? null
+  : supportEmailHref(configStore.config?.help, 'Tier questionnaire question', ticketString.value)))
 const demoNotice = ref('')
 let demoNoticeTimer = null
 
@@ -191,8 +199,16 @@ function sendToSupport() {
             >{{ ticketString }}</pre>
           </div>
 
-          <!-- Send action — placeholder in this demo, see sendToSupport() -->
+          <a
+            v-if="supportHref"
+            :href="supportHref"
+            class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-colors bg-primary hover:bg-primary-dark text-on-primary"
+          >
+            <Mail class="w-4 h-4" />
+            Email this to your support team
+          </a>
           <button
+            v-else-if="isDemo"
             @click="sendToSupport"
             class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-medium text-sm transition-colors bg-primary hover:bg-primary-dark text-on-primary"
           >

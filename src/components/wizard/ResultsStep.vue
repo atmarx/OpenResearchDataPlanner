@@ -3,11 +3,12 @@ import { computed, ref } from 'vue'
 import { marked } from 'marked'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
+import { useDraftsStore } from '@/stores/draftsStore'
 import { useWizard } from '@/composables/useWizard'
 import { useDMPGenerator } from '@/composables/useDMPGenerator'
 import { computeBudget, sessionPricingContext, sessionSoftwareLines } from '@/lib/pricing.js'
 import { useCountUp } from '@/composables/useCountUp'
-import { Download, FileText, RefreshCw, ExternalLink, FileCode, Copy, Check } from 'lucide-vue-next'
+import { Download, FileText, Plus, ExternalLink, FileCode, Copy, Check } from 'lucide-vue-next'
 import StartingPointNote from '@/components/StartingPointNote.vue'
 import { startingPointMarkdown } from '@/lib/startingPoint'
 import { sizingLabel } from '@/lib/serviceFamilies'
@@ -16,6 +17,7 @@ import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
 
 const configStore = useConfigStore()
 const sessionStore = useSessionStore()
+const draftsStore = useDraftsStore()
 const wizard = useWizard()
 const dmpGenerator = useDMPGenerator()
 
@@ -100,13 +102,9 @@ const { display: monthlyDisplay } = useCountUp(() => monthlyDirect.value)
 const { display: grantDisplay } = useCountUp(() => grantDirect.value)
 const { display: archiveDisplay } = useCountUp(() => costBreakdown.value.archiveTotal)
 
-// Export session as JSON
+// Download the plan file, to open on another computer or share
 function exportJSON() {
-  const data = sessionStore.exportSession(
-    configStore.config?.meta?.version,
-    configStore.config?.meta?.institution?.name
-  )
-  downloadFile(data, 'openresearchdataplanner-session.json', 'application/json')
+  draftsStore.download()
 }
 
 // Export budget as markdown
@@ -194,12 +192,6 @@ function downloadFile(content, filename, type) {
   URL.revokeObjectURL(url)
 }
 
-// Start over
-function startOver() {
-  if (confirm('This will clear all your selections. Are you sure?')) {
-    sessionStore.reset()
-  }
-}
 </script>
 
 <template>
@@ -452,7 +444,7 @@ function startOver() {
           class="inline-flex items-center gap-2 px-4 py-2 bg-primary/10 text-primary rounded-md hover:bg-primary/20"
         >
           <FileText class="w-4 h-4" />
-          Export Session (JSON)
+          Download plan file
         </button>
       </div>
     </div>
@@ -537,11 +529,11 @@ function startOver() {
       class="flex items-center justify-between pt-4 border-t border-border"
     >
       <button
-        @click="startOver"
+        @click="draftsStore.startNew()"
         class="inline-flex items-center gap-2 px-4 py-2 text-text-muted hover:text-text"
       >
-        <RefreshCw class="w-4 h-4" />
-        Start Over
+        <Plus class="w-4 h-4" />
+        Start a new plan
       </button>
 
       <a

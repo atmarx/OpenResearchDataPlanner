@@ -14,7 +14,7 @@ defineProps({
   isGuideDone: { type: Function, default: () => false },
   layout: { type: String, default: 'panel' }
 })
-defineEmits(['navigate', 'reset-plan'])
+defineEmits(['navigate', 'new-plan'])
 </script>
 
 <template>
@@ -41,7 +41,7 @@ defineEmits(['navigate', 'reset-plan'])
         :plan="plan"
         :guides="guides"
         @navigate="$emit('navigate')"
-        @reset-plan="$emit('reset-plan')"
+        @new-plan="$emit('new-plan')"
       />
 
       <ul v-if="group.items.length" class="w-80 flex-none space-y-1" role="list">
@@ -91,7 +91,7 @@ defineEmits(['navigate', 'reset-plan'])
       :plan="plan"
       :guides="guides"
       @navigate="$emit('navigate')"
-      @reset-plan="$emit('reset-plan')"
+      @new-plan="$emit('new-plan')"
     />
 
     <ul v-if="group.items.length" class="space-y-1" role="list">

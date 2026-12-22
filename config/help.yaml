@@ -25,7 +25,10 @@ global:
     pulse_animation: false  # Set true to draw attention
     show_after_seconds: 30  # Show after user has been on page for 30s
 
-# Contact options in help modal
+# Contact options in help modal.  These are live: email opens the researcher's
+# mail app (include_state adds their step, tier and services), external_link
+# opens the page.  An option without a usable address or URL isn't shown.  On a
+# demo site (meta.yaml demo_site) they only describe what they would do.
 contact_options:
   - type: "email"
     label: "Email Us"
@@ -59,13 +62,11 @@ contact_options:
 
   - type: "save"
     label: "Save & Continue Later"
-    description: "Get a link to return to your progress"
+    description: "Name your plan, or download it to use on another computer"
     icon: "bookmark"
     primary: false
     action:
       type: "save_state"
-      # Email the state link to user
-      email_link: true
 
 # Context-specific help messages. Keys must match wizard step ids in
 # src/composables/useWizard.js (GetHelpModal looks up the current step id).
@@ -176,10 +177,10 @@ faq:
 
   - question: "Is my data saved?"
     answer: |
-      Your progress saves in this browser automatically. Close the tab,
-      come back on the same browser, and it's still here. It doesn't follow
-      you to another device yet, so export your plan from the Results step
-      to keep a copy.
+      Every plan saves in this browser automatically, and you can keep
+      several. Come back on the same browser and they're under "Your plans"
+      on the home page. To move one to another computer, download its plan
+      file and open it there.
 
 # Office hours (optional)
 office_hours:

@@ -2,6 +2,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
+import { useDraftsStore } from '@/stores/draftsStore'
 import { useAiGuidanceStore } from '@/ai-guidance/stores/aiGuidanceStore'
 import { useWizard } from '@/composables/useWizard'
 import { resolveNavigation, groupForPath, nextCoreGuide } from '@/lib/navigation'
@@ -17,6 +18,7 @@ export function useHeaderNav() {
   const route = useRoute()
   const configStore = useConfigStore()
   const sessionStore = useSessionStore()
+  const draftsStore = useDraftsStore()
   const aiStore = useAiGuidanceStore()
   const { activeSteps, currentStepIndex, currentStepConfig } = useWizard()
 
@@ -37,7 +39,7 @@ export function useHeaderNav() {
       total: steps.length,
       stepLabel: idx >= 0 ? currentStepConfig.value?.label : null,
       tierLabel: tier ? [tier.short_name, tier.name].filter(Boolean).join(' · ') : null,
-      canReset: sessionStore.hasUnsavedChanges
+      canStartNew: draftsStore.hasContent
     }
   })
 
@@ -51,14 +53,10 @@ export function useHeaderNav() {
     return aiStore.isAppletComplete(storeKey)
   }
 
-  function resetPlan() {
-    if (!sessionStore.hasUnsavedChanges ||
-        confirm('This will clear all your current selections. Are you sure?')) {
-      sessionStore.reset()
-      return true
-    }
-    return false
+  // The plan you had stays in "Your plans", so there's nothing to confirm.
+  function startNewPlan() {
+    draftsStore.startNew()
   }
 
-  return { groups, activeGroupId, plan, guides, isGuideDone, resetPlan }
+  return { groups, activeGroupId, plan, guides, isGuideDone, startNewPlan }
 }

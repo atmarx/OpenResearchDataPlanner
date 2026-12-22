@@ -6,18 +6,21 @@ import StartingPointNote from '@/components/StartingPointNote.vue'
 // institution that rewrites its menus rewrites its front page in the same edit.
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ArrowRight, RotateCcw } from 'lucide-vue-next'
+import { ArrowRight, Plus } from 'lucide-vue-next'
 import { useConfigStore } from '@/stores/configStore'
 import { useSlateStore } from '@/stores/slateStore'
+import { useDraftsStore } from '@/stores/draftsStore'
 import { useHeaderNav } from '@/composables/useHeaderNav'
 import { leadView, doorColumns } from '@/lib/navigation'
 import { navIcon } from '@/components/layout/nav/icons'
+import PlanList from '@/components/plans/PlanList.vue'
 
 const emit = defineEmits(['next'])
 const router = useRouter()
 const configStore = useConfigStore()
 const slateStore = useSlateStore()
-const { groups, plan, guides, resetPlan } = useHeaderNav()
+const draftsStore = useDraftsStore()
+const { groups, plan, guides, startNewPlan } = useHeaderNav()
 
 const doors = computed(() => groups.value.map(g => {
   const lead = leadView(g.lead, { plan: plan.value, guides: guides.value })
@@ -44,6 +47,10 @@ const gridClass = computed(() => {
   const cols = doorColumns(doors.value.length)
   return cols === 3 && doors.value.length > 3 ? 'md:grid-cols-2 lg:grid-cols-3' : GRID[cols]
 })
+
+function showPlans() {
+  document.getElementById('your-plans')?.scrollIntoView({ block: 'center' })
+}
 
 function follow(door) {
   // The plan lives on this page: its door steps the wizard forward rather than
@@ -116,13 +123,21 @@ function follow(door) {
               <ArrowRight class="h-4 w-4" aria-hidden="true" />
             </button>
             <button
-              v-if="door.lead?.live === 'plan' && plan.canReset"
+              v-if="door.lead?.live === 'plan' && plan.canStartNew"
               type="button"
               class="mt-2 flex w-full items-center justify-center gap-1.5 text-xs text-text-muted underline-offset-2 hover:text-text hover:underline"
-              @click="resetPlan()"
+              @click="startNewPlan()"
             >
-              <RotateCcw class="h-3 w-3" aria-hidden="true" />
-              Start over
+              <Plus class="h-3 w-3" aria-hidden="true" />
+              Start a new plan
+            </button>
+            <button
+              v-if="door.lead?.live === 'plan' && draftsStore.drafts.length"
+              type="button"
+              class="mt-2 block w-full text-center text-xs text-text-muted underline-offset-2 hover:text-text hover:underline"
+              @click="showPlans"
+            >
+              See your saved plans ({{ draftsStore.drafts.length }})
             </button>
           </div>
 
@@ -172,6 +187,8 @@ function follow(door) {
           </ul>
         </section>
       </div>
+
+      <PlanList class="mt-8" />
 
       <div
         v-if="slateStore.hasItems"

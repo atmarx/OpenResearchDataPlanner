@@ -36,6 +36,7 @@ export const useSessionStore = defineStore('session', () => {
       created_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
       template_version: null, // Set when config loads
+      name: null, // what the researcher calls this plan (draftsStore, planFile.planName)
 
       // Wizard progress
       current_step: 'welcome',
@@ -431,35 +432,19 @@ export const useSessionStore = defineStore('session', () => {
     return false
   }
 
-  /**
-   * Export session as JSON string. Note export_version here is a separate
-   * format from the slate's schema_version '1.2' file (useExport.exportJSON).
-   */
-  function exportSession(templateVersion, institutionName) {
-    return JSON.stringify({
-      export_version: '1.0',
-      exported_at: new Date().toISOString(),
-      template_version: templateVersion,
-      institution: institutionName,
-      session: session.value
-    }, null, 2)
+  /** Name the plan; blank means unnamed. */
+  function setName(name) {
+    session.value.name = name || null
+    session.value.updated_at = new Date().toISOString()
   }
 
   /**
-   * Import session from JSON string
+   * Swap in another plan's session whole (draftsStore). Old service names and
+   * missing keys are brought up to date on the way in, as on load.
    */
-  function importSession(jsonString) {
-    try {
-      const data = JSON.parse(jsonString)
-      if (data.session) {
-        session.value = migrateLegacySlugs({ ...createEmptySession(), ...data.session })
-        saveToLocalStorage()
-        return true
-      }
-    } catch (e) {
-      console.error('Failed to import session:', e)
-    }
-    return false
+  function replaceSession(data) {
+    pendingTierChange.value = null
+    session.value = migrateLegacySlugs({ ...createEmptySession(), ...data })
   }
 
   // Auto-save on changes
@@ -504,7 +489,8 @@ export const useSessionStore = defineStore('session', () => {
     setCostSummary,
     saveToLocalStorage,
     loadFromLocalStorage,
-    exportSession,
-    importSession
+    createEmptySession,
+    setName,
+    replaceSession
   }
 })

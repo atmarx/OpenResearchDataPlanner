@@ -5,7 +5,7 @@
 // so "where am I" reads the same in either menu.
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { ArrowRight, RotateCcw } from 'lucide-vue-next'
+import { ArrowRight, Plus } from 'lucide-vue-next'
 import { navIcon } from './icons'
 import { leadView } from '@/lib/navigation'
 
@@ -14,7 +14,7 @@ const props = defineProps({
   plan: { type: Object, default: null },
   guides: { type: Object, default: null }
 })
-const emit = defineEmits(['navigate', 'reset-plan'])
+const emit = defineEmits(['navigate', 'new-plan'])
 const router = useRouter()
 
 const icon = computed(() => navIcon(props.item.icon))
@@ -66,13 +66,13 @@ function go() {
     </button>
 
     <button
-      v-if="item.live === 'plan' && plan?.canReset"
+      v-if="item.live === 'plan' && plan?.canStartNew"
       type="button"
       class="mt-2 inline-flex items-center justify-center gap-1.5 self-center text-xs text-text-muted underline-offset-2 hover:text-text hover:underline"
-      @click="$emit('reset-plan')"
+      @click="$emit('new-plan')"
     >
-      <RotateCcw class="w-3 h-3" aria-hidden="true" />
-      Start over
+      <Plus class="w-3 h-3" aria-hidden="true" />
+      Start a new plan
     </button>
   </div>
 </template>

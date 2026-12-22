@@ -51,7 +51,7 @@ PRE-GRANT                                    DURING-GRANT
 | Version | Milestone | Status |
 |---------|-----------|--------|
 | V1.0 | Core wizard, config-driven content, explore pages, calculators, AI guidance | **Active — polishing** |
-| V1.1 | Multi-session/drafts with `draftsStore` abstraction | Planned |
+| V1.1 | Multi-session/drafts with `draftsStore` abstraction | **Shipped in 1.2.0** |
 | V1.2 | Folder sync with conflict detection, device labeling | Planned |
 | V1.3 | Policy concept graph for governance transparency | Planned |
 | V2.0 | Optional backend API | Planned |
@@ -137,6 +137,7 @@ src/
     explainers/   # Concept explainer modal + just-in-time nudge
     feedback/     # PageFeedback widget
     slate/        # Export modal + slate footer
+    plans/        # Saved plans: PlanList (home page), SavePlanPanel (Get Help)
     services/     # ServiceDetailModal (details from the services page and the wizard: price, family options, tier terms, KB link)
                   #   + RateSizer (Estimate step: budget a pass-through cloud service from $/hr)
     edits/        # Suggest-edits mode: EditLayer (yellow bar + click picker), EditDialog, EditPanel (the list + the file)
@@ -144,8 +145,8 @@ src/
     layout/       # Header, footer, layouts (Planner/Guidance/Bare), welcome banner, draft notice bar, Get Help modal, progress bar
       nav/        # Header menus: HeaderNav (desktop panels), MobileNavSheet, lead cards (config from navigation.yaml)
   composables/    # Reusable logic (useWizard, useDMPGenerator, useExport, usePdfExport, etc.)
-  stores/         # Pinia stores (configStore, sessionStore, preferencesStore, slateStore, workbenchStore, editsStore)
-  lib/            # Pure logic (pricing, llmPricing, tierChange, handlebars helpers, classifyTier, classificationFlags, dataCheckQuestions, workflowSteps, aiDisclosure, navigation, serviceInfo, serviceFamilies, startingPoint, planReview, appletNext, configEdits, draftNotice)
+  stores/         # Pinia stores (configStore, sessionStore, preferencesStore, slateStore, workbenchStore, editsStore, draftsStore)
+  lib/            # Pure logic (pricing, llmPricing, tierChange, handlebars helpers, classifyTier, classificationFlags, dataCheckQuestions, workflowSteps, aiDisclosure, navigation, serviceInfo, serviceFamilies, startingPoint, planReview, appletNext, configEdits, draftNotice, planFile, helpContact, calculatorTargets)
   router/         # Vue Router config (planner.routes.js, guidance.routes.js)
   views/          # Routed pages (WizardView, WorkbenchPage, AboutAIPage, ServiceMatrix, Glossary,
                   #   TierQuestionnaire, SoftwareCatalog, CalculatorBrowser)
@@ -230,6 +231,8 @@ See `docs/ADMIN-GUIDE/VALIDATION.md` for common errors and fixes.
 - **Cost calculation** with subsidies and grant period support
 - **DMP generation** with Handlebars templates + export/PDF export
 - **Bundles** for quick service selection
+- **Saved plans** — every plan is kept in the browser under its `session.id` (`draftsStore`), listed under "Your plans" on the home page, and moves between computers as a plan file.  `src/lib/planFile.js` rebuilds an imported file field by field; a new session field must be added there or it's lost on import
+- **Get Help contacts are live** (`src/lib/helpContact.js`), except on a demo site (`meta.demo_site`, on for Northwinds), where they describe what they would do
 - **14 Help Me Estimate calculators** — genomics storage + pipelines, simulations, ML training/inference, medical imaging, microscopy, GPU simulation, video, photography, statistics, documents, batch processing, LLM API
 - **Terminology annotation** — AnnotatedText, AnnotatedHtml, TermTooltip auto-annotate terms from `acronyms.yaml`
 - **Explore pages** — ServiceMatrix, Glossary, TierQuestionnaire, DataIdentificationFlow, SoftwareCatalog, QuestionnairePathViewer, CalculatorBrowser
@@ -242,14 +245,14 @@ See `docs/ADMIN-GUIDE/VALIDATION.md` for common errors and fixes.
 - **About AI page** — transparency about AI usage in the tool
 
 ### Designed (docs exist, code pending)
-- Multi-session drafts / `draftsStore` (`docs/MULTI-SESSION.md`) — V1.1
-- Talk to a Human escape hatch (`docs/TALK-TO-HUMAN.md`) — the floating Get Help modal ships (FAQ, office hours, contextual help from `help.yaml`), but its contact buttons only show a demo notice; no live email/schedule/save actions
+- Folder sync for saved plans (`docs/MULTI-SESSION.md`) — V1.2
+- Talk to a Human escape hatch (`docs/TALK-TO-HUMAN.md`) — the floating Get Help modal ships (FAQ, office hours, contextual help from `help.yaml`, live contact links, save panel); shareable links, auto-prompt and help videos aren't built
 - Tier workflow steps (`tier-workflow.yaml`) — compiled into config and gated by `src/lib/workflowSteps.js` (`show_if`/`skip_if`), but no UI renders them yet
 - Post-wizard onboarding (`docs/POST-WIZARD-ONBOARDING.md`)
 - Policy concept graph (`docs/CONCEPT-GRAPH.md`) — V1.3
 
 ### Tests
-- Vitest unit suite in `tests/` (`npm test`) — tier classification, classification flags, cost math + F&A exemption + BYOL licence cost + archive horizon, wizard navigation + tier-change pruning, slate/Results budget agreement (archive, subsidy, F&A, software), LLM processing options + model-list hygiene, export/DMP template rendering, calculator targets (which service, which calculators a service offers, a job's total spread to a monthly figure), AI applet next-routes, config validation, skin contrast, AI disclosure, DataCheck FRE flow + workflow step gating, every path through every `/ai` decision flow (`tests/decisionFlows.test.js`, walker in `src/lib/decisionFlowPaths.js`, flow data in `src/lib/flows/`), AI guide review dates (`tests/guideReviews.test.js`; `build:config` warns, never fails, on guides past `review_window_months` in `config/ai-guidance/catalog.yaml`), header navigation (routes, icons, lead-card logic, the home page's column rule), the draft notice (off as shipped, wording, validation), service details (price wording, tier availability, compliance merge), the starting-point message on every output, service families (the options list, sizing from an hourly rate, validation), suggest-edits mode (naming a config value, finding it from clicked text, short matches needing company, the suggestions file, showing a switched-off AI section to reviewers), applying a suggestions file to a layer (one value changes and no other character does; new overrides; stale, flagged and page-text changes), the button under a finished AI guide, workbench plan checks + reply text + sample plan, config layers (merge rules, review units, base builds alone + names no Northwinds, layer:from-config round-trip), every script using only names it declares (`tests/undeclaredNames.test.js`: there is no linter, and v1.1.2 shipped a picker calling a helper a refactor had moved), persona-session harness
+- Vitest unit suite in `tests/` (`npm test`) — tier classification, classification flags, cost math + F&A exemption + BYOL licence cost + archive horizon, wizard navigation + tier-change pruning, slate/Results budget agreement (archive, subsidy, F&A, software), LLM processing options + model-list hygiene, export/DMP template rendering, calculator targets (which service, which calculators a service offers, a job's total spread to a monthly figure), AI applet next-routes, config validation, skin contrast, AI disclosure, DataCheck FRE flow + workflow step gating, every path through every `/ai` decision flow (`tests/decisionFlows.test.js`, walker in `src/lib/decisionFlowPaths.js`, flow data in `src/lib/flows/`), AI guide review dates (`tests/guideReviews.test.js`; `build:config` warns, never fails, on guides past `review_window_months` in `config/ai-guidance/catalog.yaml`), header navigation (routes, icons, lead-card logic, the home page's column rule), the draft notice (off as shipped, wording, validation), service details (price wording, tier availability, compliance merge), the starting-point message on every output, service families (the options list, sizing from an hourly rate, validation), suggest-edits mode (naming a config value, finding it from clicked text, short matches needing company, the suggestions file, showing a switched-off AI section to reviewers), applying a suggestions file to a layer (one value changes and no other character does; new overrides; stale, flagged and page-text changes), the button under a finished AI guide, workbench plan checks + reply text + sample plan, config layers (merge rules, review units, base builds alone + names no Northwinds, layer:from-config round-trip), every script using only names it declares (`tests/undeclaredNames.test.js`: there is no linter, and v1.1.2 shipped a picker calling a helper a refactor had moved), saved plans (`tests/drafts.test.js`: isolation, two tabs, storage failure, plan-file round trip, hostile files) + Get Help links, persona-session harness
 - CI runs the suite first (`.woodpecker/build.yml` `test` step: `npm ci`, `build:config`, `npm test`); a failure blocks the image push and the deploy
 - Monthly, by hand (not CI): `scripts/llm-price-check.mjs` and `npm run link-check`, see `docs/ADMIN-GUIDE/MONTHLY-CHECKS.md`
 - No end-to-end suite; Playwright persona-session specs (`tests/persona-sessions/*.spec.mjs`, driven by `npm run persona-session`) run browser sessions against a live target

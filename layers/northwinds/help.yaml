@@ -29,12 +29,11 @@ contact_options:
       url: https://northwinds.service-now.com/rc
   - type: save
     label: Save & Continue Later
-    description: Get a link to return to your progress
+    description: Name your plan, or download it to use on another computer
     icon: bookmark
     primary: false
     action:
       type: save_state
-      email_link: true
 export_state:
   shareable_link:
     base_url: https://planner.rc.northwinds.edu/restore

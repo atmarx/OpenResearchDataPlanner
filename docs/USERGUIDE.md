@@ -53,7 +53,7 @@ OpenResearchDataPlanner helps you:
 5. **Generate draft DMP text** — Create Data Management Plan language as a starting point
 6. **Send your plan to Research Computing** — Export the JSON when you're ready to request services
 
-Your progress is saved automatically in your browser.
+Your progress is saved automatically in your browser, and you can keep several plans at once.
 
 ---
 
@@ -328,10 +328,13 @@ Absolutely. Items added from calculators or the service matrix appear in your sl
 
 ### Is my data saved?
 
-Yes. Your session and slate save automatically to your browser.
+Yes. Every plan saves automatically in the browser you're using, slate items included, and stays there after you close the tab. **Your plans** on the home page lists them. From there you can open, rename, copy, download or delete a plan. **Start a new plan** puts the current one away; it doesn't erase it.
 
-- **Session:** Stored in localStorage (persists across browser sessions)
-- **Slate:** Stored in sessionStorage (cleared when you close the tab)
+Plans stay in that one browser. Clearing its site data removes them, so download any plan you'd hate to lose.
+
+### Can I continue on another computer?
+
+Yes. Download the plan file (from **Your plans**, the Results step, or **Get Help → Save & Continue Later**), then choose **Open a plan file** on the home page of the other computer. The two copies are separate from then on: changes to one don't reach the other.
 
 ### What if I pick the wrong tier?
 
@@ -361,9 +364,9 @@ Take the **Tier Check** questionnaire on the welcome page. It asks specific ques
 
 When in doubt, err on the side of caution. It's easier to relax restrictions than to contain a problem.
 
-### Can I share my session?
+### Can I share my plan?
 
-Yes! Export as JSON and send the file. Others can import it to see your selections.
+Yes. Send a colleague the plan file, or the JSON you export for Research Computing. They choose **Open a plan file** on the home page and get their own copy to look at or change. If their planner doesn't list something you picked, it tells them what was left out.
 
 ### I need help
 

@@ -1,12 +1,26 @@
 # Multi-Session / Drafts Feature
 
-> **Status (Oct 2026):** Not started — planned for V1.1. There is no
-> `draftsStore`, no `odp-drafts` key, and no import UI. Today the app keeps one
-> session in localStorage (`odp-session`, raw object) and the slate in
-> sessionStorage. `sessionStore` already has `exportSession()` (used by the
-> Results step's session download, `export_version: '1.0'`) and `importSession()`
-> (no caller yet) — the natural seams for this work. Folder sync (V1.2), the
-> backend (V2), and OpenChargeback (V3) sections below are further out.
+> **Status (Dec 2026): V1.1 drafts shipped in 1.2.0.** Saved plans, "Your
+> plans" on the home page, plan files out and in, and Get Help's "Save &
+> Continue Later" are built: `src/stores/draftsStore.js`, `src/lib/planFile.js`,
+> `src/components/plans/`, tested in `tests/drafts.test.js`. Folder sync (V1.2),
+> the backend (V2) and OpenChargeback (V3) below are not started.
+>
+> **What was built differs from the design below:**
+> - **A plan's id is its `session.id`.** There's no stored `activeId`; the open
+>   plan is whichever session is loaded. Each tab writes only its own plan's
+>   entry, so two tabs on two plans don't overwrite each other, and two tabs on
+>   one plan follow each other.
+> - **`odp-session` stays.** The session still saves there and is copied into
+>   `odp-drafts`, so nothing is migrated destructively and an older version of
+>   the app still finds the last plan.
+> - **A plan carries its slate items** (those added outside the wizard), without
+>   prices, which are worked out again when it opens.
+> - **Imported files are rebuilt field by field**, and services this site
+>   doesn't list are dropped and named.
+> - **Not built:** the header switcher, paste-to-import, and compare mode.
+> - **Plan files carry no device label, version counter or checksum yet.** V1.2
+>   adds those alongside the current fields.
 
 ## Problem
 

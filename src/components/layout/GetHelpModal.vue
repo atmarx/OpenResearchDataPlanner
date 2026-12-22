@@ -2,7 +2,10 @@
 import { ref, computed, onBeforeUnmount } from 'vue'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
+import { useWizard } from '@/composables/useWizard'
 import AnnotatedHtml from '@/components/acronyms/AnnotatedHtml.vue'
+import SavePlanPanel from '@/components/plans/SavePlanPanel.vue'
+import { contactHref, progressText } from '@/lib/helpContact'
 import { renderMarkdown } from '@/lib/markdown'
 import {
   X,
@@ -25,7 +28,23 @@ const configStore = useConfigStore()
 const sessionStore = useSessionStore()
 
 const helpConfig = computed(() => configStore.config?.help || {})
-const contactOptions = computed(() => helpConfig.value?.contact_options || [])
+const { currentStepConfig } = useWizard()
+
+// A demo site's contacts are made up, so its buttons say what they would do.
+// Everywhere else they are real links from help.yaml, and one that leads
+// nowhere is left out.  Saving a plan is real on both.
+const isDemo = computed(() => Boolean(configStore.config?.meta?.demo_site))
+const contactOptions = computed(() => {
+  const progress = progressText(sessionStore.session, {
+    stepLabel: currentStepConfig.value?.label,
+    tiersBySlug: configStore.tiersBySlug,
+    servicesBySlug: configStore.servicesBySlug
+  })
+  return (helpConfig.value?.contact_options || [])
+    .map(o => ({ ...o, saves: o.action?.type === 'save_state', href: isDemo.value ? null : contactHref(o, progress) }))
+    .filter(o => o.saves || isDemo.value || o.href)
+})
+const showSave = ref(false)
 const faqItems = computed(() => helpConfig.value?.faq || [])
 const officeHours = computed(() => helpConfig.value?.office_hours)
 const urgentContact = computed(() => helpConfig.value?.urgent)
@@ -53,10 +72,8 @@ function getIcon(iconName) {
   return iconMap[iconName] || Mail
 }
 
-// This planner ships as an institution-agnostic template, so the contact
-// buttons are placeholders — no live mailto / service-desk links. Clicking one
-// flashes a transient notice describing what a real deployment would wire up,
-// derived from the button's own config so each button explains itself.
+// Demo sites only (meta.demo_site): clicking a contact button flashes a notice
+// describing what a real deployment would do, from the button's own config.
 const demoNotice = ref('')
 let demoNoticeTimer = null
 
@@ -73,7 +90,6 @@ onBeforeUnmount(() => {
 function demoDestination(option) {
   const type = option.action?.type
   if (type === 'email') return 'email your research computing team with your progress attached'
-  if (type === 'save_state') return 'save your progress and send you a link to resume later'
   // external_link — differentiate by the button's icon
   if (option.icon === 'calendar') return 'open your scheduling tool to book a consultation'
   if (option.icon === 'ticket') return 'take you to your IT service desk to open a ticket'
@@ -81,6 +97,8 @@ function demoDestination(option) {
 }
 
 function handleAction(option) {
+  if (option.saves) { showSave.value = !showSave.value; return }
+  if (option.href) return   // a real link
   flashDemoNotice(
     `This planner is a demo. In your institution's deployment, "${option.label}" would ${demoDestination(option)}.`
   )
@@ -141,9 +159,15 @@ function handleClose() {
               Contact Us
             </h3>
             <div class="grid grid-cols-1 gap-2">
-              <button
+              <component
+                :is="option.href ? 'a' : 'button'"
                 v-for="option in contactOptions"
                 :key="option.type"
+                :type="option.href ? undefined : 'button'"
+                :href="option.href || undefined"
+                :target="option.href && option.action.type === 'external_link' ? '_blank' : undefined"
+                :rel="option.href && option.action.type === 'external_link' ? 'noopener' : undefined"
+                :aria-expanded="option.saves ? showSave : undefined"
                 @click="handleAction(option)"
                 class="flex items-center gap-3 w-full text-left px-4 py-3 rounded-lg border transition-colors"
                 :class="option.primary
@@ -162,7 +186,8 @@ function handleClose() {
                     :class="option.primary ? 'opacity-80' : 'text-text-muted'"
                   >{{ option.description }}</div>
                 </div>
-              </button>
+              </component>
+              <SavePlanPanel v-if="showSave" />
             </div>
           </div>
 
@@ -241,8 +266,13 @@ function handleClose() {
             <div>
               <span class="font-medium">{{ urgentContact.title }}:</span>
               {{ urgentContact.description }}
-              <span class="block mt-1 text-xs opacity-80">
+              <span v-if="isDemo" class="block mt-1 text-xs opacity-80">
                 Your institution would list its emergency contact here.
+              </span>
+              <span v-else class="block mt-1">
+                <a v-if="urgentContact.contact" :href="`mailto:${urgentContact.contact}`" class="underline">{{ urgentContact.contact }}</a>
+                <template v-if="urgentContact.contact && urgentContact.phone"> · </template>
+                <a v-if="urgentContact.phone" :href="`tel:${urgentContact.phone}`" class="underline">{{ urgentContact.phone }}</a>
               </span>
             </div>
           </div>

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { useConfigStore } from './configStore'
 import { computeServiceCost, computeFanda, softwareAnnualCost } from '../lib/pricing.js'
+import { isWizardItem } from '../lib/planFile.js'
 
 const STORAGE_KEY = 'odp-slate'
 
@@ -29,7 +30,8 @@ function generateUUID() {
  * Persists to sessionStorage (cleared on tab close, unlike localStorage).
  * The wizard's share is rebuilt from the localStorage session on load
  * (WizardView's immediate watcher -> useWizard.syncToSlate), but items added
- * from explore pages/calculators don't survive closing the tab.
+ * from explore pages/calculators are saved with the plan (draftsStore), which
+ * puts them back.
  *
  * Item shape: { id, service, quantity, unit, monthlyEstimate, annualEstimate,
  * subsidy, archiveYears, fromCalculator, calculatorInputs, sizing, notes, addedAt }.
@@ -399,6 +401,37 @@ export const useSlateStore = defineStore('slate', () => {
   }
 
   // ============================================================
+  // SAVED PLANS (draftsStore)
+  // ============================================================
+
+  /** Items added outside the wizard: the part of the slate a plan has to carry. */
+  const ownItems = computed(() => slate.value.items.filter(i => !isWizardItem(i)))
+
+  /**
+   * The slate's share of a saved plan. Wizard items and software are left out
+   * (the session rebuilds them), and so are prices, which are worked out again
+   * when the plan is opened.
+   */
+  function planSnapshot() {
+    const { items: _items, software: _software, ...rest } = slate.value
+    return {
+      ...rest,
+      items: ownItems.value.map(({ monthlyEstimate: _m, annualEstimate: _a, ...item }) => item)
+    }
+  }
+
+  /** Replace the slate with a saved plan's share, or empty it (null). */
+  function restorePlan(saved) {
+    const items = (saved?.items || [])
+      .filter(i => !isWizardItem(i) && configStore.servicesBySlug[i.service])
+      .map(i => {
+        const fresh = newItem(i)
+        return { ...fresh, id: i.id || fresh.id, notes: i.notes || null, addedAt: i.addedAt || fresh.addedAt }
+      })
+    slate.value = { ...createEmptySlate(), ...saved, items, software: [] }
+  }
+
+  // ============================================================
   // PERSISTENCE
   // ============================================================
 
@@ -497,6 +530,11 @@ export const useSlateStore = defineStore('slate', () => {
     setFinalNotes,
     markSubmitted,
     resetToDraft,
+
+    // Saved plans
+    ownItems,
+    planSnapshot,
+    restorePlan,
 
     // Persistence
     saveToSessionStorage,

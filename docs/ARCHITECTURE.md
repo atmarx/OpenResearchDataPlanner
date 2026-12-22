@@ -102,7 +102,8 @@ See [CUSTOMIZE.md](ADMIN-GUIDE/CUSTOMIZE.md) for complete schemas.
 | `configStore` | Loads and provides access to config.json | No |
 | `sessionStore` | User selections + wizard progress (`current_step`, `completed_steps`) | Yes (localStorage) |
 | `preferencesStore` | UI/user preferences | Yes (localStorage) |
-| `slateStore` | Active slate/plan working state | Yes (sessionStorage `odp-slate`, cleared on tab close) |
+| `slateStore` | Active slate/plan working state | Yes (sessionStorage `odp-slate`; items added outside the wizard are saved with the plan) |
+| `draftsStore` | Every saved plan in this browser: open, new, rename, copy, delete, plan files | Yes (localStorage `odp-drafts`; sessionStorage `odp-tab-plan` for the plan a tab has open) |
 | `workbenchStore` | Saved plans + auth | Yes (localStorage for plans, sessionStorage for auth) |
 
 ### Session Store Shape
@@ -365,15 +366,14 @@ const sessionStore = useSessionStore()
 
 ### Shareable State
 
-Export/import sessions as JSON:
+Plans travel as JSON files (`src/lib/planFile.js`):
 
 ```typescript
-// Export
-const json = sessionStore.exportSession()
-
-// Import
-sessionStore.importSession(json)
+draftsStore.download()                      // the open plan
+const r = draftsStore.importFile(contents)  // { ok, id, name, left_out } or { ok: false, error }
 ```
+
+`readPlanFile` rebuilds every field from a checked value, because a file can come from anyone and parts of a session reach `v-html` in the DMP preview. A new session field has to be added there too, or it won't survive a round trip.
 
 ---
 
@@ -436,7 +436,7 @@ npm run persona-session # Browser persona/regression runs (Playwright)
 ## Future Considerations
 
 ### V1.1
-- Multi-session drafts (`draftsStore`) — see [MULTI-SESSION.md](MULTI-SESSION.md)
+- Folder sync for saved plans — see [MULTI-SESSION.md](MULTI-SESSION.md)
 - Email/share functionality
 
 ### V2

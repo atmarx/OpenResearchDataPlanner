@@ -5,12 +5,12 @@ This document describes the help system for users who need assistance at any poi
 > **Status (Oct 2026):** Partially implemented. **Shipped:** the persistent
 > floating "Get Help" button (`App.vue`) and `GetHelpModal.vue`, driven by
 > `config/help.yaml` — contact options, a step-keyed contextual message, office
-> hours, an urgent-contact block, and an FAQ. Because the repo ships the
-> fictional Northwinds config, the contact buttons are deliberate placeholders:
-> clicking one shows a notice describing what a real deployment would do, not a
-> `mailto:` or link. **Not built:** the video help system (`help-videos.yaml`
-> holds 41 scripted video definitions, none produced, nothing renders them), the
-> Email Us / Schedule flows, mid-wizard export and shareable links, the
+> hours, an urgent-contact block, and an FAQ. The contact buttons are live links
+> from the config: email opens a message with the researcher's step, tier and
+> services in it. On a demo site (`meta.demo_site`, on for Northwinds) they show
+> a notice instead. "Save & Continue Later" names the plan and downloads it. **Not built:** the video help system (`help-videos.yaml`
+> holds 41 scripted video definitions, none produced, nothing renders them),
+> shareable links, the
 > auto-prompt, step analytics, and the admin view (the closest thing is the
 > [IT Workbench](./IT-WORKBENCH.md), which imports exported plan JSON).
 

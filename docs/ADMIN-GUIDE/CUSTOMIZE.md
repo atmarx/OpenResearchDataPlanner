@@ -201,6 +201,10 @@ draft_notice:
   detail: null                    # Optional sentence after it, e.g. "Under review by the Privacy Office until January 15."  Hidden on phones.
   suggest_edits: true             # A "Suggest a change" button that turns on suggest-edits mode (SUGGEST-EDITS.md)
 
+# Made-up contacts?  Get Help buttons then describe what they would do instead
+# of emailing anyone.  Leave false for a real institution (see help.yaml).
+demo_site: false
+
 # Shown wherever dollar figures appear (slate, results, exports)
 cost_disclaimer:
   short: "Planning estimate, not a quote — prices are subject to change."
@@ -1541,6 +1545,8 @@ contact_options:
     action:
       type: "email"                   # email | external_link | save_state
       address: "rc-help@northwinds.edu"
+      subject_template: "Data Planner Help Request"
+      include_state: true             # Add their step, tier and services to the email
 
   - type: "schedule"
     label: "Schedule a Call"
@@ -1549,6 +1555,13 @@ contact_options:
     action:
       type: "external_link"
       url: "https://calendly.com/northwinds-rc/consult"
+
+  - type: "save"
+    label: "Save & Continue Later"
+    description: "Name your plan, or download it to use on another computer"
+    icon: "bookmark"
+    action:
+      type: "save_state"              # Opens the save panel; needs nothing else
 
 # Context message at the top of the modal, keyed by the CURRENT WIZARD STEP ID:
 # welcome, tier-select, grant-period, retention, service-select, software,
@@ -1582,9 +1595,13 @@ urgent:
   enabled: true
   title: "Urgent Issue?"
   description: "For production system outages or security incidents"
+  contact: "research-computing-urgent@example.edu"
+  phone: "(555) 123-4567"
 ```
 
-**Present in the demo `help.yaml` but not read by the app today:** `global.help_cta_text`, `help_cta_link`, `help_cta_position`, `emphasized_pages`, `floating_button.icon/pulse_animation/show_after_seconds`; `action.subject_template`, `include_state`, `email_link`; per-message `show_*_cta` flags; `office_hours.schedule[].link`; `urgent.contact/phone`; and the entire `export_state` block.
+**These buttons are live.** Email opens the researcher's mail app and `external_link` opens the page, so set real addresses in your layer before you launch. An option without a usable address or URL isn't shown. The base ships `example.edu` placeholders. The tier questionnaire's "Email this to your support team" button uses the first email option. To have the buttons only describe what they would do, as the Northwinds demo does, set `demo_site: true` in `meta.yaml`.
+
+**Present in the demo `help.yaml` but not read by the app today:** `global.help_cta_text`, `help_cta_link`, `help_cta_position`, `emphasized_pages`, `floating_button.icon/pulse_animation/show_after_seconds`; per-message `show_*_cta` flags; `office_hours.schedule[].link`; and the entire `export_state` block.
 
 > **Heads-up:** the demo's `contextual_help` keys (`tier-selection`, `storage-estimate`, ...) don't match any wizard step id, so no contextual message appears until you rename them (e.g. `tier-select`, `estimate`).
 
