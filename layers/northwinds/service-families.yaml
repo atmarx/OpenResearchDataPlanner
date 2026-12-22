@@ -34,6 +34,9 @@ service_families:
       you can move up or down a size later without rebuilding your desktop,
       and the monthly price changes with it.
 
+      These desktops run on Northwinds' **Settling Fog** cluster: StratusQuo's
+      cloud software on hardware the university owns, in its own data center.
+
   # Open choice, budgeted by the GB-month: the tiers are one storage service
   # at different prices, data moves between them, and StratusQuo sells more
   # than we list.  The archive tier is in the list for the picture; in the

@@ -197,13 +197,16 @@ Public list/benchmark/co-op numbers (what we used) = publishable. A real *negoti
 (an institution's actual contract price, often NDA'd) = genericize/soften. Three buckets:
 - **OSS + academic infra → keep names:** Ceph, iRODS, BeeGFS, Kubernetes, Globus. (Crediting
   the sharing giants *is* the ethos.)
-- **Clouds / platforms → keep:** AWS, Azure, GCP, NVIDIA, Windows Server. Load-bearing for
-  the cloud comparison; public pricing.
-- **Commercial point-products → genericize, keep the price:** Rubrik → "enterprise immutable
-  / compliance-grade backup platform"; Veeam → "VM backup with cloud offload." Zero
-  pedagogical loss; dodges "too on the nose" + any disparagement read. Can show *multiple*
-  vendor inputs as a band (normalize for storage-included vs license-only; flag the security-
-  suite premium). *Show the work* — the normalization mess is the narrative.
+- **Public clouds → named only as price sources:** AWS, Azure, GCP appear in the cloud
+  comparison, where their public list prices *are* the comparison. Nowhere else.
+- **Northwinds' own systems → never a real product name.** Northwinds is fiction: its cloud
+  is StratusQuo, and its cloud-on-prem cluster is StratusQuo's **Settling Fog** (the vendor's
+  cloud software on hardware the campus owns). Licence terms are told as StratusQuo's.
+- **Commercial point-products → a generic name, and no vendor named even as an example:**
+  "enterprise immutable / compliance-grade backup platform", "VM backup with cloud offload",
+  "aftermarket hardware warranty". Zero pedagogical loss; nobody's rep has a reason to write.
+  Can show *multiple* vendor inputs as a band (normalize for storage-included vs license-only;
+  flag the security-suite premium). *Show the work* — the normalization mess is the narrative.
 - (Editorial reasoning, not legal advice — a 5-min IP gut-check is cheap before publishing
   anything pointed.)
 
@@ -246,50 +249,52 @@ thesis.
 > with each other. Ratios are deliberately coarse. Catalog prices are published, so they stay.
 
 **Storage / compute systems:**
-- **NWFiles** — hands-on storage: about **twice Ceph's staff time** (Windows patching,
-  ACLs/folders, PowerShell, backup troubleshooting) · aftermarket array warranty · **Rubrik**
-  backup slice · joint admin+research (uniform $/TB, research pays research-TB share) ·
-  catalog price $3.00/TB-mo.
+- **NWFiles** — hands-on storage: about **twice Ceph's staff time** (OS patching,
+  ACLs/folders, scripting, backup troubleshooting) · aftermarket array warranty · backup
+  slice from the **enterprise backup platform** · joint admin+research (uniform $/TB,
+  research pays research-TB share) · catalog price $3.00/TB-mo.
 - **Ceph (HPC Storage)** — the **staffing baseline**, the least of any system here ("runs
-  itself"; custom asks route to Research IT consultation, a *separate* service) · Park
-  Place–style aftermarket warranty on Supermicro 80-disk JBODs · **tape** backup slice ·
-  catalog price $4.00/TB-mo.
+  itself"; custom asks route to Research IT consultation, a *separate* service) · aftermarket
+  warranty on 80-disk JBODs · **tape** backup slice · catalog price $4.00/TB-mo.
 - **NorthStar (globus-storage)** — iRODS 5PB · catalog price $3.50/TB-mo · *staff/maintenance
   basis OPEN.*
-- **Azure Local** — institution-funded capex (4 nodes, NVIDIA L40 GPUs, RAM, NVMe, "a few
-  years ago") · the heaviest staffing here, about **three times Ceph's** (sysadmin +
-  user-facing VDI help) · licensing: WS2025 Datacenter + SA (Azure Hybrid Benefit *waives* the
-  per-core host fee) **+** NVIDIA vGPU (per connected user, pooled). The vGPU licence is the
-  larger of the two; together they run **a few percent of the capex per year** · shared
-  research+admin (usage split) · hosts the **research VDI**.
-- **Research VDI** — draws research-share of Azure Local **+** research-share of the **Veeam**
-  pool. Support-heavy (three times Ceph's staff time) precisely *because* humans use
+- **Settling Fog** (StratusQuo's cloud software on a cluster Northwinds owns) —
+  institution-funded capex (4 GPU nodes, RAM, NVMe, "a few years ago") · the heaviest
+  staffing here, about **three times Ceph's** (sysadmin + user-facing VDI help) · licensing:
+  the platform licence with maintenance (StratusQuo *waives* the per-core host fee for a
+  campus that already holds its cloud agreement) **+** a GPU virtualisation licence (per
+  connected user, pooled). The GPU licence is the larger of the two; together they run **a
+  few percent of the capex per year** · shared research+admin (usage split) · hosts the
+  **research VDI**.
+- **Research VDI** — draws research-share of Settling Fog **+** research-share of the **VM
+  backup** pool. Support-heavy (three times Ceph's staff time) precisely *because* humans use
   desktops — the honest contrast to headless Ceph.
 
 **Backup pools (each its own record; never cross):**
-- **Tape (LTO-10)** — capex a little larger than the Azure Local cluster's, plus the same
+- **Tape (LTO)** — capex a little larger than the Settling Fog cluster's, plus the same
   small staff share as Ceph (tape swaps). If institutional capex → depreciate over 5 years:
   depreciation is then about **two-thirds of the annual pool** and staff the other third.
   Covers **NorthStar + Ceph**. **Research-only (100%)** → splits across NorthStar+Ceph TB, no
   admin carve-out.
-- **Veeam → on-prem JBODs + cloud offload** — covers **Azure Local VMs**. Shared
-  research+admin. *Numbers OPEN.*
-- **Rubrik (generic: "enterprise immutable/compliance backup platform")** — covers **NWFiles
-  + the VMware estate**. By far the largest line: its defensible annual band runs roughly
+- **VM backup with cloud offload** (on-prem JBODs + cloud) — covers **Settling Fog VMs**.
+  Shared research+admin. *Numbers OPEN.*
+- **Enterprise immutable / compliance backup platform** — covers **NWFiles + the
+  virtualisation estate**. By far the largest line: its defensible annual band runs roughly
   **four to eleven times the tape pool**, midpoint about seven times. Research's terminal
   slice is **thin** (small NWFiles footprint × research share) — the scary number lands
-  mostly on admin/operational. **Caveat:** Rubrik meters on stored TB (BETB, post-dedup); the
-  footprint behind the band is source TB (FETB) — footnote the conversion. EDU buys little
-  (~7–15% co-op; Rubrik not on Internet2 NET+); the real lever is volume (50%+). Confidence:
-  medium on the total, high on the model.
+  mostly on admin/operational. **Caveat:** platforms of this kind meter on stored TB (BETB,
+  post-dedup); the footprint behind the band is source TB (FETB) — footnote the conversion.
+  EDU discounts are small (~7–15% co-op, and the research-network buying programs often
+  don't carry this class of product); the real lever is volume (50%+). Confidence: medium on
+  the total, high on the model.
 
 ---
 
 ## Open data cells (BLOCKED on xram — fill as they land, in the governance records)
 
-- ⬜ **Azure Local capex** — age vs. depreciation life (drives remaining capital recovery;
+- ⬜ **Settling Fog capex** — age vs. depreciation life (drives remaining capital recovery;
   may be ~$0 if past life).
-- ⬜ **Veeam pool** — JBOD capex + cloud-offload opex.
+- ⬜ **VM backup pool** — JBOD capex + cloud-offload opex.
 - ⬜ **Tape capex** — institutional or grant-funded? (institutional → depreciate; grant →
   capital excluded, $0).
 - ⬜ **Loaded staff rates** (the $ behind each staff share) + **capacities** (the per-unit
