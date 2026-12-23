@@ -2,7 +2,7 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: fd5a741
+base_commit: '0970990'
 reviewed_at: '2026-12-23'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
@@ -88,7 +88,7 @@ units:
   calculators.yaml#calculator_config.genomics: 3f48e8b1cda0
   calculators.yaml#calculator_config.genomics-pipelines: 35cb58d4a97d
   calculators.yaml#calculator_config.gpu-simulation: fc6aaed39ca5
-  calculators.yaml#calculator_config.llm-api-costs: a0e2d75823a7
+  calculators.yaml#calculator_config.llm-api-costs: b8cc869592ed
   calculators.yaml#calculator_config.medical-imaging: 69077520ad0c
   calculators.yaml#calculator_config.microscopy: 92f1517afc31
   calculators.yaml#calculator_config.ml-inference: 07496a1cc71d
@@ -190,6 +190,9 @@ units:
   cloud-prices.yaml#cloud_prices[cpu-core-hour]: 17992672faaf
   cloud-prices.yaml#cloud_prices[gpu-a100-hour-interruptible]: c26b22660782
   cloud-prices.yaml#cloud_prices[gpu-a100-hour]: 54173f96d1a5
+  cloud-prices.yaml#cloud_prices[gpu-b200-hour]: 91f8dfcdd4df
+  cloud-prices.yaml#cloud_prices[gpu-b300-hour]: 2cbc7aa792bb
+  cloud-prices.yaml#cloud_prices[gpu-h200-hour]: 0a2cf143f33b
   cloud-prices.yaml#cloud_prices[storage-tb-month]: 8fdf2c18ea9f
   dmp-templates/README.txt: 3afdab38805b
   explainers.yaml#explainers.campus-and-cloud-prices: 4461267924c4
@@ -216,7 +219,7 @@ units:
   help-videos.yaml#concepts[what-is-data-tier]: 3e438ffe0805
   help-videos.yaml#concepts[what-is-gpu-hour]: 85e8b6ab0694
   help-videos.yaml#concepts[what-is-service-slate]: 0feff911afdb
-  help-videos.yaml#concepts[what-is-su]: e17004f6da00
+  help-videos.yaml#concepts[what-is-su]: 1e4b9cb83634
   help-videos.yaml#concepts[what-is-tb]: b5c86d95ded9
   help-videos.yaml#concepts[wipe-slate-clean]: 744909cf4e15
   help-videos.yaml#disciplines[guide-biomedical]: 237e7e3b7d75
