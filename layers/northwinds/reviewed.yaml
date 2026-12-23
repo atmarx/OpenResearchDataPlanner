@@ -2,7 +2,7 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: 59f0667
+base_commit: fd5a741
 reviewed_at: '2026-12-23'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
@@ -243,6 +243,10 @@ units:
   help-videos.yaml#troubleshooting[common-mistakes]: 9519c2ad0296
   help-videos.yaml#troubleshooting[faq-change-later]: e332f7a9d52c
   help-videos.yaml#troubleshooting[faq-cost-reality]: 3f1e360b2d53
+  help-videos.yaml#walkthroughs.intro: 6dd66bfd3b92
+  help-videos.yaml#walkthroughs.media_url: 13b58f6676cb
+  help-videos.yaml#walkthroughs.title: 6171b2d13414
+  help-videos.yaml#walkthroughs.videos: 4f53cda18c2b
   help-videos.yaml#wizard_steps[wizard-estimates]: 5daee32ed729
   help-videos.yaml#wizard_steps[wizard-overview]: 83a30ed2e4b9
   help-videos.yaml#wizard_steps[wizard-results]: 88dcf3210f0c
@@ -351,7 +355,7 @@ units:
   meta.yaml#version: 118d12e201d7
   navigation.yaml#navigation.groups[ai]: c906f1210e36
   navigation.yaml#navigation.groups[browse]: 49e1465dbcea
-  navigation.yaml#navigation.groups[plan]: b17be933c6bf
+  navigation.yaml#navigation.groups[plan]: e4fa5c6d4392
   retention.yaml#archive_settings.allow_custom_ratio: b5bea41b6c62
   retention.yaml#archive_settings.custom_ratio_prompt: e1cdcf03a1cb
   retention.yaml#archive_settings.typical_archive_ratio: 973b372a514f
