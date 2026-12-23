@@ -87,10 +87,10 @@ concepts:
       - term: "service unit"
       - term: "core-hour"
     script_notes: |
-      - "An SU is like a compute-minute. 1 SU = 1 CPU core for 1 minute."
-      - Show the math: "If you run 32 cores for 1 hour, that's 32 × 60 = 1,920 SU"
+      - "1 SU = 1 CPU core for 1 hour."
+      - Show the math: "If you run 32 cores for 2 hours, that's 32 × 2 = 64 SU"
       - Presets: "A typical simulation job is 10,000-50,000 SU"
-      - Free allocation: "Everyone gets 10,000 SU/year free - that's a lot of computing!"
+      - Free allocation: say what your school gives everyone, if anything
       - End with: "The calculator does this math for you. Just tell us what you're running."
 
   - slug: what-is-gpu-hour

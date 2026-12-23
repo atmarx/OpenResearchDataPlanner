@@ -185,7 +185,9 @@ watch(() => props.service.slug, () => { scroller.value?.scrollTo({ top: 0 }); cl
                    choosing, not for budgeting: it never reaches a total or an export. -->
               <div v-if="cloud" class="mt-2 border-t border-border pt-2 text-sm text-text-secondary" data-testid="cloud-value">
                 <p>
-                  A commercial cloud lists the same thing at about
+                  {{ cloud.forScale
+                    ? `For scale: ${cloud.forScale.charAt(0).toLowerCase()}${cloud.forScale.slice(1)} lists on a commercial cloud at about`
+                    : 'A commercial cloud lists the same thing at about' }}
                   <strong class="font-semibold text-text">{{ cloud.range }}</strong> per {{ cloud.per }}.
                   <template v-if="cloud.comparison">{{ cloud.comparison }}</template>
                 </p>
@@ -201,7 +203,7 @@ watch(() => props.service.slug, () => { scroller.value?.scrollTo({ top: 0 }); cl
                           <a :href="p.url" target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">{{ p.name }}<span class="sr-only"> price page (opens in a new tab)</span></a>
                           <span class="text-text-muted"> · {{ p.what }}</span>
                         </span>
-                        <span class="tabular-nums text-text">{{ p.low }} to {{ p.high }}</span>
+                        <span class="tabular-nums text-text">{{ p.price }}</span>
                       </li>
                     </ul>
                     <p class="mt-1 text-xs text-text-muted">Low: {{ item.lowBasis }}.  High: {{ item.highBasis }}.</p>

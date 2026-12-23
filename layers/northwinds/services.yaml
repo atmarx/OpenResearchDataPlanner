@@ -428,6 +428,12 @@ services:
         Currently free during beta period. Future pricing TBD based on
         resource consumption (CPU, memory, storage).
 
+    # Priced per namespace, so this shows what one of its GPUs costs elsewhere.
+    cloud_equivalent:
+      for_scale: true
+      items:
+        - { price: gpu-h200-hour }
+
     subsidies:
       - slug: k8s-beta
         name: "Beta Program"

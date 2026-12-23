@@ -9,7 +9,10 @@
  *     items:
  *       - { price: gpu-a100-hour, quantity: 100 }   # quantity defaults to 1
  *
- * `items` is what ONE unit of the service amounts to in cloud terms.
+ * `items` is what ONE unit of the service amounts to in cloud terms.  Where the
+ * service isn't sold by anything a cloud also sells (a Kubernetes namespace),
+ * `for_scale: true` shows the price of one thing inside it instead, and only
+ * compares when ours is free.
  *
  * This is a yardstick for the researcher, never a budget figure: nothing here
  * goes into a total, an export or a DMP.  Funders restrict putting a dollar
@@ -85,7 +88,10 @@ export function cloudValue(service, prices = []) {
     high,
     range: lo === hi ? lo : `${lo} to ${hi}`,
     per: eq.per || items[0].ref.per,
-    comparison: compare(low, high, ownRange(service.cost_model)),
+    forScale: eq.for_scale ? items[0].ref.name : null,
+    comparison: eq.for_scale && ownRange(service.cost_model)?.max !== 0
+      ? null
+      : compare(low, high, ownRange(service.cost_model)),
     items: items.map(i => ({
       slug: i.ref.slug,
       name: i.ref.name,
@@ -93,7 +99,7 @@ export function cloudValue(service, prices = []) {
       quantity: i.quantity,
       lowBasis: i.ref.low_basis,
       highBasis: i.ref.high_basis,
-      providers: i.ref.providers.map(p => ({ name: p.name, what: p.what, url: p.url, low: formatUnit(p.low), high: formatUnit(p.high) }))
+      providers: i.ref.providers.map(p => ({ name: p.name, what: p.what, url: p.url, price: p.low === p.high ? formatUnit(p.low) : `${formatUnit(p.low)} to ${formatUnit(p.high)}` }))
     })),
     excludes: [...new Set(items.map(i => i.ref.excludes).filter(Boolean))],
     // The oldest check date: the comparison is only as fresh as its stalest part.

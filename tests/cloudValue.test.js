@@ -73,10 +73,23 @@ describe('cloudValue', () => {
 it("the working shows the provider's figure, to a sensible number of places", () => {
   const p = [{ name: 'A', what: 'a', low: 1.7401, high: 2.7447, url: 'https://a.example' }, { name: 'B', what: 'b', low: 0.0225, high: 0.03, url: 'https://b.example' }]
   const shown = cloudValue(svc(1), [ref({ providers: p })]).items[0].providers
-  expect(shown.map(x => [x.low, x.high])).toEqual([['$1.74', '$2.74'], ['$0.0225', '$0.0300']])
+  expect(shown.map(x => x.price)).toEqual(['$1.74 to $2.74', '$0.0225 to $0.0300'])
+  const flat = cloudValue(svc(1), [ref({ providers: [{ ...p[0], high: p[0].low }] })])
+  expect([flat.range, flat.items[0].providers[0].price]).toEqual(['$1.70', '$1.74'])
+})
+
+it('for scale: prices one thing inside a service, and only compares when ours is free', () => {
+  const eq = { for_scale: true, items: [{ price: 'x' }] }
+  expect(cloudValue(svc(0, eq), [ref()])).toMatchObject({ forScale: 'X', comparison: 'You pay nothing for it here.' })
+  expect(cloudValue(svc(2, eq), [ref()]).comparison).toBeNull()
+  expect(cloudValue(svc(2), [ref()]).forScale).toBeNull()
 })
 
 describe('the Northwinds catalog', () => {
+  it('Kubernetes is priced per namespace, so its GPUs are shown for scale', () => {
+    expect(cloudValue(bySlug['k8s-cluster'], prices)).toMatchObject({ forScale: 'One NVIDIA H200 GPU', comparison: 'You pay nothing for it here.' })
+  })
+
   it('GPU and storage beat the cloud; CPU time only matches it', () => {
     expect(cloudValue(bySlug['hpc-gpu'], prices).comparison).toMatch(/at least \d+ times/)
     expect(cloudValue(bySlug['nwfiles'], prices).comparison).toMatch(/at least (twice|\d+ times)/)

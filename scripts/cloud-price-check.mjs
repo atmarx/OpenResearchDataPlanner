@@ -50,8 +50,8 @@ async function azure(filter) {
   const d = await cached('https://prices.azure.com/api/retail/prices?$filter=' + encodeURIComponent(filter))
   return d.Items.filter(i => !/Windows|Cloud Services/.test(i.productName))
 }
-async function vm(sku, year) {
-  const rows = await azure(`armRegionName eq 'eastus' and serviceName eq 'Virtual Machines' and armSkuName eq '${sku}'`)
+async function vm(sku, year, region = 'eastus') {
+  const rows = await azure(`armRegionName eq '${region}' and serviceName eq 'Virtual Machines' and armSkuName eq '${sku}'`)
   const row = rows.find(i => year ? i.reservationTerm === '1 Year' : i.type === 'Consumption' && !/Spot|Low Priority/.test(i.skuName))
   if (!row) throw new Error(`${sku} not listed`)
   return year ? row.retailPrice / HOURS : row.retailPrice
@@ -71,6 +71,11 @@ const A100_REGIONS = ['eastus', 'eastus2', 'centralus', 'southcentralus', 'westu
 const CHECKS = {
   'gpu-a100-hour/AWS': [async () => await ec2('p4d.24xlarge', true) / 8, async () => await ec2('p4d.24xlarge') / 8],
   'gpu-a100-hour/Azure': [() => vm('Standard_NC24ads_A100_v4', true), () => vm('Standard_NC24ads_A100_v4')],
+  // AWS sells these by the hour only, so low and high are the same figure.
+  'gpu-h200-hour/AWS': [async () => await ec2('p5en.48xlarge') / 8, async () => await ec2('p5en.48xlarge') / 8],
+  'gpu-h200-hour/Azure': [async () => await vm('Standard_ND96isr_H200_v5', true, 'eastus2') / 8, async () => await vm('Standard_ND96isr_H200_v5', false, 'eastus2') / 8],
+  'gpu-b200-hour/AWS': [async () => await ec2('p6-b200.48xlarge') / 8, async () => await ec2('p6-b200.48xlarge') / 8],
+  'gpu-b300-hour/AWS': [async () => await ec2('p6-b300.48xlarge') / 8, async () => await ec2('p6-b300.48xlarge') / 8],
   'cpu-core-hour/AWS': [async () => await ec2('c7a.4xlarge', true) / 16, async () => await ec2('c7a.4xlarge') / 16],
   'cpu-core-hour/Azure': [async () => await vm('Standard_HB120rs_v3', true) / 120, async () => await vm('Standard_HB120rs_v3') / 120],
   'storage-tb-month/AWS': [async () => await s3('Standard - Infrequent Access') * 1000, async () => await s3('Standard') * 1000],

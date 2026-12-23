@@ -50,6 +50,63 @@ cloud_prices:
         high: 3.6734
         url: "https://cloud.google.com/products/compute/pricing/accelerator-optimized"
 
+  - slug: gpu-h200-hour
+    name: "One NVIDIA H200 GPU"
+    per: "GPU hour"
+    as_of: "2026-12-22"
+    low_basis: "committing to a full year"
+    high_basis: "paying by the hour"
+    excludes: "Storage, moving data out, and the time to set it up and look after it.  These are rented only as a machine with 8 GPUs."
+    providers:
+      - name: AWS
+        what: "p5en.48xlarge, one of its 8 GPUs, by the hour only"
+        low: 7.9120
+        high: 7.9120
+        url: "https://aws.amazon.com/ec2/pricing/on-demand/"
+      - name: Azure
+        what: "ND96isr H200 v5, one of its 8 GPUs"
+        low: 5.8151
+        high: 10.6000
+        url: "https://azure.microsoft.com/en-us/pricing/details/virtual-machines/linux/"
+      - name: Google Cloud
+        what: "a3-ultragpu-8g, one of its 8 GPUs"
+        low: 7.3089
+        high: 10.6008
+        url: "https://cloud.google.com/products/compute/pricing/accelerator-optimized"
+
+  - slug: gpu-b200-hour
+    name: "One NVIDIA B200 GPU"
+    per: "GPU hour"
+    as_of: "2026-12-22"
+    low_basis: "committing to a full year"
+    high_basis: "paying by the hour"
+    excludes: "Storage, moving data out, and the time to set it up and look after it.  These are rented only as a machine with 8 GPUs."
+    providers:
+      - name: AWS
+        what: "p6-b200.48xlarge, one of its 8 GPUs, by the hour only"
+        low: 14.2416
+        high: 14.2416
+        url: "https://aws.amazon.com/ec2/pricing/on-demand/"
+      - name: Google Cloud
+        what: "a4-highgpu-8g, one of its 8 GPUs, one-year commitment only"
+        low: 11.1159
+        high: 11.1159
+        url: "https://cloud.google.com/products/compute/pricing/accelerator-optimized"
+
+  - slug: gpu-b300-hour
+    name: "One NVIDIA B300 GPU"
+    per: "GPU hour"
+    as_of: "2026-12-22"
+    low_basis: "committing to a full year"
+    high_basis: "paying by the hour"
+    excludes: "Storage, moving data out, and the time to set it up and look after it.  These are rented only as a machine with 8 GPUs."
+    providers:
+      - name: AWS
+        what: "p6-b300.48xlarge, one of its 8 GPUs, by the hour only"
+        low: 17.8020
+        high: 17.8020
+        url: "https://aws.amazon.com/ec2/pricing/on-demand/"
+
   - slug: cpu-core-hour
     name: "One CPU core"
     per: "core hour"

@@ -931,9 +931,18 @@ A free allowance can add several prices up.  It then needs its own `per`:
       - { price: cpu-core-hour-interruptible, quantity: 1000 }
 ```
 
+If a service isn't sold by anything a cloud also sells, like a Kubernetes namespace, set `for_scale: true` to show the price of one thing inside it: "For scale: one NVIDIA H200 GPU lists on a commercial cloud at about $5.80 to $10 per GPU hour."  It says how that compares only when your service is free.
+
+```yaml
+  cloud_equivalent:
+    for_scale: true
+    items:
+      - { price: gpu-h200-hour }
+```
+
 | Price shipped | What it is |
 |---|---|
-| `gpu-a100-hour` | One A100, for an hour |
+| `gpu-a100-hour`, `gpu-h200-hour`, `gpu-b200-hour`, `gpu-b300-hour` | One of that GPU, for an hour |
 | `cpu-core-hour` | One **whole** CPU core for an hour, not a vCPU |
 | `storage-tb-month` | A terabyte of object storage, for a month |
 | `gpu-a100-hour-interruptible`, `cpu-core-hour-interruptible` | The same at spot prices.  Use these if your jobs can be preempted |
