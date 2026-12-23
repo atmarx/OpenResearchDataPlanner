@@ -12,6 +12,12 @@
  *               long_context?: { over, input, output }, ... }
  *     long_context — a request with more than `over` input tokens bills at
  *                    these rates for the whole request (OpenAI's 272K rule)
+ *     cache — { read, write, min_tokens?, opt_in? }: what sending the same
+ *                    text again costs, as fractions of the input rate.  `read`
+ *                    is a repeat, `write` the first send (1.25 = 25% extra).
+ *                    Fractions, so they follow the long-context and Batch rates
+ *                    the way every provider's own price list does.  Left out
+ *                    where no source gives the figures: no saving is counted.
  *   processing_tiers: { <Provider>: [ { id, label, multiplier?, model_multipliers?,
  *                                       prices?, models?, waits?, note? } ] }
  *     multiplier         — scales the model's rates (long-context ones included)
@@ -91,15 +97,39 @@ export function defaultThinkingLevel(levels = []) {
 }
 
 /**
+ * What caching does to the repeated part of the input on this model.
+ * In each run of requests sent close together, the first writes the cache and
+ * the rest read it, so the repeated part averages (write + (run - 1) × read) / run
+ * of the input rate.
+ * @returns {{ factor: number, reason: null|'none'|'unsourced'|'short'|'single' }}
+ *   factor 1 = full price; `reason` says why there's no saving
+ */
+export function cacheEffect(model, { repeatTokens = 0, cacheRun = 1, requests = 0 } = {}) {
+  if (!(repeatTokens > 0)) return { factor: 1, reason: 'none' }
+  const c = model?.cache
+  if (!c) return { factor: 1, reason: 'unsourced' }
+  if (repeatTokens < (c.min_tokens || 0)) return { factor: 1, reason: 'short' }
+  const run = Math.min(Math.max(1, cacheRun), Math.max(1, requests))
+  const factor = (c.write + (run - 1) * c.read) / run
+  // One request, or a write that never pays back: you'd leave caching off.
+  return factor < 1 ? { factor, reason: null } : { factor: 1, reason: 'single' }
+}
+
+/**
  * Dollar cost of a workload.
  * @param {object} model
- * @param {{ inputTokens, outputTokens, thinkingTokens?, requests }} load - tokens per request
+ * @param {{ inputTokens, outputTokens, thinkingTokens?, requests, repeatTokens?, cacheRun? }} load
+ *   tokens per request; repeatTokens is the part of inputTokens every request
+ *   shares, cacheRun how many requests in a row share it
  * @param {object} [tier] - defaults to Standard
  * Thinking tokens bill at the output rate.
  */
-export function llmCost(model, { inputTokens = 0, outputTokens = 0, thinkingTokens = 0, requests = 0 }, tier = STANDARD_TIER) {
+export function llmCost(model, load, tier = STANDARD_TIER) {
+  const { inputTokens = 0, outputTokens = 0, thinkingTokens = 0, requests = 0, repeatTokens = 0 } = load
   const r = ratesFor(model, tier, inputTokens)
-  const input = (inputTokens * requests / 1e6) * r.input
+  const cache = cacheEffect(model, load)
+  const cacheSaving = (repeatTokens * requests / 1e6) * r.input * (1 - cache.factor)
+  const input = (inputTokens * requests / 1e6) * r.input - cacheSaving
   const output = (outputTokens * requests / 1e6) * r.output
   const thinking = (thinkingTokens * requests / 1e6) * r.output
   return {
@@ -108,6 +138,8 @@ export function llmCost(model, { inputTokens = 0, outputTokens = 0, thinkingToke
     thinking,
     total: input + output + thinking,
     rates: r,
+    cacheSaving,
+    cacheReason: cache.reason,
     longContext: isLongContext(model, inputTokens)
   }
 }
@@ -145,7 +177,8 @@ export function totalRequestsFor(inputs, timePeriods = []) {
 
 /**
  * The workload the calculator's inputs describe, per request plus the total
- * request count: { inputTokens, outputTokens, thinkingTokens, requests }.
+ * request count: { inputTokens, outputTokens, thinkingTokens, requests,
+ * repeatTokens, cacheRun }.
  * useCalculator budgets from it and the compare panel prices it on every model,
  * so the two can't disagree.
  */
@@ -156,6 +189,8 @@ export function llmLoad(inputs, cfg = {}) {
     inputTokens,
     outputTokens,
     thinkingTokens: thinkingTokensFor(cfg.thinking_levels, inputs.thinking_level, outputTokens, inputs.thinking_tokens),
-    requests: totalRequestsFor(inputs, cfg.time_periods)
+    requests: totalRequestsFor(inputs, cfg.time_periods),
+    repeatTokens: Math.round(inputTokens * Math.min(100, Math.max(0, Number(inputs.repeat_percent) || 0)) / 100),
+    cacheRun: Math.max(1, Math.floor(Number(inputs.cache_run) || 1))
   }
 }

@@ -399,6 +399,14 @@ calculator_config:
     #   long_context: { over, input, output } — requests with more than `over`
     #     input tokens bill at these rates for the WHOLE request (OpenAI's 272K
     #     rule, Haiku's 100K).  The calculator applies it.
+    #   cache: { read, write, min_tokens, opt_in } — what repeated input costs, as
+    #     fractions of the input rate: `read` for a repeat, `write` for the first
+    #     send.  min_tokens is the shortest repeat the provider caches; opt_in
+    #     means the caller has to ask for it.  Sourced 2026-12-22 from each
+    #     provider's pricing and caching pages.  Gemini 4's write is the rate from
+    #     2027-01-12 (no extra charge before then), because budgets outlast it.
+    #     Gemini 3.5 Flash-Lite has none: Google lists a storage charge for it and
+    #     no minimum, so there's no honest figure.
     #   checked — "YYYY-MM-DD", when this row was confirmed, if after prices_checked
     #   status — deprecated (selectable, shows `shutdown`), preview, limited
     #     (with disabled: true: shown grayed out, not selectable)
@@ -412,6 +420,7 @@ calculator_config:
         provider: "OpenAI"
         input_per_million: 8.00
         output_per_million: 40.00
+        cache: { read: 0.05, write: 1.25, min_tokens: 1024 }
         long_context: { over: 272000, input: 16.00, output: 60.00 }
         context_window: 1050000
         checked: "2026-12-16"
@@ -421,6 +430,7 @@ calculator_config:
         provider: "OpenAI"
         input_per_million: 2.00
         output_per_million: 10.00
+        cache: { read: 0.05, write: 1.25, min_tokens: 1024 }
         long_context: { over: 272000, input: 4.00, output: 15.00 }
         context_window: 1050000
         description: "Mid-price"
@@ -429,6 +439,7 @@ calculator_config:
         provider: "OpenAI"
         input_per_million: 1.00
         output_per_million: 5.00
+        cache: { read: 0.05, write: 1.25, min_tokens: 1024 }
         long_context: { over: 272000, input: 2.00, output: 7.50 }
         context_window: 1050000
         description: "Lower-cost"
@@ -437,6 +448,7 @@ calculator_config:
         provider: "OpenAI"
         input_per_million: 0.10
         output_per_million: 0.50
+        cache: { read: 0.10, write: 1.25, min_tokens: 1024 }
         long_context: { over: 272000, input: 0.20, output: 0.75 }
         context_window: 1050000
         description: "Cheapest OpenAI model"
@@ -447,6 +459,7 @@ calculator_config:
         provider: "OpenAI"
         input_per_million: 8.00
         output_per_million: 40.00
+        cache: { read: 0.05, write: 1.25, min_tokens: 1024 }
         long_context: { over: 272000, input: 16.00, output: 60.00 }
         checked: "2026-12-16"
         description: "GPT-6.3 Astra with OpenAI's clinical harness (web search over a dedicated index of medical sources). Responses API only. It doesn't change where PHI can go: see the PHI notice above"
@@ -457,6 +470,7 @@ calculator_config:
         provider: "OpenAI"
         input_per_million: 2.00
         output_per_million: 10.00
+        cache: { read: 0.05, write: 1.25, min_tokens: 1024 }
         long_context: { over: 272000, input: 4.00, output: 15.00 }
         checked: "2026-12-16"
         description: "GPT-6.2 Sol with OpenAI's clinical harness (web search over a dedicated index of medical sources). Responses API only. It doesn't change where PHI can go: see the PHI notice above"
@@ -469,6 +483,7 @@ calculator_config:
         provider: "Anthropic"
         input_per_million: 8.00
         output_per_million: 40.00
+        cache: { read: 0.025, write: 1.25, min_tokens: 512, opt_in: true }
         context_window: 1000000
         description: "Anthropic's most capable widely released model. No long-context surcharge"
         checked: "2026-12-22"
@@ -477,6 +492,7 @@ calculator_config:
         provider: "Anthropic"
         input_per_million: 4.00
         output_per_million: 20.00
+        cache: { read: 0.05, write: 1.25, min_tokens: 512, opt_in: true }
         context_window: 1000000
         description: "No long-context surcharge"
         checked: "2026-12-22"
@@ -485,6 +501,7 @@ calculator_config:
         provider: "Anthropic"
         input_per_million: 2.00
         output_per_million: 10.00
+        cache: { read: 0.05, write: 1.25, min_tokens: 512, opt_in: true }
         context_window: 1000000
         description: "Mid-price. No long-context surcharge"
         checked: "2026-12-22"
@@ -493,6 +510,7 @@ calculator_config:
         provider: "Anthropic"
         input_per_million: 0.10
         output_per_million: 0.50
+        cache: { read: 0.10, write: 1.25, min_tokens: 512, opt_in: true }
         long_context: { over: 100000, input: 0.50, output: 2.50 }
         context_window: 1000000
         description: "Cheapest Anthropic model"
@@ -504,6 +522,7 @@ calculator_config:
         provider: "Google"
         input_per_million: 4.00
         output_per_million: 20.00
+        cache: { read: 0.05, write: 1.25, min_tokens: 4096 }
         context_window: 1048576
         description: "Google's most capable. No free tier"
       - label: "Gemini 4 Neon"
@@ -511,6 +530,7 @@ calculator_config:
         provider: "Google"
         input_per_million: 3.00
         output_per_million: 15.00
+        cache: { read: 0.05, write: 1.25, min_tokens: 4096 }
         context_window: 1048576
         description: "No free tier"
       - label: "Gemini 4 Hydrogen"
@@ -518,6 +538,7 @@ calculator_config:
         provider: "Google"
         input_per_million: 1.50
         output_per_million: 7.50
+        cache: { read: 0.05, write: 1.25, min_tokens: 4096 }
         context_window: 1048576
         description: "Has a free tier, which may use your data to improve Google's products"
       - label: "Gemini 3.5 Flash-Lite"
@@ -533,15 +554,17 @@ calculator_config:
         provider: "DeepSeek"
         input_per_million: 1.32
         output_per_million: 3.96
+        cache: { read: 0.0333, write: 1 }
         context_window: 1000000
-        description: "Input price is for cache misses; cache hits cost about 3% of it"
+        description: "Input price is for text it hasn't just seen; repeats cost about 3% of it"
       - label: "DeepSeek V4.1-Flash"
         api_id: "deepseek-flash"
         provider: "DeepSeek"
         input_per_million: 0.30
         output_per_million: 1.20
+        cache: { read: 0.02, write: 1 }
         context_window: 1000000
-        description: "Input price is for cache misses; cache hits cost about 2% of it"
+        description: "Input price is for text it hasn't just seen; repeats cost about 2% of it"
 
     # Processing options per provider (see src/lib/llmPricing.js). Standard is
     # always offered, always the default, and always the budget figure; these
@@ -684,7 +707,7 @@ calculator_config:
       - "Code typically uses more tokens than prose"
       - "Input tokens are usually cheaper than output"
       - "Batch processing (about half price) suits work where nobody is waiting on the answer"
-      - "Prompt caching saves 50-90% on repeated content (e.g., system prompts, few-shot examples)"
+      - "Sending the same instructions or document each time? Repeats cost 90-98% less on most models: enter how much of your input repeats"
       - "A pilot run of 50-100 requests tells you your real token counts, thinking included: budget from that"
       - "DeepSeek charges half price off-peak; peak is 01:00–04:00 and 06:00–10:00 UTC, Mon–Fri"
       - "Institutionally contracted AI services may have negotiated rates: check the agreement"

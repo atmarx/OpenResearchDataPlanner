@@ -43,6 +43,8 @@ function setDefaults() {
   inputs.use_case = null
   inputs.input_tokens = 1000
   inputs.output_tokens = 500
+  inputs.repeat_percent = 0
+  inputs.cache_run = 10
   inputs.thinking_level = defaultThinkingLevel(config.value?.thinking_levels)
   inputs.thinking_tokens = 1000
   inputs.workload_mode = 'rate'
@@ -111,6 +113,18 @@ watch(processingOptions, (opts) => {
 // ------------------------------------------------------------- workload
 
 const load = computed(() => llmLoad(inputs, config.value || {}))
+// What caching does for the chosen model, in a sentence.
+const cacheNote = computed(() => {
+  const model = selectedModel.value
+  if (!model || !load.value.repeatTokens) return null
+  const { cacheSaving, cacheReason, input } = llmCost(model, load.value)
+  switch (cacheReason) {
+    case 'unsourced': return `We don't have a caching price we can source for ${model.label}, so the estimate charges full price for all of it.`
+    case 'short': return `Too short to cache: ${model.label} needs at least ${model.cache.min_tokens.toLocaleString()} repeated tokens, and this is ${load.value.repeatTokens.toLocaleString()}.  The estimate charges full price.`
+    case 'single': return 'Nothing is sent twice in a row, so caching saves nothing.  The estimate charges full price.'
+    default: return `Caching takes ${Math.round(100 * cacheSaving / (cacheSaving + input))}% off the input cost here, and the estimate counts it.${model.cache.opt_in ? `  ${model.provider} only caches when your code asks it to.` : ''}`
+  }
+})
 const safety = computed(() => globalSettings.value?.safety_multiplier || 1)
 
 // What the workload would cost with the chosen option, vs the Standard budget
@@ -355,6 +369,25 @@ const labelClass = 'block text-sm font-medium text-text-secondary mb-1'
           That's more input than {{ selectedModel.label }} accepts in one request
           ({{ selectedModel.context_window.toLocaleString() }} tokens).  Split the input, or pick a model with a larger window.
         </p>
+
+        <!-- Prompt caching -->
+        <div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label for="llm-repeat" :class="labelClass">Input that repeats (%)</label>
+              <input id="llm-repeat" v-model.number="inputs.repeat_percent" type="number" min="0" max="100" step="5" aria-describedby="llm-repeat-help" :class="inputClass" />
+            </div>
+            <div v-if="load.repeatTokens">
+              <label for="llm-cache-run" :class="labelClass">Requests in a row that share it</label>
+              <input id="llm-cache-run" v-model.number="inputs.cache_run" type="number" min="1" aria-describedby="llm-repeat-help" :class="inputClass" />
+            </div>
+          </div>
+          <p id="llm-repeat-help" class="mt-1 text-xs text-text-muted">
+            Do you send the same instructions, examples or document each time?  Providers charge far less for text they've just seen, as long as it comes first in the prompt.
+            <template v-if="load.repeatTokens">Some forget it after five quiet minutes, so only count requests sent close together.</template>
+          </p>
+          <p v-if="cacheNote" class="mt-1 text-xs text-text-secondary" aria-live="polite">{{ cacheNote }}</p>
+        </div>
 
         <!-- Thinking tokens -->
         <div v-if="config?.thinking_levels?.length">

@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import yaml from 'js-yaml'
 import {
+  cacheEffect,
   tiersForModel, ratesFor, llmCost, STANDARD_TIER, isLongContext, thinkingTokensFor,
   defaultThinkingLevel, totalRequestsFor, llmLoad, compareModels
 } from '../src/lib/llmPricing.js'
@@ -167,7 +168,7 @@ describe('workload', () => {
 
   it('llmLoad gathers tokens, thinking and requests from the inputs', () => {
     const load = llmLoad({ input_tokens: 1000, output_tokens: 500, thinking_level: 'light', workload_mode: 'job', total_requests: 20 }, cfg)
-    expect(load).toEqual({ inputTokens: 1000, outputTokens: 500, thinkingTokens: 500, requests: 20 })
+    expect(load).toEqual({ inputTokens: 1000, outputTokens: 500, thinkingTokens: 500, requests: 20, repeatTokens: 0, cacheRun: 1 })
   })
 
   it('no "Per request" period: it read as one day', () => {
@@ -259,5 +260,64 @@ describe('model list', () => {
     expect(new Set(labels).size).toBe(labels.length)
     const apiIds = cfg.models.map(m => m.api_id)
     expect(new Set(apiIds).size).toBe(apiIds.length)
+  })
+})
+
+describe('prompt caching', () => {
+  const m = { input_per_million: 4, output_per_million: 20, cache: { read: 0.05, write: 1.25, min_tokens: 512 } }
+  const load = { inputTokens: 10000, outputTokens: 0, requests: 100, repeatTokens: 8000, cacheRun: 10 }
+
+  it('one write, then reads: worked by hand', () => {
+    // per 10 requests the 8,000 cost 1.25 + 9 x 0.05 = 1.7 full sends, not 10
+    const c = llmCost(m, load)
+    const full = 100 * 10000 / 1e6 * 4
+    expect(c.cacheSaving).toBeCloseTo(100 * 8000 / 1e6 * 4 * (1 - 0.17), 9)
+    expect(c.input).toBeCloseTo(full - c.cacheSaving, 9)
+    expect(c.total).toBeCloseTo(c.input, 9)
+  })
+
+  it('nothing repeats unless someone says so: old estimates are unchanged', () => {
+    const inputs = { input_tokens: 1000, output_tokens: 500, workload_mode: 'job', total_requests: 50 }
+    expect(llmLoad(inputs, cfg)).toMatchObject({ repeatTokens: 0, cacheRun: 1 })
+    expect(llmCost(m, { ...load, repeatTokens: 0 }).cacheSaving).toBe(0)
+  })
+
+  it('full price when it is too short, sent once, or we have no source', () => {
+    const why = (model, over) => { const e = cacheEffect(model, { ...load, ...over }); expect(e.factor).toBe(1); return e.reason }
+    expect(why(m, { repeatTokens: 511 })).toBe('short')
+    expect(why(m, { cacheRun: 1 })).toBe('single')
+    expect(why(m, { requests: 1 })).toBe('single')
+    expect(why({ ...m, cache: undefined })).toBe('unsourced')
+    expect(why(m, { repeatTokens: 0 })).toBe('none')
+  })
+
+  it('a run can be no longer than the job', () => {
+    expect(cacheEffect(m, { ...load, requests: 2, cacheRun: 1000 }).factor).toBeCloseTo((1.25 + 0.05) / 2, 9)
+  })
+
+  it('follows Batch and the long-context rate', () => {
+    const lc = { ...m, long_context: { over: 5000, input: 8, output: 30 } }
+    expect(llmCost(lc, load).cacheSaving).toBeCloseTo(2 * llmCost(m, load).cacheSaving, 9)
+    expect(llmCost(m, load, { id: 'batch', multiplier: 0.5 }).total).toBeCloseTo(llmCost(m, load).total / 2, 9)
+  })
+
+  it('keeps the share between 0 and 100%', () => {
+    const at = p => llmLoad({ input_tokens: 1000, repeat_percent: p, cache_run: 5 }, cfg).repeatTokens
+    expect([at(-5), at(50), at(250), at('')]).toEqual([0, 500, 1000, 0])
+  })
+
+  it("the listed fractions give each provider's own cached price", () => {
+    const read = id => byId[id].input_per_million * byId[id].cache.read
+    for (const [id, price] of Object.entries({
+      'gpt-6.3-astra': 0.40, 'gpt-6.2-sol': 0.10, 'gpt-6.1-terra': 0.05, 'gpt-6-luna': 0.01,
+      'claude-fable-5-2': 0.20, 'claude-opus-5-6': 0.20, 'claude-sonnet-5-6': 0.10, 'claude-haiku-5-5': 0.01,
+      'gemini-4-carbon': 0.20, 'gemini-4-neon': 0.15, 'gemini-4-hydrogen': 0.075,
+      'deepseek-flash': 0.006, 'deepseek-v4-pro': 0.044
+    })) expect(read(id), id).toBeCloseTo(price, 3)
+    for (const x of cfg.models.filter(x => x.cache)) {
+      expect(x.cache.read, x.label).toBeGreaterThan(0)
+      expect(x.cache.read, x.label).toBeLessThan(1)
+      expect(x.cache.write, x.label).toBeGreaterThanOrEqual(1)
+    }
   })
 })

@@ -596,6 +596,12 @@ export function useCalculator(calculatorId) {
             value: `over ${model.long_context.over.toLocaleString()} input tokens, the whole request bills at ${money(standard.rates.input)} / ${money(standard.rates.output)} per M`
           })
         }
+        if (standard.cacheSaving > 0) {
+          rows.push({
+            label: `Input that repeats (${load.repeatTokens.toLocaleString()} tokens, ${load.cacheRun.toLocaleString()} requests in a row)`,
+            value: `caching saves ${money(standard.cacheSaving)}`
+          })
+        }
         rows.push(
           { label: 'Input cost', value: money(standard.input) },
           { label: 'Output cost', value: money(standard.output) }

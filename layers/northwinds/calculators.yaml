@@ -19,7 +19,7 @@ calculator_config:
       - Code typically uses more tokens than prose
       - Input tokens are usually cheaper than output
       - Batch processing (about half price) suits work where nobody is waiting on the answer
-      - Prompt caching saves 50-90% on repeated content (e.g., system prompts, few-shot examples)
+      - 'Sending the same instructions or document each time? Repeats cost 90-98% less on most models: enter how much of your input repeats'
       - A pilot run of 50-100 requests tells you your real token counts, thinking included; budget from that
       - DeepSeek charges half price off-peak; peak is 01:00–04:00 and 06:00–10:00 UTC, Mon–Fri
       - 'StratusQuo AI: check the institutional agreement for negotiated rates'
