@@ -2,7 +2,7 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: '0970990'
+base_commit: 334ff93
 reviewed_at: '2026-12-23'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
@@ -88,7 +88,7 @@ units:
   calculators.yaml#calculator_config.genomics: 3f48e8b1cda0
   calculators.yaml#calculator_config.genomics-pipelines: 35cb58d4a97d
   calculators.yaml#calculator_config.gpu-simulation: fc6aaed39ca5
-  calculators.yaml#calculator_config.llm-api-costs: b8cc869592ed
+  calculators.yaml#calculator_config.llm-api-costs: 4b010fb46b1b
   calculators.yaml#calculator_config.medical-imaging: 69077520ad0c
   calculators.yaml#calculator_config.microscopy: 92f1517afc31
   calculators.yaml#calculator_config.ml-inference: 07496a1cc71d
@@ -355,7 +355,7 @@ units:
   meta.yaml#starting_point.heading: 866a48d91cd3
   meta.yaml#starting_point.long: a6b1c2c45c8d
   meta.yaml#starting_point.short: 3fb6fc890003
-  meta.yaml#version: 118d12e201d7
+  meta.yaml#version: '045235712e56'
   navigation.yaml#navigation.groups[ai]: c906f1210e36
   navigation.yaml#navigation.groups[browse]: 49e1465dbcea
   navigation.yaml#navigation.groups[plan]: e4fa5c6d4392
