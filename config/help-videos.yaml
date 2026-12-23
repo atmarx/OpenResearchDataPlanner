@@ -23,6 +23,26 @@ settings:
     message: "Still stuck? We're here to help."
 
 # =============================================================================
+# WALKTHROUGHS - the /walkthroughs page
+# =============================================================================
+# The part of this file the app shows today.  Everything below it is a list of
+# videos we'd like to make.
+#
+# The base ships none: a video of the planner shows one school's planner.  List
+# yours in your layer.  Until one says `ready: true`, the page's menu entry and
+# its links stay hidden.
+#
+# Each video is three files at media_url, named by its slug: <slug>.mp4,
+# <slug>.vtt (captions, also shown as the transcript) and <slug>.jpg.
+# Field reference: docs/ADMIN-GUIDE/CUSTOMIZE.md#help-videosyaml
+
+walkthroughs:
+  title: "Walkthroughs"
+  intro: "Short videos of the planner in use.  Each one follows a task from start to finish, with captions and the narration as text."
+  media_url: "/media/walkthroughs/"      # a folder on this site, or an https:// address
+  videos: []
+
+# =============================================================================
 # CORE CONCEPTS - "What is...?" videos
 # =============================================================================
 

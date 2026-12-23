@@ -18,6 +18,7 @@ import { fileURLToPath } from 'url'
 import { resolveCalculatorTarget } from '../src/lib/calculatorTargets.js'
 import { BILLING_PERIODS } from '../src/lib/pricing.js'
 import { validateNavigation } from '../src/lib/navigation.js'
+import { validateWalkthroughs } from '../src/lib/walkthroughs.js'
 import { validateDraftNotice } from '../src/lib/draftNotice.js'
 import { staleGuides, staleGuidesMessage } from '../src/lib/guideReviews.js'
 import { selectLayer, createConfigReader, reviewMode, inCI } from './lib/layers.js'
@@ -358,6 +359,7 @@ export function validateConfig(config) {
 
   // Header navigation + the AI guidance catalog (shape, icons, counts, live
   // kinds).  Route existence is checked by tests/navigation.test.js.
+  errors.push(...validateWalkthroughs(config))
   const nav = validateNavigation(config)
   errors.push(...nav.errors)
   warnings.push(...nav.warnings)

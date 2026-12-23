@@ -9,11 +9,13 @@
 // src/components/layout/nav/icons.js, and tests/navigation.test.js holds the
 // two lists together.
 
+import { WALKTHROUGHS_ROUTE, readyVideos } from './walkthroughs.js'
+
 export const NAV_ICON_NAMES = [
   'alert-triangle', 'book', 'book-open', 'calculator', 'clock', 'compass',
   'cpu', 'database', 'file-check', 'file-text', 'flask-conical', 'gauge',
   'graduation-cap', 'grid', 'hard-drive', 'help-circle', 'lightbulb',
-  'message-square', 'microscope', 'package', 'scale', 'server', 'shield',
+  'message-square', 'microscope', 'package', 'play-circle', 'scale', 'server', 'shield',
   'shield-check', 'shield-question', 'sparkles', 'target', 'user-circle',
   'users', 'workflow', 'wrench'
 ]
@@ -25,7 +27,7 @@ export const GUIDE_COLORS = [
   'cyan', 'violet', 'teal', 'rose', 'yellow', 'emerald', 'sky', 'lime', 'fuchsia'
 ]
 
-export const COUNT_KEYS = ['services', 'categories', 'software', 'glossary', 'calculators', 'guides']
+export const COUNT_KEYS = ['services', 'categories', 'software', 'glossary', 'calculators', 'guides', 'walkthroughs']
 
 // How a count reads beside its entry: "14 calculators", never a bare "14".
 export const COUNT_NOUNS = {
@@ -34,7 +36,8 @@ export const COUNT_NOUNS = {
   software: ['title', 'titles'],
   glossary: ['term', 'terms'],
   calculators: ['calculator', 'calculators'],
-  guides: ['guide', 'guides']
+  guides: ['guide', 'guides'],
+  walkthroughs: ['video', 'videos']
 }
 
 export function countText(key, n) {
@@ -97,6 +100,7 @@ export function countFor(key, config) {
       return Object.values(config?.calculators?.enabled_calculators || {}).flat().length
     case 'guides':
       return catalogSections(config).reduce((n, s) => n + (s.guides?.length || 0), 0)
+    case 'walkthroughs': return readyVideos(config).length
     default: return null
   }
 }
@@ -107,17 +111,20 @@ export function countFor(key, config) {
  * Turn config into what the header draws.  AI content rides
  * meta.ai_disclosure.enabled, as the old AI Guide tab did: while it's off, the
  * AI catalog and any /ai entry drop out of the menus (/ai stays reachable by
- * URL).  A group left with nothing in it drops too.
+ * URL).  The walkthroughs entry drops out while no video is ready.  A group
+ * left with nothing in it drops too.
  */
 export function resolveNavigation(config) {
   const groups = config?.navigation?.groups || []
   const aiOn = !!config?.meta?.ai_disclosure?.enabled
+  const hasVideos = readyVideos(config).length > 0
   const isAi = (to) => typeof to === 'string' && (to === '/ai' || to.startsWith('/ai/'))
 
   return groups
     .map(g => {
       const items = (g.items || [])
         .filter(i => aiOn || !isAi(i.to))
+        .filter(i => i.to !== WALKTHROUGHS_ROUTE || hasVideos)
         .map(i => {
           const countValue = i.count ? countFor(i.count, config) : null
           return { ...i, countValue, countLabel: countValue ? countText(i.count, countValue) : null }

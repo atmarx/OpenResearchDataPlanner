@@ -93,7 +93,7 @@ config/
 ├── tier-workflow.yaml        # Compliance approval processes
 ├── retention.yaml            # Data retention schedules
 ├── software.yaml             # Licensed software catalog
-├── help-videos.yaml          # Help video catalog (not rendered yet)
+├── help-videos.yaml          # The /walkthroughs page, and a wish list of help videos
 ├── legal.yaml                # Terms, disclaimers, per-tier legal notices
 ├── explainers.yaml           # Plain-language explainers + just-in-time nudges
 ├── navigation.yaml           # Header menus: groups, entries, blurbs, lead cards
@@ -2390,7 +2390,39 @@ The base text names no prices: your layer supplies any numbers.
 
 ### help-videos.yaml
 
-Loaded into `config.json` but **not read by any component yet**. Editing it has no visible effect today.
+`walkthroughs` drives the **/walkthroughs** page: short narrated videos of your planner in use, with captions, and the narration as text you can click to jump around.  The rest of the file is a list of videos we'd like to make, and nothing reads it yet.
+
+The base lists no videos, because a video shows one school's planner.  List yours in your layer:
+
+```yaml
+# layers/<your-school>/help-videos.yaml
+walkthroughs:
+  videos:
+    - slug: first-plan                 # names the video's files
+      title: "Your first plan"
+      description: "The whole planner, start to finish."
+      for: "anyone planning a grant proposal for the first time"
+      duration: "5:26"                 # quoted, minutes:seconds
+      try_it: { to: "/", label: "Start a plan" }     # optional button to a page in the app
+      filmed_on: "1.2.1"               # optional: the version on screen
+      ready: true
+```
+
+A video shows once it says `ready: true`.  Until one does, the menu entry and the link in Get Help stay hidden, so you can list videos before you film them.
+
+**The files.**  Each video is `<slug>.mp4`, `<slug>.vtt` (captions, which are also the transcript) and `<slug>.jpg` (the still shown before it plays), at `walkthroughs.media_url`.  That's `/media/walkthroughs/` on your own site by default, so there's no video host involved.  The videos aren't part of the image or the repo.  Put them on the server and mount the folder:
+
+```yaml
+# your compose file, on the app service
+volumes:
+  - ./media:/srv/media:ro              # holds walkthroughs/first-plan.mp4, ...
+```
+
+In development, use `public/media/walkthroughs/` (git ignores it).  `media_url` can also be an `https://` address.  Another host has to allow your site to read the caption files (CORS), or the video plays without captions or a transcript.
+
+If you record with [IVaC](https://github.com/atmarx/OpenIVaC), `npm run publish:walkthroughs -- RENDERS_DIR OUT_DIR` makes all three files from each render and prints the durations.
+
+When a release changes what a video shows, film it again or set `ready: false`.  A walkthrough of last year's screens is worse than none.
 
 ### ai-guidance/ and clinical/
 

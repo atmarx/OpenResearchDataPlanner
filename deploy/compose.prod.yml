@@ -22,6 +22,10 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:3017:3000"
+    # Walkthrough videos: deploy/media/walkthroughs/ on this host.  Nothing in
+    # the pipeline writes it; see docs/ADMIN-GUIDE/CUSTOMIZE.md#help-videosyaml.
+    volumes:
+      - ./media:/srv/media:ro
     # Docker doesn't route a published port into a container whose only
     # network is `internal: true`, so the app also sits on `edge`, a plain
     # bridge, for the droplet's Caddy to reach.  feedback-api stays internal:

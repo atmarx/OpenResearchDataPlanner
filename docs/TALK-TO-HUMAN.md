@@ -59,6 +59,8 @@ The key insight: **Most "I need to talk to someone" requests are actually "I nee
 
 ## Video Help System
 
+> **Partly built:** the `walkthroughs` part of the file drives the `/walkthroughs` page.  The rest isn't.
+>
 > **Not built.** `config/help-videos.yaml` compiles into `config.help_videos`,
 > but no component reads it. Its real shape also differs from the sketch below:
 > top-level category lists (`concepts`, `calculators`, `wizard_steps`, `software`,

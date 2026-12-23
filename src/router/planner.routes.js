@@ -22,6 +22,7 @@ const TierQuestionnaire = () => import('@/views/TierQuestionnaire.vue')
 const Glossary = () => import('@/views/Glossary.vue')
 
 // About pages
+const Walkthroughs = () => import('@/views/Walkthroughs.vue')
 const AboutAIPage = () => import('@/views/AboutAIPage.vue')
 
 // Support Workbench (staff only)
@@ -62,7 +63,7 @@ export default [
         path: 'tier-check',
         name: 'tier-check',
         component: TierQuestionnaire,
-        // The lone cart-suppressing planner route (PlannerLayout reads hideCart).
+        // No slate footer here or on /walkthroughs (PlannerLayout reads hideCart).
         meta: { title: 'Check Your Tier', hideCart: true }
       },
       {
@@ -70,6 +71,12 @@ export default [
         name: 'glossary',
         component: Glossary,
         meta: { title: 'Glossary' }
+      },
+      {
+        path: 'walkthroughs',
+        name: 'walkthroughs',
+        component: Walkthroughs,
+        meta: { title: 'Walkthroughs', hideCart: true }
       },
       {
         path: 'about',

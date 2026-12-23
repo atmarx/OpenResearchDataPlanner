@@ -55,6 +55,14 @@
         respond 404
     }
 
+    # Walkthrough videos (help-videos.yaml).  They're mounted into the
+    # container, not baked into the image.  A missing one is a 404, never the
+    # SPA's index.html, so the player can say it didn't load.
+    handle /media/* {
+        header Cache-Control "no-cache"
+        file_server
+    }
+
     # SPA routing: try file, then index.html
     handle {
         header Cache-Control "no-cache"

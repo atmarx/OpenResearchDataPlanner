@@ -7,6 +7,10 @@ dist/
 # Generated config (built from YAML)
 public/config.json
 
+# Walkthrough videos (mounted at /media, never committed)
+/deploy/media/
+/public/media/
+
 # IDE
 .vscode/
 .idea/

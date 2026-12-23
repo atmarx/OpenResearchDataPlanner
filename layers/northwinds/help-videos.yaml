@@ -4,3 +4,51 @@ settings:
   base_url: https://vimeo.com/northwindsrc/
   fallback_contact:
     email: rc-help@northwinds.edu
+
+# The seven walkthroughs.  The scripts live in the IVaC repo (video_odp_0N_*),
+# and `npm run publish:walkthroughs` makes each one's files.  Set `ready: true`
+# once the files are on the server and the footage matches the current app.
+walkthroughs:
+  videos:
+    - slug: first-plan
+      title: "Your first plan"
+      description: "The whole planner, start to finish: pick a data tier, choose storage, and come away with a budget and draft DMP text."
+      for: "anyone planning a grant proposal for the first time"
+      try_it: { to: "/", label: "Start a plan" }
+      ready: false
+    - slug: tier-questionnaire
+      title: "Figuring out your data tier"
+      description: "Answer a few questions about your data and find out which security tier it belongs in, and why."
+      for: "anyone unsure how sensitive their data is"
+      try_it: { to: "/tier-check", label: "Check your tier" }
+      ready: false
+    - slug: estimate-your-needs
+      title: "Estimating what you need"
+      description: "Turn a microscopy study into a storage number, using a calculator and its presets."
+      for: "researchers who know their workflow but not how much space it takes"
+      try_it: { to: "/calculators", label: "Open the calculators" }
+      ready: false
+    - slug: your-budget-and-dmp
+      title: "Your budget and DMP"
+      description: "What the results mean, what to check, and what to take to your grants office."
+      for: "researchers ready to write the budget section"
+      try_it: { to: "/", label: "Go to your plan" }
+      ready: false
+    - slug: explore-services-software
+      title: "Exploring services and software"
+      description: "Browse what's on offer, compare it by data tier, and find licensed software, all before you start a plan."
+      for: "anyone who wants to look around first"
+      try_it: { to: "/services", label: "Browse services" }
+      ready: false
+    - slug: ai-guidance
+      title: "Using the AI guidance"
+      description: "Work through a guide on using AI in your research, and see what it asks you to think about."
+      for: "researchers and instructors deciding whether AI fits a task"
+      try_it: { to: "/ai", label: "Open AI guidance" }
+      ready: false
+    - slug: help-and-glossary
+      title: "When you're stuck"
+      description: "How to reach a person, look up a term, and see how AI was used to build the planner."
+      for: "anyone who needs a hand partway through"
+      try_it: { to: "/glossary", label: "Open the glossary" }
+      ready: false

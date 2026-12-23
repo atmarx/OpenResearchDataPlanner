@@ -45,7 +45,7 @@ config/                       # The base: generic defaults upstream ships (don't
 ├── tier-workflow.yaml        # Compliance approval processes
 ├── retention.yaml            # Data retention schedules
 ├── software.yaml             # Licensed software catalog
-├── help-videos.yaml          # Embedded help video configuration
+├── help-videos.yaml          # The /walkthroughs page
 ├── legal.yaml                # Terms, disclaimers, per-tier legal notices
 ├── explainers.yaml           # Concept explainers + just-in-time nudges
 ├── navigation.yaml           # Header menus

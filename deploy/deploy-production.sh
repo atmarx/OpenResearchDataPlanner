@@ -23,6 +23,10 @@ if [ ! -s .env ]; then
     printf 'FEEDBACK_API_KEY_ADMIN=%s\n' "$key" > .env
 fi
 
+# Bind-mounted by compose.prod.yml.  Made here so it belongs to `deploy`;
+# Docker would make it as root.
+mkdir -p media/walkthroughs
+
 export ORDP_TAG
 echo "deploying openresearchdataplanner @ $ORDP_TAG"
 docker compose -f compose.prod.yml pull </dev/null

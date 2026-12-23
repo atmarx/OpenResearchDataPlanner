@@ -5,7 +5,7 @@
 import {
   AlertTriangle, Book, BookOpen, Calculator, Clock, Compass, Cpu, Database,
   FileCheck, FileText, FlaskConical, Gauge, GraduationCap, Grid, HardDrive,
-  HelpCircle, Lightbulb, MessageSquare, Microscope, Package, Scale, Server,
+  HelpCircle, Lightbulb, MessageSquare, Microscope, Package, PlayCircle, Scale, Server,
   Shield, ShieldCheck, ShieldQuestion, Sparkles, Target, UserCircle, Users,
   Workflow, Wrench
 } from 'lucide-vue-next'
@@ -31,6 +31,7 @@ export const NAV_ICONS = {
   'message-square': MessageSquare,
   'microscope': Microscope,
   'package': Package,
+  'play-circle': PlayCircle,
   'scale': Scale,
   'server': Server,
   'shield': Shield,

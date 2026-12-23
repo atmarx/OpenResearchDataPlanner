@@ -7,6 +7,7 @@ import AnnotatedHtml from '@/components/acronyms/AnnotatedHtml.vue'
 import SavePlanPanel from '@/components/plans/SavePlanPanel.vue'
 import { contactHref, progressText } from '@/lib/helpContact'
 import { renderMarkdown } from '@/lib/markdown'
+import { WALKTHROUGHS_ROUTE, readyVideos } from '@/lib/walkthroughs'
 import {
   X,
   Mail,
@@ -19,6 +20,7 @@ import {
   Clock,
   MapPin,
   Video,
+  PlayCircle,
   AlertTriangle
 } from 'lucide-vue-next'
 
@@ -45,6 +47,7 @@ const contactOptions = computed(() => {
     .filter(o => o.saves || isDemo.value || o.href)
 })
 const showSave = ref(false)
+const hasWalkthroughs = computed(() => readyVideos(configStore.config).length > 0)
 const faqItems = computed(() => helpConfig.value?.faq || [])
 const officeHours = computed(() => helpConfig.value?.office_hours)
 const urgentContact = computed(() => helpConfig.value?.urgent)
@@ -150,6 +153,16 @@ function handleClose() {
             <p class="font-medium mb-1">{{ contextualHelp.title }}</p>
             <p>{{ contextualHelp.message }}</p>
           </div>
+
+          <router-link
+            v-if="hasWalkthroughs"
+            :to="WALKTHROUGHS_ROUTE"
+            class="flex items-center gap-3 rounded-lg border border-border px-4 py-3 text-sm font-medium text-text hover:bg-surface-alt"
+            @click="handleClose"
+          >
+            <PlayCircle class="h-5 w-5 flex-shrink-0 text-primary" aria-hidden="true" />
+            Watch a walkthrough
+          </router-link>
 
           <!-- Contact options -->
           <div v-if="contactOptions.length">

@@ -6,6 +6,8 @@ services:
     restart: unless-stopped
     expose:
       - "3000"
+    volumes:
+      - ./media:/srv/media:ro   # walkthrough videos (untracked)
     networks:
       - gateway
       - internal

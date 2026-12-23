@@ -25,7 +25,7 @@
 #   icon        optional
 #   count       optional live count from your own config, shown beside the
 #               label: services, categories, software, glossary, calculators,
-#               guides
+#               guides, walkthroughs
 #   live        optional: makes this entry the menu's lead card, with its
 #               live state and the menu's one clear call to action.
 #                 plan    — start the planner, or continue it ("Step 5 of 8")
@@ -55,6 +55,12 @@ navigation:
           blurb: "Turn what you know about your project into storage and compute numbers."
           icon: calculator
           count: calculators
+        # Shows once a video in help-videos.yaml is ready.
+        - to: /walkthroughs
+          label: "Walkthroughs"
+          blurb: "Watch someone do it first.  Short videos, with captions."
+          icon: play-circle
+          count: walkthroughs
 
     - id: ai
       label: "AI in Research"
