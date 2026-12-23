@@ -2,8 +2,8 @@
 # reviewed.  Written by `npm run review:upstream -- --accept`; the hashes
 # are content fingerprints, so don't edit them by hand.  See
 # docs/ADMIN-GUIDE/LAYERS.md.
-base_commit: 9c2103e
-reviewed_at: '2026-12-22'
+base_commit: f91faa1
+reviewed_at: '2026-12-23'
 units:
   acronyms.yaml#acronyms[ACCESS]: dcf8d7074568
   acronyms.yaml#acronyms[archive]: d96017aeff93
@@ -197,7 +197,7 @@ units:
   explainers.yaml#explainers.keeping-storage-costs-down: c02b184b55fb
   explainers.yaml#explainers.overhead-and-direct-costs: 8539fda78ebd
   explainers.yaml#explainers.paying-less-to-wait: 3fdd55043b2d
-  export-templates/slate-export.md.hbs: 085eb410f31e
+  export-templates/slate-export.md.hbs: e3a1a09a1780
   help-videos.yaml#calculators[compute-calculator-intro]: 52f0fdcaf49c
   help-videos.yaml#calculators[compute-genomics]: 2f8a75dc6bf5
   help-videos.yaml#calculators[compute-simulation]: 2124143dc981
