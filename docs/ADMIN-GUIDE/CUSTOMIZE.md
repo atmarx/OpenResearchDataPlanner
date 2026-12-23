@@ -775,11 +775,11 @@ bundles:
     # when the researcher clicks "Apply Bundle"
     services:
       - service: hpc-compute
-        default_estimate: 50000
+        default_estimate: 5000
       - service: hpc-storage
-        default_estimate: 100
-      - service: globus-transfer
         default_estimate: 20
+      - service: globus-transfer
+        default_estimate: 2
 
   - slug: ml-training
     name: "ML/AI Model Training"
@@ -793,7 +793,7 @@ bundles:
       - service: hpc-gpu
         default_estimate: 500
       - service: hpc-storage
-        default_estimate: 50
+        default_estimate: 10
 
   - slug: clinical-research
     name: "Clinical Research (HIPAA)"

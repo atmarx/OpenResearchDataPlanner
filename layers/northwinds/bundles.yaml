@@ -2,29 +2,31 @@ bundles:
   - slug: genomics-pipeline
     name: "Genomics Pipeline"
     description: |
-      Standard setup for genomics and bioinformatics workflows:
-      HPC compute for alignment/analysis, high-capacity storage
-      for sequence data, and Fauxbus for data transfer from cores.
+      Sequencing data in, variants out: HPC compute for alignment and
+      calling, persistent storage beside it, and Fauxbus to bring runs in
+      from the core.  Sized for about ten whole genomes a month.
     icon: "dna"
     recommended_tiers:
       - low
       - medium
     services:
+      # Per genome (30x): 500 SU and 150 GB, the figures in config/calculators.yaml
       - service: hpc-compute
-        default_estimate: 50000
-        note: "Typical for WGS pipeline: ~5000 SU per sample"
+        default_estimate: 5000
+        note: "Ten 30x genomes a month, aligned and called"
       - service: hpc-storage
-        default_estimate: 100
-        note: "~1TB raw data per WGS sample; plan for intermediates"
-      - service: fauxbus-transfer
         default_estimate: 20
-        note: "Transfer sequencing data from core facilities"
+        note: "Room for about 130 genomes with their BAMs"
+      - service: fauxbus-transfer
+        default_estimate: 2
+        note: "Ten genomes a month in from the sequencing core"
 
   - slug: ml-training
     name: "ML/AI Model Training (On-Prem)"
     description: |
-      On-premises GPU compute with high-speed storage for training
-      machine learning models. A100s for production ML, K8s cluster for the largest models.
+      A100 GPUs on the campus cluster with storage beside them for training
+      data and checkpoints.  No application needed.  If your models outgrow
+      A100s, look at Advanced AI/ML.
     icon: "brain"
     recommended_tiers:
       - low
@@ -32,19 +34,17 @@ bundles:
     services:
       - service: hpc-gpu
         default_estimate: 500
-        note: "A100 GPUs - strong for both simulation and ML training"
+        note: "One A100 busy about two-thirds of the month"
       - service: hpc-storage
-        default_estimate: 50
-        note: "Model checkpoints and training data"
-      - service: k8s-cluster
-        default_estimate: 1
-        note: "For heavy ML: H200/GH200/A100 GPUs (beta, requires approval)"
+        default_estimate: 10
+        note: "Training data and the checkpoints worth keeping"
 
   - slug: ml-training-cloud
     name: "ML/AI Model Training (Cloud)"
     description: |
-      Cloud-based GPU compute for ML training with flexible scaling.
-      Ideal for burst workloads or access to latest GPU architectures.
+      Rented GPU nodes for training in bursts, or for data that can't go on
+      the campus cluster.  The starting budget buys about 135 hours a month
+      on an 8-GPU node, so shut it down between runs.
     icon: "cloud"
     recommended_tiers:
       - low
@@ -53,16 +53,17 @@ bundles:
     services:
       - service: stratusquo-compute-large
         default_estimate: 3000
-        note: "GPU nodes for training; ~$3-30/hr per GPU"
+        note: "8-GPU node at ~$22/hr, about 135 hours a month"
       - service: stratusquo-storage-hot
         default_estimate: 10
-        note: "Training data and model artifacts"
+        note: "Training data and model artifacts, next to the GPUs"
 
   - slug: llm-application
     name: "LLM/Chatbot Application"
     description: |
-      Build a chatbot, RAG system, or other LLM-powered application
-      using StratusQuo AI (Thought Bubble) with document storage.
+      Everything a chatbot or RAG app needs to run: models from StratusQuo AI
+      (Thought Bubble), hosting with a managed PostgreSQL database that can
+      hold the search index, and object storage for the source documents.
     icon: "message-square"
     recommended_tiers:
       - low
@@ -71,45 +72,53 @@ bundles:
       - service: stratusquo-ai
         default_estimate: 10
         note: "Varies heavily with user volume and context size"
-      - service: nwfiles
-        default_estimate: 1
-        note: "Document corpus and vector indices"
+      - service: web-hosting
+        default_estimate: 200
+        note: "App container plus PostgreSQL, vectors included"
+      - service: stratusquo-storage-hot
+        default_estimate: 0.5
+        note: "Source documents"
 
   - slug: clinical-data
     name: "Clinical/IRB Data Analysis"
     description: |
-      Secure cloud compute and storage for human subjects research
-      data under IRB protocol. Uses compliant cloud infrastructure.
+      Identifiable human subjects data, kept on campus from start to finish.
+      A secure desktop for the study team, a dedicated Jupyter environment
+      for analysis in Python or R, and restricted file storage both can reach.
     icon: "shield"
     recommended_tiers:
       - high
     services:
-      - service: stratusquo-compute-medium
-        default_estimate: 1000
-        note: "StratusQuo compute configured for HIPAA-regulated data"
-      - service: stratusquo-storage-hot
-        default_estimate: 10
-        note: "PHI storage with encryption and audit logging"
       - service: research-vdi-gold
         default_estimate: 1
-        note: "Secure desktop for data analysis"
+        note: "Secure desktop; regulated desktops never spill over to the cloud"
+      - service: jupyterhub-dedicated
+        default_estimate: 1
+        note: "Isolated notebooks, approved for PHI"
+      - service: nwfiles
+        default_estimate: 5
+        note: "Isolated project folder with access logging and a yearly access review"
 
   - slug: collaborative-project
     name: "Collaborative Research Project"
     description: |
-      Simple setup for multi-institution collaboration with
-      shared file storage and Fauxbus for external data sharing.
+      Working with people at other institutions.  NorthStar holds the shared
+      data where partners can reach it through Fauxbus, and ownCloud shares
+      the documents by link.
     icon: "users"
     recommended_tiers:
       - low
       - medium
     services:
-      - service: nwfiles
+      - service: northstar
         default_estimate: 5
-        note: "Shared project files accessible across campus"
+        note: "Shared datasets, reachable from outside through Fauxbus"
       - service: fauxbus-transfer
-        default_estimate: 10
-        note: "Share data with external collaborators"
+        default_estimate: 5
+        note: "Free; tracks how much you expect to move"
+      - service: owncloud
+        default_estimate: 0.5
+        note: "Drafts, protocols and spreadsheets; the first 1 TB is included"
 
   - slug: storage-only
     name: "Storage Only (Campus)"
@@ -129,28 +138,33 @@ bundles:
   - slug: simulation-hpc
     name: "Simulation & FEA"
     description: |
-      GPU-accelerated computing for finite element analysis, CFD,
-      molecular dynamics, and similar compute-intensive simulations.
+      Finite element analysis, CFD, molecular dynamics and similar work.
+      Many of these codes run across CPU cores and some run best on GPUs, so
+      this starts with both.  Drop the one your code doesn't use.
     icon: "activity"
     recommended_tiers:
       - low
       - medium
     services:
+      - service: hpc-compute
+        default_estimate: 10000
+        note: "Multi-node CPU jobs over InfiniBand"
       - service: hpc-gpu
-        default_estimate: 500
-        note: "A100 GPUs for simulation and ML workloads"
+        default_estimate: 200
+        note: "GPU-accelerated solvers and molecular dynamics"
       - service: hpc-storage
-        default_estimate: 50
-        note: "Storage for simulation inputs and results"
+        default_estimate: 20
+        note: "Inputs and the results worth keeping"
       - service: rc-consultation
         default_estimate: 1
-        note: "Free initial consultation for workflow setup"
+        note: "The first hour is free"
 
   - slug: web-application
     name: "Research Web Application"
     description: |
-      Deploy and host research web applications, APIs, and databases
-      on managed StratusQuo infrastructure with GitLab CI/CD pipelines.
+      Host a research web application, API or database on managed StratusQuo
+      infrastructure, deployed from the campus GitLab.  Pipeline setup help
+      is included with the hosting.
     icon: "globe"
     recommended_tiers:
       - low
@@ -159,12 +173,9 @@ bundles:
       - service: web-hosting
         default_estimate: 150
         note: "Containers + PostgreSQL baseline"
-      - service: nwfiles
-        default_estimate: 1
-        note: "Optional file storage for uploads/assets"
-      - service: rc-consultation
-        default_estimate: 2
-        note: "Pipeline setup and architecture review"
+      - service: stratusquo-storage-hot
+        default_estimate: 0.5
+        note: "Uploads and assets, where the app can reach them"
 
   - slug: data-transfer
     name: "Large Data Transfer & Collaboration"
@@ -243,8 +254,9 @@ bundles:
   - slug: cloud-analysis
     name: "Cloud Data Analysis"
     description: |
-      Cloud-based compute and storage for flexible data analysis.
-      Scale up or down based on your needs with pass-through pricing.
+      A cloud machine and storage for flexible data analysis, billed at cost.
+      Scale up or down as you need.  Keeping the data after the grant is
+      budgeted separately, on the Estimate step.
     icon: "bar-chart-2"
     recommended_tiers:
       - low
@@ -253,20 +265,19 @@ bundles:
     services:
       - service: stratusquo-compute-medium
         default_estimate: 300
-        note: "Medium VM for analysis workloads"
+        note: "One medium VM, always on"
       - service: stratusquo-storage-hot
         default_estimate: 5
         note: "Active dataset storage"
-      - service: stratusquo-storage-archive
-        default_estimate: 20
-        note: "Long-term retention for completed analysis"
 
   - slug: access-national-hpc
     name: "ACCESS National HPC"
     description: |
-      Free NSF-funded access to national supercomputing resources through
-      the ACCESS program. Merit-based allocations for research computing
-      at scales from exploratory to massive.
+      Free, NSF-funded time on national supercomputers.  Start with an Explore
+      allocation: it needs only an abstract and a CV, and it's how you find
+      out how much you really use.  A project sits at one level and moves up
+      when it outgrows it, so swap in Discover or Accelerate if you already
+      know you need more.
     icon: "globe"
     recommended_tiers:
       - low
@@ -274,13 +285,7 @@ bundles:
     services:
       - service: access-explore
         default_estimate: 100000
-        note: "Entry level: up to 400K credits, minimal paperwork"
-      - service: access-discover
-        default_estimate: 500000
-        note: "Moderate scale: up to 1.5M credits, one-page description"
-      - service: access-accelerate
-        default_estimate: 1500000
-        note: "Mid-scale: up to 3M credits, panel review required"
+        note: "Up to 400K credits for the project"
 
   - slug: large-scale-simulation
     name: "Large-Scale Simulation (ACCESS)"
