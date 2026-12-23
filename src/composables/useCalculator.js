@@ -3,7 +3,7 @@ import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
 import { useSlateStore } from '@/stores/slateStore'
 import { resolveCalculatorTarget, monthlyQuantity, needsUsagePeriod } from '@/lib/calculatorTargets'
-import { llmCost, llmLoad, tiersForModel } from '@/lib/llmPricing'
+import { configForRoute, llmCost, llmLoad, tiersForModel } from '@/lib/llmPricing'
 
 /**
  * Simple debounce function
@@ -555,7 +555,9 @@ export function useCalculator(calculatorId) {
 
     switch (calculatorId) {
       case 'llm-api-costs': {
-        const model = cfg.models?.find(m => m.label === inputs.model)
+        // Priced as sold where the school buys it (direct, Azure, ...)
+        const sold = configForRoute(cfg, inputs.buy_through)
+        const model = sold.models.find(m => m.label === inputs.model)
 
         if (!model) {
           error.value = 'Please select an LLM model'
@@ -575,6 +577,7 @@ export function useCalculator(calculatorId) {
 
         const rows = [
           { label: 'Model', value: `${model.label} (${model.provider})` },
+          ...(cfg.buy_through?.length > 1 ? [{ label: 'Bought through', value: sold.route.label }] : []),
           { label: 'Input tokens/request', value: load.inputTokens.toLocaleString() },
           { label: 'Output tokens/request', value: load.outputTokens.toLocaleString() }
         ]
@@ -609,7 +612,7 @@ export function useCalculator(calculatorId) {
         if (load.thinkingTokens) rows.push({ label: 'Thinking cost', value: money(standard.thinking) })
         breakdown.value = rows
 
-        const option = tiersForModel(model, cfg.processing_tiers)
+        const option = tiersForModel(model, sold.processing_tiers)
           .find(t => t.id === inputs.processing_tier && t.id !== 'standard')
         if (option) {
           const alt = llmCost(model, load, option)

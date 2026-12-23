@@ -254,6 +254,26 @@ export function validateConfig(config) {
     }
   }
 
+  // 1d. Validate where LLM models are bought (calculators.yaml buy_through)
+  const llm = config.calculator_config?.['llm-api-costs']
+  if (llm?.buy_through != null) {
+    const apiIds = new Set((llm.models || []).map(m => m.api_id))
+    const seen = new Set()
+    for (const route of Array.isArray(llm.buy_through) ? llm.buy_through : [{}]) {
+      const at = `calculators.yaml: buy_through "${route.id || '?'}"`
+      if (!route.id || !route.label) errors.push(`${at} needs an id and a label`)
+      if (seen.has(route.id)) errors.push(`${at} is listed twice`)
+      seen.add(route.id)
+      if (route.multiplier != null && !(Number(route.multiplier) > 0)) errors.push(`${at}: multiplier must be a number above 0`)
+      const named = Object.keys(route.models || {})
+      for (const id of named) {
+        if (!apiIds.has(id)) errors.push(`${at} names a model that isn't in the list: "${id}"`)
+      }
+      if (route.models && !named.length) errors.push(`${at} sells no models; leave "models" out if it sells them all`)
+    }
+    if ((llm.buy_through || []).filter?.(r => r.default).length > 1) errors.push('calculators.yaml: only one buy_through route can be the default')
+  }
+
   // 2. Validate mappings reference valid services and tiers
   for (const mapping of config.mappings || []) {
     if (!serviceSlugs.has(mapping.service)) {

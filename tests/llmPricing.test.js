@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import yaml from 'js-yaml'
 import {
-  cacheEffect,
+  cacheEffect, configForRoute, defaultRoute,
   tiersForModel, ratesFor, llmCost, STANDARD_TIER, isLongContext, thinkingTokensFor,
   defaultThinkingLevel, totalRequestsFor, llmLoad, compareModels
 } from '../src/lib/llmPricing.js'
@@ -204,7 +204,7 @@ describe('model list', () => {
     ]) {
       expect(byId[gone], gone).toBeUndefined()
     }
-    expect(cfg.models.length).toBeLessThanOrEqual(20)
+    expect(cfg.models.length).toBeLessThanOrEqual(24)
   })
 
   it('every model has an api_id and a provider that has options or is fine with Standard', () => {
@@ -319,5 +319,76 @@ describe('prompt caching', () => {
       expect(x.cache.read, x.label).toBeLessThan(1)
       expect(x.cache.write, x.label).toBeGreaterThanOrEqual(1)
     }
+  })
+})
+
+describe('where you buy it', () => {
+  const on = (id) => configForRoute(cfg, id)
+  const model = (route, id) => on(route).models.find(m => m.api_id === id)
+
+  it('direct is the default and is exactly the price list', () => {
+    expect(defaultRoute(cfg).id).toBe('direct')
+    expect(on('direct').models).toEqual(cfg.models.filter(m => !m.route_only))
+    expect(on('direct').processing_tiers).toBe(cfg.processing_tiers)
+    // an estimate saved before routes existed, or a route a school removed
+    expect(on(undefined).route.id).toBe('direct')
+    expect(on('gone').route.id).toBe('direct')
+    expect(configForRoute({ models: cfg.models }, 'azure').models).toEqual(on('direct').models)
+  })
+
+  it('a school can start everyone on its own contract', () => {
+    const theirs = { ...cfg, buy_through: cfg.buy_through.map(r => r.id === 'azure-us' ? { ...r, default: true } : r) }
+    expect(configForRoute(theirs, undefined).route.id).toBe('azure-us')
+  })
+
+  it("Azure matches Microsoft's meters (Retail Prices API, 2026-12-23)", () => {
+    const meters = {
+      azure: { 'gpt-6.3-astra': [8, 40], 'gpt-6.2-sol': [2, 10], 'gpt-6.1-terra': [1, 5], 'gpt-6-luna': [0.1, 0.5], 'deepseek-v4-pro': [1.74, 3.48], 'deepseek-flash': [0.3, 1.2], 'grok-4.7': [2, 6], 'kimi-k3.1-pro': [2.3, 11.5], 'mistral-large-4': [0.7, 2.1], 'command-a-plus': [0.8, 3.2], 'mai-thinking-1': [2, 8] },
+      'azure-us': { 'gpt-6.3-astra': [8.8, 44], 'gpt-6.2-sol': [2.2, 11], 'gpt-6.1-terra': [1.1, 5.5], 'gpt-6-luna': [0.11, 0.55], 'deepseek-v4-pro': [1.91, 3.83], 'grok-4.7': [2.2, 6.6], 'mistral-large-4': [0.77, 2.31] }
+    }
+    for (const [route, rows] of Object.entries(meters)) {
+      for (const [id, [input, output]] of Object.entries(rows)) {
+        expect(model(route, id).input_per_million, `${route} ${id}`).toBeCloseTo(input, 2)
+        expect(model(route, id).output_per_million, `${route} ${id}`).toBeCloseTo(output, 2)
+      }
+    }
+    expect(model('azure-us', 'gpt-6.3-astra').long_context).toEqual({ over: 272000, input: 17.6, output: 66 })
+    expect(model('azure', 'deepseek-v4-pro').cache.read * 1.74).toBeCloseTo(0.145, 3)
+  })
+
+  it('Claude kept in the US is 10% more, and only the two models that run inside Azure', () => {
+    const claude = on('azure-us').models.filter(m => m.provider === 'Anthropic').map(m => m.api_id)
+    expect(claude).toEqual(['claude-sonnet-5-6', 'claude-haiku-5-5'])
+    expect(model('azure-us', 'claude-haiku-5-5').long_context).toEqual({ over: 100000, input: 0.55, output: 2.75 })
+    for (const id of ['claude-opus-5-6', 'claude-fable-5-2']) expect(model('azure', id).route_note).toMatch(/leaves Azure/)
+  })
+
+  it("no Gemini or Healthcare models on Azure, and none of the providers' own discounts", () => {
+    for (const route of ['azure', 'azure-us']) {
+      const { models, processing_tiers } = on(route)
+      expect(models.filter(m => m.provider === 'Google' || /healthcare/.test(m.api_id))).toEqual([])
+      for (const m of models) {
+        const offered = tiersForModel(m, processing_tiers).map(t => t.id)
+        const flex = route === 'azure' && ['gpt-6.2-sol', 'gpt-6-luna'].includes(m.api_id)
+        expect(offered, `${route} ${m.api_id}`).toEqual(flex ? ['standard', 'flex'] : ['standard'])
+      }
+    }
+  })
+
+  it('never changes the config it was given', () => {
+    const before = JSON.stringify(cfg)
+    for (const r of cfg.buy_through) on(r.id)
+    expect(JSON.stringify(cfg)).toBe(before)
+  })
+
+  it('a route_only model is sold somewhere, and never direct', () => {
+    for (const m of cfg.models.filter(m => m.route_only)) {
+      expect(cfg.buy_through.some(r => r.models?.[m.api_id]), m.label).toBe(true)
+      expect(model('direct', m.api_id), m.label).toBeUndefined()
+    }
+  })
+
+  it('every model a route names is in the list', () => {
+    for (const r of cfg.buy_through) for (const id of Object.keys(r.models || {})) expect(byId[id], `${r.id} ${id}`).toBeTruthy()
   })
 })

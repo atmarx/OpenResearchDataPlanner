@@ -32,6 +32,7 @@ const norm = (s) => s.toLowerCase().replace(/claude|gemini/g, '').replace(/[^a-z
 
 const cfgPath = path.resolve(HERE, '..', 'config', 'calculators.yaml')
 const models = yaml.load(fs.readFileSync(cfgPath, 'utf8')).calculator_config['llm-api-costs'].models
+  .filter((m) => !m.route_only) // Azure's prices: cloud-price-check.mjs has those
 
 const args = process.argv.slice(2)
 const flag = (name) => { const i = args.indexOf(name); return i < 0 ? null : args.splice(i, 2)[1] }

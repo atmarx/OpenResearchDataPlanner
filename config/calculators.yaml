@@ -384,7 +384,7 @@ calculator_config:
     # calculator shows both, so keep them true.  On the 1st of each month,
     # `node scripts/llm-price-check.mjs` lists what moved; confirm each change
     # on the provider's page before it goes here, then move the date.
-    # Azure Global Standard = OpenAI direct; Data Zone +10% (+20% GPT-6.x in EU).
+    # Buying through Azure instead: see `buy_through` below.
     # No academic discount on per-token pricing; check institutional agreements.
     #
     # The list is current models only: the newest of each line a provider
@@ -412,9 +412,10 @@ calculator_config:
     #     (with disabled: true: shown grayed out, not selectable)
     #   price_note — a price that is about to change or isn't settled
     #   standard_only — offer no processing options (none are sourced for it)
+    #   route_only — sold only where a buy_through route names it, never direct
     prices_checked: "2026-12-04"
     models:
-      # OpenAI (also via Azure AI Foundry; Global Standard bills the same rates)
+      # OpenAI
       - label: "GPT-6.3 Astra"
         api_id: "gpt-6.3-astra"
         provider: "OpenAI"
@@ -566,6 +567,54 @@ calculator_config:
         context_window: 1000000
         description: "Input price is for text it hasn't just seen; repeats cost about 2% of it"
 
+      # Sold and hosted by Microsoft on Azure, at Azure's prices (Retail Prices
+      # API).  route_only: listed only under a route that names it.  No `cache`:
+      # Azure lists a cached price but not the shortest repeat it caches.
+      - label: "Grok 4.7"
+        api_id: "grok-4.7"
+        provider: "xAI"
+        input_per_million: 2.00
+        output_per_million: 6.00
+        long_context: { over: 200000, input: 4.00, output: 12.00 }
+        context_window: 500000
+        route_only: true
+        checked: "2026-12-23"
+        description: "xAI's current model"
+      - label: "Kimi K3.1 Pro"
+        api_id: "kimi-k3.1-pro"
+        provider: "Moonshot AI"
+        input_per_million: 2.30
+        output_per_million: 11.50
+        context_window: 1000000
+        route_only: true
+        checked: "2026-12-23"
+        description: "Moonshot AI's current model"
+      - label: "Mistral Large 4"
+        api_id: "mistral-large-4"
+        provider: "Mistral"
+        input_per_million: 0.70
+        output_per_million: 2.10
+        route_only: true
+        checked: "2026-12-23"
+        description: "Mistral's current large model. Preview on Azure"
+      - label: "Command A+"
+        api_id: "command-a-plus"
+        provider: "Cohere"
+        input_per_million: 0.80
+        output_per_million: 3.20
+        context_window: 128000
+        route_only: true
+        checked: "2026-12-23"
+        description: "Cohere's current model. Preview on Azure"
+      - label: "MAI-Thinking-1"
+        api_id: "mai-thinking-1"
+        provider: "Microsoft"
+        input_per_million: 2.00
+        output_per_million: 8.00
+        route_only: true
+        checked: "2026-12-23"
+        description: "Microsoft's own reasoning model. Preview"
+
     # Processing options per provider (see src/lib/llmPricing.js). Standard is
     # always offered, always the default, and always the budget figure; these
     # show what the same workload would cost another way. A provider only
@@ -629,6 +678,95 @@ calculator_config:
           multiplier: 0.5
           waits: true
           note: "Half price outside peak hours (peak: 01:00–04:00 and 06:00–10:00 UTC, Mon–Fri)"
+
+    # Where the school buys the model.  The list above is each provider's own
+    # price; a route says which of those models it sells and what changes.  The
+    # estimate is budgeted at the chosen route's price (src/lib/llmPricing.js,
+    # configForRoute).  The first route is the one a researcher starts on, unless
+    # another says `default: true`: a school that buys everything through one
+    # contract sets that in its layer, and `_remove`s the routes it doesn't have.
+    #   models — api_id: what differs there ({} = same as above).  A model that
+    #     isn't named isn't sold that way.  Leave `models` out for "all of them".
+    #     `note` is shown under the model.
+    #   multiplier — scales every price on the route
+    #   processing_tiers — the route's own options.  Leave out for the providers'
+    #     options above; {} for Standard only.
+    #   checked — when this route's prices were confirmed
+    #
+    # Azure, sourced 2026-12-23: OpenAI and DeepSeek prices from Microsoft's
+    # Retail Prices API (serviceName 'Foundry Models'; "Gl" meters are Global
+    # Standard, "DZ" Data Zone Standard), which scripts/cloud-price-check.mjs
+    # re-reads; where each is sold and has Flex from learn.microsoft.com
+    # (models-sold-directly-by-azure-region-availability).  Claude from
+    # platform.claude.com (claude-in-microsoft-foundry; pricing, "data
+    # residency": 1.1x for US Data Zone) and learn.microsoft.com
+    # (claude-models-hosting-comparison).  GPT-6 has no Batch on Azure, Claude
+    # has none there either, and neither the Healthcare configurations nor
+    # Gemini are sold there.  Azure's catalog is far longer than this: these are
+    # each maker's current text model that Microsoft hosts itself.
+    buy_through:
+      - id: direct
+        label: "Straight from the provider"
+        note: "An account with OpenAI, Anthropic, Google or DeepSeek, billed by them."
+      - id: azure
+        label: "Microsoft Azure"
+        note: "Billed on your Azure subscription, at the same price per token as buying direct for most models. Requests may be processed in any Azure region in the world."
+        checked: "2026-12-23"
+        models:
+          "gpt-6.3-astra": {}
+          "gpt-6.2-sol": {}
+          "gpt-6.1-terra": {}
+          "gpt-6-luna": {}
+          "claude-fable-5-2":
+            note: "Preview on Azure. It's billed through Azure but runs on Anthropic's own servers, so your data leaves Azure."
+          "claude-opus-5-6":
+            note: "Billed through Azure, but it runs on Anthropic's own servers, so your data leaves Azure."
+          "claude-sonnet-5-6":
+            note: "Runs inside Azure if you pick the Azure-hosted version, which is the default. Anthropic is still the one processing your data."
+          "claude-haiku-5-5":
+            note: "Runs inside Azure if you pick the Azure-hosted version, which is the default. Anthropic is still the one processing your data."
+          "deepseek-v4-pro":
+            input_per_million: 1.74
+            output_per_million: 3.48
+            cache: { read: 0.0833 }
+            note: "Microsoft runs this copy on its own servers, not DeepSeek's. No off-peak price."
+          "deepseek-flash":
+            note: "Preview on Azure. Microsoft runs this copy on its own servers, not DeepSeek's. No off-peak price."
+          "grok-4.7": { note: "Microsoft runs it on its own servers, not xAI's." }
+          "kimi-k3.1-pro": { note: "Microsoft runs it on its own servers, not Moonshot's." }
+          "mistral-large-4": { note: "Microsoft runs it on its own servers, not Mistral's." }
+          "command-a-plus": { note: "Microsoft runs it on its own servers, not Cohere's." }
+          "mai-thinking-1": {}
+        processing_tiers:
+          OpenAI:
+            - id: flex
+              label: "Flex"
+              multiplier: 0.5
+              waits: true
+              models: ["gpt-6.2-sol", "gpt-6-luna"]
+              note: "Half price; Azure can turn requests away when it's busy, so your code has to retry. In preview"
+      - id: azure-us
+        label: "Microsoft Azure, kept in the US"
+        note: "Azure's US Data Zone: processed only in US regions, for 10% more. Being in the US isn't the same as being approved for PHI."
+        checked: "2026-12-23"
+        multiplier: 1.1
+        models:
+          "gpt-6.3-astra": {}
+          "gpt-6.2-sol": {}
+          "gpt-6.1-terra": {}
+          "gpt-6-luna": {}
+          "claude-sonnet-5-6":
+            note: "Pick the Azure-hosted version. Anthropic is still the one processing your data."
+          "claude-haiku-5-5":
+            note: "Pick the Azure-hosted version. Anthropic is still the one processing your data."
+          "deepseek-v4-pro":
+            input_per_million: 1.74
+            output_per_million: 3.48
+            cache: { read: 0.0833 }
+            note: "Microsoft runs this copy on its own servers, not DeepSeek's."
+          "grok-4.7": { note: "Microsoft runs it on its own servers, not xAI's." }
+          "mistral-large-4": { note: "Microsoft runs it on its own servers, not Mistral's." }
+        processing_tiers: {}
 
     # Use case presets with typical token estimates
     use_cases:

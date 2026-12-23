@@ -1670,6 +1670,38 @@ urgent:
 
 > **Heads-up:** the demo's `contextual_help` keys (`tier-selection`, `storage-estimate`, ...) don't match any wizard step id, so no contextual message appears until you rename them (e.g. `tier-select`, `estimate`).
 
+### Where the school buys LLMs (`buy_through`)
+
+The LLM calculator asks where the model would be bought, because that decides the price and which models are on offer.  The base has three routes: straight from the provider, Microsoft Azure, and Azure kept in the US.  The estimate is budgeted at the chosen route's price.
+
+If everyone at your school buys through one contract, start them there, and drop the routes you don't have:
+
+```yaml
+# layers/<you>/calculators.yaml
+calculator_config:
+  llm-api-costs:
+    buy_through:
+      - id: azure-us
+        default: true
+        note: "Bought on the university's Azure agreement.  Ask Research IT for a project."
+      - id: direct
+        _remove: true
+```
+
+| Field | What it does |
+|---|---|
+| `id`, `label` | Required |
+| `note` | One or two sentences under the menu |
+| `models` | `api_id:` and what differs there (price, `cache`, a `note`); `{}` for no difference.  A model that isn't named isn't sold on that route.  Leave `models` out to sell the whole list |
+| `multiplier` | Scales every price on the route (Azure's US Data Zone is `1.1`) |
+| `processing_tiers` | The route's own Batch, Flex and so on.  Leave out for the providers' options, `{}` for Standard only |
+| `checked` | When you confirmed the route's prices |
+| `default` | The route researchers start on.  At most one |
+
+A model with `route_only: true` in the main list appears only on routes that name it.  That's how the models Microsoft hosts itself (Grok, Kimi, Mistral and others) stay off the direct list.
+
+Two things worth telling your researchers.  Claude Opus 5.6 and Fable 5.2 can be bought through Azure but run on Anthropic's servers, outside it.  And US-only processing isn't approval for PHI: that depends on your agreements and your review.
+
 ---
 
 ## Compliance & Workflow

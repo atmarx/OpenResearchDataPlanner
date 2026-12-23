@@ -1,4 +1,5 @@
-// Have the clouds changed the prices in config/cloud-prices.yaml?
+// Have the clouds changed the prices in config/cloud-prices.yaml, or Azure its
+// AI model prices (config/calculators.yaml, buy_through)?
 //
 //   node scripts/cloud-price-check.mjs
 //
@@ -14,6 +15,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import yaml from 'js-yaml'
+import { configForRoute } from '../src/lib/llmPricing.js'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const prices = yaml.load(fs.readFileSync(path.resolve(HERE, '..', 'config', 'cloud-prices.yaml'), 'utf8')).cloud_prices
@@ -100,9 +102,55 @@ await Promise.all(prices.flatMap(price => price.providers.map(async p => {
   } catch (e) { failed.push(`${at}: ${e.message}`) }
 })))
 
+// ---- Azure's AI models: calculators.yaml buy_through, against the same feed.
+// Meter names are abbreviated differently for every model, so each is spelled out.
+const llm = yaml.load(fs.readFileSync(path.resolve(HERE, '..', 'config', 'calculators.yaml'), 'utf8')).calculator_config['llm-api-costs']
+const METERS = {
+  'gpt-6.3-astra': (io, z) => `6.3 astra ShortCo ${io} Std ${z} 1M Tokens`,
+  'gpt-6.2-sol': (io, z) => `6.2-sol ShCo ${io} Std ${z} 1M Tokens`,
+  'gpt-6.1-terra': (io, z) => `61 terra ShortCo ${io} Std ${z} 1M Tokens`,
+  'gpt-6-luna': (io, z) => `6-luna ShortCo ${io} Std ${z} 1M Tokens`,
+  'deepseek-v4-pro': (io, z) => `V4 Pro ${io === 'Inp' ? 'Inp' : 'Outp'} ${z === 'Gl' ? 'glbl' : 'DZ'} Tokens`,
+  'deepseek-flash': (io, z) => `V4.1 Flash ${io === 'Inp' ? 'Input' : 'Output'} ${z === 'Gl' ? 'Glbl' : 'DZ'} 1M Tokens`,
+  'grok-4.7': (io, z) => `4.7 ${io === 'Inp' ? 'Inp' : 'Outp'} ${z === 'Gl' ? 'glbl' : 'DZ'} 1M Tokens`,
+  'kimi-k3.1-pro': (io, z) => `Kimi 3.1 Pro ${io === 'Inp' ? 'Inp' : 'Outp'} ${z === 'Gl' ? 'Glbl' : 'DZ'} 1M Tokens`,
+  'mistral-large-4': (io, z) => `Large 4 ${io === 'Inp' ? 'Inp' : 'Outp'} ${z === 'Gl' ? 'Glbl' : 'DZ'} Tokens`,
+  'command-a-plus': (io, z) => `Command A Plus ${io === 'Inp' ? 'Inp' : 'Outp'} ${z === 'Gl' ? 'Glbl' : 'DZ'} 1M Tokens`,
+  'mai-thinking-1': (io) => `MAI-Thinking-1 ${io} glbl 1M Tokens`
+}
+async function foundryMeters() {
+  const found = new Map()
+  let url = 'https://prices.azure.com/api/retail/prices?$filter=' + encodeURIComponent("serviceName eq 'Foundry Models' and armRegionName eq 'eastus2'")
+  while (url) {
+    const d = await getJson(url)
+    for (const i of d.Items) if (i.type === 'Consumption') found.set(i.meterName.toLowerCase(), i.retailPrice * (i.unitOfMeasure === '1K' ? 1000 : 1))
+    url = d.NextPageLink
+  }
+  return found
+}
+try {
+  const meters = await foundryMeters()
+  for (const [routeId, zone] of [['azure', 'Gl'], ['azure-us', 'DZ']]) {
+    for (const m of configForRoute(llm, routeId).models) {
+      const name = METERS[m.api_id]
+      if (!name) {
+        byHand.push(`${routeId} / ${m.label}: $${m.input_per_million} / $${m.output_per_million} per 1M tokens\n      ${m.provider === 'Anthropic' ? 'https://platform.claude.com/docs/en/about-claude/pricing' : 'no meter name in this script'}`)
+        continue
+      }
+      for (const [io, ours] of [['Inp', m.input_per_million], ['Opt', m.output_per_million]]) {
+        const now = meters.get(name(io, zone).toLowerCase())
+        // Azure rounds its 10% to the cent on some models.
+        if (now == null) failed.push(`${routeId} / ${m.label}: no meter called "${name(io, zone)}"`)
+        else if (Math.abs(now - ours) < 0.006) same++
+        else moved.push(`${routeId} / ${m.label} ${io === 'Inp' ? 'input' : 'output'}: we say $${ours}, now $${now} (config/calculators.yaml, buy_through)`)
+      }
+    }
+  }
+} catch (e) { failed.push(`Azure AI models: ${e.message}`) }
+
 const list = (title, rows) => { if (rows.length) console.log(`\n${title}\n` + rows.sort().map(r => `  - ${r}`).join('\n')) }
 console.log(`${same} figures match the providers' feeds.`)
-list('Moved: update config/cloud-prices.yaml', moved)
+list('Moved: update config/cloud-prices.yaml (or the file named)', moved)
 list('Look at these by hand', byHand)
 list('Not checked, the feed could not be read', failed)
 if (failed.length) process.exitCode = 1

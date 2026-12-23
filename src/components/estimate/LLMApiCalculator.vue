@@ -4,6 +4,8 @@ import { useCalculator } from '@/composables/useCalculator'
 import BaseCalculator from './BaseCalculator.vue'
 import ExplainerJit from '@/components/explainers/ExplainerJit.vue'
 import {
+  configForRoute,
+  defaultRoute,
   tiersForModel,
   llmCost,
   llmLoad,
@@ -39,6 +41,7 @@ const {
 const justAdded = ref(false)
 
 function setDefaults() {
+  inputs.buy_through = defaultRoute(config.value).id
   inputs.model = null
   inputs.use_case = null
   inputs.input_tokens = 1000
@@ -63,16 +66,37 @@ watch(() => config.value?.thinking_levels, (levels) => {
   }
 }, { immediate: true })
 
+// ------------------------------------------------------------- where to buy
+
+// The models, prices and options as sold through the chosen route.  Everything
+// below reads this, not the config's own list.
+const routes = computed(() => config.value?.buy_through || [])
+const sold = computed(() => configForRoute(config.value, inputs.buy_through))
+// The config can arrive after setup, like the thinking levels above.
+watch(routes, (list) => {
+  if (list.length && !list.some(r => r.id === inputs.buy_through)) inputs.buy_through = defaultRoute(config.value).id
+}, { immediate: true })
+// A model this route doesn't sell comes off, and we say so.
+const notSold = ref(null)
+watch(sold, ({ route, models }) => {
+  if (inputs.model && !models.some(m => m.label === inputs.model)) {
+    notSold.value = { model: inputs.model, route: route.id }
+    inputs.model = null
+  }
+})
+watch(() => [inputs.model, inputs.buy_through], ([model, route]) => {
+  if (model || (notSold.value && notSold.value.route !== route)) notSold.value = null
+})
+
 // ------------------------------------------------------------------ model
 
 const selectedModel = computed(() => {
-  if (!inputs.model || !config.value?.models) return null
-  return config.value.models.find(m => m.label === inputs.model)
+  if (!inputs.model) return null
+  return sold.value.models.find(m => m.label === inputs.model)
 })
 
 const modelsByProvider = computed(() => {
-  if (!config.value?.models) return {}
-  return config.value.models.reduce((acc, model) => {
+  return sold.value.models.reduce((acc, model) => {
     if (!acc[model.provider]) acc[model.provider] = []
     acc[model.provider].push(model)
     return acc
@@ -100,7 +124,7 @@ const overContextWindow = computed(() => {
 
 // Processing options this model's provider actually sells (Standard first)
 const processingOptions = computed(() =>
-  tiersForModel(selectedModel.value, config.value?.processing_tiers)
+  tiersForModel(selectedModel.value, sold.value.processing_tiers)
 )
 const selectedOption = computed(() =>
   processingOptions.value.find(t => t.id === inputs.processing_tier) || processingOptions.value[0]
@@ -163,8 +187,8 @@ watch(() => inputs.use_case, (newUseCase) => {
 // Every selectable model, same workload, cheapest first.  Figures include the
 // safety buffer so the chosen model's row matches the estimate.
 const comparison = computed(() => {
-  if (!config.value?.models || !(load.value.requests > 0)) return []
-  return compareModels(config.value.models, config.value.processing_tiers, load.value)
+  if (!(load.value.requests > 0)) return []
+  return compareModels(sold.value.models, sold.value.processing_tiers, load.value)
     .map(row => ({
       ...row,
       standard: row.standard * safety.value,
@@ -273,6 +297,18 @@ const labelClass = 'block text-sm font-medium text-text-secondary mb-1'
           <span>{{ config?.phi_notice }}</span>
         </div>
 
+        <!-- Where the school buys it: sets the models, prices and options -->
+        <div v-if="routes.length > 1">
+          <label for="llm-buy-through" :class="labelClass">Where you'd buy it</label>
+          <select id="llm-buy-through" v-model="inputs.buy_through" aria-describedby="llm-buy-through-note" :class="inputClass">
+            <option v-for="r in routes" :key="r.id" :value="r.id">{{ r.label }}</option>
+          </select>
+          <p id="llm-buy-through-note" class="mt-1 text-xs text-text-muted">{{ sold.route.note }}</p>
+          <p v-if="notSold" class="mt-1 text-xs text-amber-700 dark:text-amber-300" role="status">
+            {{ notSold.model }} isn't sold this way.  Pick another model.
+          </p>
+        </div>
+
         <!-- Model -->
         <div>
           <label for="llm-model" :class="labelClass">LLM Model</label>
@@ -302,8 +338,9 @@ const labelClass = 'block text-sm font-medium text-text-secondary mb-1'
               ${{ formatRate(selectedModel.long_context.input) }} / ${{ formatRate(selectedModel.long_context.output) }}.
               The estimate applies this.
             </p>
-            <p v-if="selectedModel.checked" class="mt-1 text-text-muted">
-              Price checked {{ formatDate(selectedModel.checked) }}.
+            <p v-if="selectedModel.route_note" class="mt-1 text-text-secondary">{{ selectedModel.route_note }}</p>
+            <p v-if="sold.route.checked || selectedModel.checked" class="mt-1 text-text-muted">
+              Price checked {{ formatDate(sold.route.checked || selectedModel.checked) }}.
             </p>
             <p v-if="selectedModel.status === 'deprecated' && selectedModel.shutdown" class="mt-1 text-amber-700 dark:text-amber-300">
               Deprecated: shuts down {{ selectedModel.shutdown }}. Budget a replacement if your grant runs past that date.
@@ -333,7 +370,7 @@ const labelClass = 'block text-sm font-medium text-text-secondary mb-1'
             (before the safety buffer).  The estimate stays at Standard.
           </p>
           <p v-if="processingOptions.some(o => o.waits)" class="mt-1 text-xs text-text-muted">
-            Batch, Flex, background and off-peak suit work where nobody's waiting on the answer.
+            The options that make you wait suit work where nobody's waiting on the answer.
           </p>
           <div class="mt-1">
             <ExplainerJit explainer-id="paying-less-to-wait" anchor="llm-model-price" />
@@ -469,7 +506,7 @@ const labelClass = 'block text-sm font-medium text-text-secondary mb-1'
             <p class="text-xs text-text-muted mb-2">
               {{ load.requests.toLocaleString() }} requests, cheapest first.  Standard is what you'd budget
               <template v-if="safety !== 1">(with the {{ safety }}× safety buffer, like the estimate)</template>.
-              "If it can wait" is the provider's cheapest Batch, Flex, background or off-peak price, for comparison only.
+              "If it can wait" is the cheapest option that makes you wait, for comparison only.
               Choose a row to use that model.
             </p>
             <div class="overflow-x-auto">
@@ -536,7 +573,8 @@ const labelClass = 'block text-sm font-medium text-text-secondary mb-1'
             <AlertTriangle class="w-4 h-4 text-yellow-600 dark:text-yellow-400 flex-shrink-0 mt-0.5" />
             <p class="text-yellow-700 dark:text-yellow-300 text-xs">
               <strong>Note:</strong> API pricing changes often.  Verify current prices with the provider before
-              finalizing a grant budget.<template v-if="config?.prices_checked">  Prices were checked on
+              finalizing a grant budget.<template v-if="sold.route.checked">  These prices were checked on
+              {{ formatDate(sold.route.checked) }}.</template><template v-else-if="config?.prices_checked">  Prices were checked on
               {{ formatDate(config.prices_checked) }} against each provider's own pricing page.</template>
             </p>
           </div>

@@ -16,7 +16,7 @@ BenchLM is how we spot a change, not where the number comes from.  Confirm each 
 
 ## Cloud prices: `scripts/cloud-price-check.mjs`
 
-Compares the AWS and Azure rows in `config/cloud-prices.yaml` with those providers' own public price feeds and lists each figure that moved.  These feeds are the source, so its numbers can go straight into the config.  Google has no open feed, so the script prints Google's rows with the page to look at.  Once every row is right, move `as_of`.
+Compares the AWS and Azure rows in `config/cloud-prices.yaml` with those providers' own public price feeds and lists each figure that moved.  These feeds are the source, so its numbers can go straight into the config.  It also checks Azure's AI model prices (`buy_through` in `config/calculators.yaml`).  Google has no open feed, and Claude on Azure isn't in Microsoft's, so the script prints those rows with the page to look at.  Once every row is right, move `as_of` (and each Azure route's `checked`).
 
 ```bash
 node scripts/cloud-price-check.mjs

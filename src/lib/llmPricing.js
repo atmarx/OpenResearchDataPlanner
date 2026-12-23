@@ -30,6 +30,10 @@
  *                          off-peak); drives the "nobody's waiting" hint
  *   thinking_levels: [ { id, label, multiplier?, default? } ] — hidden reasoning
  *     tokens as a multiple of the visible output; id "custom" takes a number
+ *   buy_through: [ { id, label, note?, checked?, default?, multiplier?, models?,
+ *                    processing_tiers? } ] — where the school buys the model
+ *     (direct, Azure, ...).  See configForRoute: it hands back a price list and
+ *     options for one route, and everything else here works on that.
  *   A model with standard_only: true gets Standard and nothing else — for
  *   models whose processing options no source covers (OpenAI's Healthcare
  *   configurations).
@@ -41,6 +45,43 @@ export const STANDARD_TIER = Object.freeze({
   multiplier: 1,
   waits: false
 })
+
+const DIRECT = Object.freeze({ id: 'direct', label: 'Straight from the provider' })
+// 8 × 1.1 is 8.8, not 8.800000000000001
+const tidy = (n) => Math.round(n * 1e6) / 1e6
+
+/** The route a fresh calculator starts on: the one marked default, else the first. */
+export function defaultRoute(cfg) {
+  const routes = cfg?.buy_through || []
+  return routes.find(r => r.default) || routes[0] || DIRECT
+}
+
+/**
+ * The price list and processing options as sold through one route.
+ * A route with no `models` sells everything but the route_only ones.
+ * @returns {{ route, models, processing_tiers }} models the route doesn't sell
+ *   are left out; the rest carry the route's prices, and its `route_note`
+ */
+export function configForRoute(cfg, routeId) {
+  const route = (cfg?.buy_through || []).find(r => r.id === routeId) || defaultRoute(cfg)
+  const by = route.multiplier ?? 1
+  const models = (cfg?.models || [])
+    .filter(m => route.models ? route.models[m.api_id] !== undefined : !m.route_only)
+    .map(m => {
+      const { note, ...own } = route.models?.[m.api_id] || {}
+      const merged = { ...m, ...own }
+      if (own.cache) merged.cache = { ...m.cache, ...own.cache }
+      if (note) merged.route_note = note
+      merged.input_per_million = tidy(merged.input_per_million * by)
+      merged.output_per_million = tidy(merged.output_per_million * by)
+      if (merged.long_context) {
+        const lc = merged.long_context
+        merged.long_context = { ...lc, input: tidy(lc.input * by), output: tidy(lc.output * by) }
+      }
+      return merged
+    })
+  return { route, models, processing_tiers: route.processing_tiers || cfg?.processing_tiers || {} }
+}
 
 /** Does this option exist for this model? Price-listed options need a price. */
 function offeredFor(tier, model) {
