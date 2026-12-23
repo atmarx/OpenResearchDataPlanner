@@ -197,14 +197,15 @@ export function readPlanFile(contents, config) {
 export function summarizePlan(plan, config, servicesBySlug) {
   const session = plan.session
   const extras = (plan.slate?.items || []).filter(i => servicesBySlug[i.service])
-  const est = computeEstimate(session.selected_services || [], {
-    servicesBySlug,
-    ...sessionPricingContext(session, config?.retention?.schedules)
-  })
+  const context = sessionPricingContext(session, config?.retention?.schedules)
+  const est = computeEstimate(session.selected_services || [], { servicesBySlug, ...context })
   const software = sessionSoftwareLines(session.selected_software, config?.software?.software)
   const extraMonthly = extras.reduce((sum, i) => {
     const s = servicesBySlug[i.service]
-    return sum + computeServiceCost(s.cost_model, s.subsidies, i.quantity, { selectedSubsidySlug: i.subsidy || null }).monthly
+    return sum + computeServiceCost(s.cost_model, s.subsidies, i.quantity, {
+      selectedSubsidySlug: i.subsidy || null,
+      termMonths: context.grantMonths
+    }).monthly
   }, 0)
   return {
     tier: (config?.tiers || []).find(t => t.slug === session.tier) || null,

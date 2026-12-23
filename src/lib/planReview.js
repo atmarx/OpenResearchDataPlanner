@@ -10,7 +10,7 @@
 // points the reviewer at what to talk about.
 
 import { indexMappings, availabilityFor } from './serviceInfo.js'
-import { computeServiceCost, computeFanda } from './pricing.js'
+import { computeServiceCost, computeFanda, DEFAULT_GRANT_MONTHS } from './pricing.js'
 import { resolveWorkflowSteps } from './workflowSteps.js'
 import { sizingLabel } from './serviceFamilies.js'
 
@@ -67,6 +67,7 @@ export function reviewPlan(data, config) {
     findings.push({ level: 'warn', code: 'other-institution', text: `This plan was exported from ${data.institution}; you are reviewing it against ${here}'s catalog.` })
   }
 
+  const grantMonths = data?.grant_period?.months || DEFAULT_GRANT_MONTHS
   const items = (data?.slate?.items || []).map(item => {
     const service = services[item.service] || null
     const name = service?.name || item.service
@@ -92,7 +93,10 @@ export function reviewPlan(data, config) {
     let priceNow = null
     let priceChanged = false
     if (service?.cost_model) {
-      const c = computeServiceCost(service.cost_model, service.subsidies, item.quantity, { selectedSubsidySlug: item.subsidy || null })
+      const c = computeServiceCost(service.cost_model, service.subsidies, item.quantity, {
+        selectedSubsidySlug: item.subsidy || null,
+        termMonths: item.archiveYears ? item.archiveYears * 12 : grantMonths
+      })
       priceNow = { monthly: c.monthly, annual: c.annual }
       priceChanged = item.annualEstimate != null && Math.abs((c.annual || 0) - item.annualEstimate) >= 1
       if (priceChanged) {
@@ -272,9 +276,10 @@ export function samplePlan(config, now = new Date()) {
   const sensibleQuantity = (s, budget) => {
     let best = 1
     for (const q of ROUND) {
-      const annual = computeServiceCost(s.cost_model, s.subsidies, q).annual || 0
-      if (annual > budget) break
-      if (annual > 0) best = q
+      const c = computeServiceCost(s.cost_model, s.subsidies, q)
+      const spend = c.oneTime ?? c.annual ?? 0
+      if (spend > budget) break
+      if (spend > 0) best = q
     }
     return best
   }
@@ -299,6 +304,7 @@ export function samplePlan(config, now = new Date()) {
       unit: s.cost_model.unit_label || s.cost_model.unit || 'unit',
       monthlyEstimate: c.monthly,
       annualEstimate: c.annual,
+      oneTimeEstimate: c.oneTime,
       subsidy: null,
       archiveYears: null,
       fromCalculator: null,

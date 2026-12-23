@@ -4,7 +4,7 @@ import { startingPointMarkdown } from '@/lib/startingPoint'
 import Handlebars from '@/lib/handlebars'
 import { useConfigStore } from '@/stores/configStore'
 import { useSessionStore } from '@/stores/sessionStore'
-import { computeServiceLineItem, sessionPricingContext } from '@/lib/pricing.js'
+import { computeServiceLineItem, grantQuantity, sessionPricingContext } from '@/lib/pricing.js'
 import { flagLabel, flagGuidance } from '@/lib/classificationFlags.js'
 
 /**
@@ -47,9 +47,9 @@ export function useDMPGenerator() {
         name: serviceConfig?.name,
         description: serviceConfig?.description,
         estimate: service.estimate,
-        // Monthly usage x grant months — the "grant period total" the token
+        // The quantity over the whole grant: the "grant period total" the token
         // templates (stratusquo-ai, librechat) print.
-        total_estimate: (Number(service.estimate) || 0) * sessionStore.grantMonths,
+        total_estimate: grantQuantity(serviceConfig?.cost_model, service.estimate, sessionStore.grantMonths),
         unit: serviceConfig?.cost_model?.unit,
         // A pass-through service budgeted in dollars: `estimate` is money, not a
         // quantity.  `sizing_label` says how it was worked out from the
@@ -61,6 +61,9 @@ export function useDMPGenerator() {
         billable: li.billable,
         monthly_cost: li.monthly,
         total_cost: li.grant,
+        // Billed once, not every month: total_cost is the charge to print, and
+        // monthly_cost is only that charge spread over the grant.
+        one_time: li.oneTime !== null,
         notes: service.notes || mapping?.notes || null
       },
       archive: li.archive ? {

@@ -25,6 +25,8 @@
 {{#if sizingLabel}}| Budgeted as | {{sizingLabel}} |
 {{/if}}{{#if archiveYears}}
 | Archive after the grant | {{currency archiveTotal}} ({{currency annualEstimate}}/yr × {{archiveYears}} yr) |
+{{else if oneTimeEstimate}}
+| One-time Cost | {{currency oneTimeEstimate}} (yearly totals count its share of the grant) |
 {{else}}
 | Annual Cost | {{currency annualEstimate}} |
 | Monthly Cost | {{currency monthlyEstimate}} |

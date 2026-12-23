@@ -136,7 +136,7 @@ function exportBudget() {
 
   const b = costBreakdown.value
   for (const service of b.byService) {
-    const sized = sizingFor(service.service_slug)
+    const sized = [sizingFor(service.service_slug), service.oneTime > 0 ? 'charged once' : null].filter(Boolean).join('; ')
     lines.push(`| ${service.name}${sized ? ` (${sized})` : ''} | ${formatCurrency(service.monthly)} | ${formatCurrency(service.grant)} | ${service.archive > 0 ? formatCurrency(service.archive) : '—'} |`)
   }
   for (const sw of softwareCosted.value) {
@@ -341,6 +341,9 @@ function downloadFile(content, filename, type) {
                   {{ service.name }}
                   <span v-if="sizingFor(service.service_slug)" class="block text-xs text-text-muted">
                     Budgeted as {{ sizingFor(service.service_slug) }}
+                  </span>
+                  <span v-if="service.oneTime > 0" class="block text-xs text-text-muted">
+                    Charged once; the monthly figure spreads it over the grant
                   </span>
                 </td>
                 <td

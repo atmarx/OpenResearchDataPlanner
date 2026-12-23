@@ -203,6 +203,8 @@ export function useExport() {
       if (item.sizingLabel) md += `- Budgeted as: ${item.sizingLabel}\n`
       if (item.archiveYears) {
         md += `- Archive after the grant: $${item.archiveTotal?.toLocaleString() || 0} ($${item.annualEstimate?.toLocaleString() || 0}/yr x ${item.archiveYears} yr)\n`
+      } else if (item.oneTimeEstimate > 0) {
+        md += `- One-time cost: $${item.oneTimeEstimate.toLocaleString()} (yearly totals count its share of the grant)\n`
       } else {
         md += `- Annual Cost: $${item.annualEstimate?.toLocaleString() || 0}\n`
       }

@@ -16,6 +16,7 @@ import path from 'path'
 import yaml from 'js-yaml'
 import { fileURLToPath } from 'url'
 import { resolveCalculatorTarget } from '../src/lib/calculatorTargets.js'
+import { BILLING_PERIODS } from '../src/lib/pricing.js'
 import { validateNavigation } from '../src/lib/navigation.js'
 import { validateDraftNotice } from '../src/lib/draftNotice.js'
 import { staleGuides, staleGuidesMessage } from '../src/lib/guideReviews.js'
@@ -222,6 +223,15 @@ export function validateConfig(config) {
     }
     if (family.pricing_url && !/^https?:\/\//.test(family.pricing_url)) {
       errors.push(`Service family "${family.slug}" pricing_url must start with http:// or https://`)
+    }
+  }
+
+  // 1b-2. The pricing engine reads billing_period, and prices one it doesn't
+  //       know as monthly: a typo'd "onetime" is billed every month of the grant.
+  for (const service of config.services || []) {
+    const period = service.cost_model?.billing_period
+    if (period != null && !BILLING_PERIODS.includes(period)) {
+      warnings.push(`Service "${service.slug}" has unknown billing_period "${period}" — it will be priced as monthly (use ${BILLING_PERIODS.join(', ')})`)
     }
   }
 

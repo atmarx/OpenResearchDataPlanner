@@ -99,7 +99,13 @@ watch(
 // syncToSlate is idempotent; immediate:true also syncs a session restored from
 // localStorage on mount.
 watch(
-  () => [sessionStore.session.selected_services, sessionStore.session.selected_software],
+  () => [
+    sessionStore.session.selected_services,
+    sessionStore.session.selected_software,
+    // Archive years and one-time charges both depend on these
+    sessionStore.session.grant_period,
+    sessionStore.session.retention
+  ],
   () => wizard.syncToSlate(),
   { deep: true, immediate: true }
 )

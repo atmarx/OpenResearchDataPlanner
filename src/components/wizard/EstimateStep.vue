@@ -10,6 +10,7 @@ import RateSizer from '@/components/services/RateSizer.vue'
 import CalculatorPicker from '@/components/estimate/CalculatorPicker.vue'
 import { calculatorsForService } from '@/lib/calculatorTargets'
 import { canSizeByRate, familyView, sizingLabel } from '@/lib/serviceFamilies'
+import { quantityPeriod } from '@/lib/serviceInfo'
 
 const configStore = useConfigStore()
 const sessionStore = useSessionStore()
@@ -173,7 +174,7 @@ function toggleAcknowledgment(serviceSlug, acknowledged) {
               />
               <span class="text-text-secondary">
                 {{ service.config?.estimation?.unit_display || service.config?.cost_model?.unit_label || 'units' }}
-                /month
+                {{ quantityPeriod(service.config?.cost_model) }}
               </span>
             </div>
 
@@ -355,7 +356,7 @@ function toggleAcknowledgment(serviceSlug, acknowledged) {
             <h4 class="text-sm font-medium mb-2 text-text-secondary">Pricing Details</h4>
             <div class="text-sm space-y-1 text-text-secondary">
               <p v-if="service.config?.cost_model?.type === 'unit'">
-                Unit price: ${{ service.config.cost_model.price }}/{{ service.config.cost_model.unit }}/month
+                Unit price: ${{ service.config.cost_model.price }}/{{ service.config.cost_model.unit }}{{ service.config.cost_model.billing_period === 'one-time' ? ', charged once' : quantityPeriod(service.config.cost_model) }}
               </p>
               <p v-else-if="service.config?.cost_model?.type === 'tiered'">
                 <span class="block font-medium">Tiered pricing:</span>

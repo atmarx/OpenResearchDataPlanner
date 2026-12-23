@@ -363,8 +363,14 @@ function getStatusClasses(status) {
               </div>
             </div>
             <div class="text-right flex-none">
-              <div class="font-medium text-text">{{ formatCurrency(item.annualEstimate) }}/yr</div>
-              <div class="text-xs text-text-muted">{{ formatCurrency(item.monthlyEstimate) }}/mo</div>
+              <template v-if="item.oneTimeEstimate > 0">
+                <div class="font-medium text-text">{{ formatCurrency(item.oneTimeEstimate) }} once</div>
+                <div class="text-xs text-text-muted">{{ formatCurrency(item.annualEstimate) }}/yr over the grant</div>
+              </template>
+              <template v-else>
+                <div class="font-medium text-text">{{ formatCurrency(item.annualEstimate) }}/yr</div>
+                <div class="text-xs text-text-muted">{{ formatCurrency(item.monthlyEstimate) }}/mo</div>
+              </template>
             </div>
           </div>
         </button>

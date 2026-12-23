@@ -57,7 +57,7 @@ services:
       unit: "month"
       unit_label: "Month"
       price: 0.00
-      billing_period: month
+      billing_period: one-time   # the estimate is months of access, not a monthly amount
       note: "Free tier with resource limits. Upgrade to paid tiers for guaranteed resources."
 
     # The allowance above, at interruptible prices: free-tier jobs can be preempted.
@@ -76,6 +76,7 @@ services:
 
     estimation:
       prompt: "How many months do you need free tier access?"
+      unit_display: "months"
       default_value: 12
       min_value: 1
       max_value: 60
@@ -2012,7 +2013,7 @@ services:
       unit: "month"
       unit_label: "Month"
       price: 0.00
-      billing_period: month
+      billing_period: one-time   # the estimate is months of access, not a monthly amount
       note: "Free for L1/L2 data. See JupyterHub (Dedicated) for high-tier data."
 
     subsidies: []
@@ -2024,6 +2025,7 @@ services:
 
     estimation:
       prompt: "How many months do you need JupyterHub access?"
+      unit_display: "months"
       default_value: 12
       min_value: 1
       max_value: 60
@@ -2160,6 +2162,7 @@ services:
 
     estimation:
       prompt: "How many consultation hours do you anticipate needing?"
+      unit_display: "hours"
       default_value: 1
       min_value: 1
       max_value: 40

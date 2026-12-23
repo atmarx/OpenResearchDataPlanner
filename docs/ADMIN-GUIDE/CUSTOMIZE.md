@@ -721,11 +721,21 @@ services:
 | `option.label/type/specs/hourly_rate/own` | optional | This service's row in its family's list.  `hourly_rate` and `own` need a `USD` cost model; see [service-families.yaml](#service-familiesyaml) |
 | `is_archive_tier` | optional | `true` hides the service from service selection and comparison — it's reachable only as another service's `archive_option` |
 
+**`cost_model.billing_period`** says what the price *and* the researcher's quantity cover:
+
+| Value | Quantity means | Over a 3-year grant |
+|-------|----------------|---------------------|
+| `month` (default) | an amount each month | price x quantity x 36 |
+| `year` | an amount each year | price x quantity x 3 |
+| `one-time` | an amount for the whole grant (consulting hours, an allocation) | price x quantity, once |
+
+Monthly and yearly totals count a one-time charge as its share of the grant, so they still multiply up to the right figure.
+
 **Fields defined in config but not currently rendered** (recorded for reference, reserved for future work):
 
 - `fa_exempt` — flags internal service centers and free allocations as F&A-exempt. The slate export charges `meta.indirect_costs.default_rate` only on non-exempt services, and lists the exempt total separately.
 - `recommended_with` — shown as "Pairs well with" in the Details dialog (each links to the other service's details); the wizard doesn't surface it yet.
-- `cost_model.billing_period`, `cost_model.unit_description`, `cost_model.note` — shown in the Details dialog's "What it costs", but not consumed by the wizard's math.  All prices are treated as monthly there.  `cost_model.contact` isn't rendered.
+- `cost_model.unit_description`, `cost_model.note` — shown in the Details dialog's "What it costs", but not consumed by the wizard's math.  `cost_model.contact` isn't rendered.
 
 **Removed legacy fields** — if you're migrating an older `services.yaml`, these are no-ops and can be deleted:
 
@@ -2408,6 +2418,7 @@ Each template renders **once per selected service**, so the context describes th
 {{service.unit}}  {{service.unit_label}}
 {{service.free_units}}  {{service.billable}}
 {{service.monthly_cost}}  {{service.total_cost}}   {{!-- total = whole grant period --}}
+{{service.one_time}}      {{!-- true when it's charged once: print total_cost, not monthly_cost --}}
 {{service.in_dollars}}    {{service.sizing_label}} {{!-- pass-through service budgeted in dollars; how the rate helper worked it out, e.g. "2 x m7i.2xlarge at $0.40/hr, 730 hr/mo" --}}
 {{service.notes}}         {{!-- researcher's note, else the mapping's notes --}}
 

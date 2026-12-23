@@ -11,6 +11,7 @@
  *     type: unit | tiered | consultation
  *     price: <number>                       # unit price (per unit_label)
  *     tiers: [{ up_to: <n|null>, price: <number>, label }]   # cumulative ceilings
+ *     billing_period: month | year | one-time   # what the price and quantity cover
  *   subsidies: [{ auto_apply, discount_type: free_units|percent|fixed,
  *                 discount_value, name }]
  *
@@ -21,7 +22,18 @@
  * that class of drift.
  */
 
+/** The grant length to price against when nothing says otherwise. */
+export const DEFAULT_GRANT_MONTHS = 36
+
+/** The billing periods the engine knows. Unset means monthly. */
+export const BILLING_PERIODS = ['month', 'year', 'one-time']
+
 /**
+ * A budget is a monthly figure times the grant's length, so a charge that isn't
+ * monthly is spread first: a yearly one over 12 months, a one-time one over the
+ * whole term. Before this, billing_period was only a label, and one $150
+ * consulting hour was budgeted 36 times on a 3-year grant.
+ *
  * @param {object} costModel - service.cost_model
  * @param {Array}  subsidies - service.subsidies (array; tolerates undefined)
  * @param {number} quantity  - quantity in the cost model's unit
@@ -29,11 +41,15 @@
  * @param {string|null} [opts.selectedSubsidySlug] - an opt-in (non-auto) subsidy
  *        the user chose, folded in AFTER the auto subsidies. Omitting it (a
  *        3-arg call, e.g. the slate) is a no-op — output stays byte-identical.
- * @returns {{ monthly: number, annual: number, breakdown: Array,
+ * @param {number} [opts.termMonths] - months a one-time charge is spread over:
+ *        the grant, or the archive years for an archive item.
+ * @returns {{ monthly: number, annual: number, oneTime: number|null, breakdown: Array,
  *             freeUnits: number, billable: number, unitLabel: string }}
+ *          oneTime is the whole charge for a one-time service, null for any other.
+ *          breakdown amounts are per billing period.
  */
-export function computeServiceCost(costModel, subsidies = [], quantity = 0, { selectedSubsidySlug = null } = {}) {
-  if (!costModel) return { monthly: 0, annual: 0, breakdown: [], freeUnits: 0, billable: 0, unitLabel: 'units' }
+export function computeServiceCost(costModel, subsidies = [], quantity = 0, { selectedSubsidySlug = null, termMonths = DEFAULT_GRANT_MONTHS } = {}) {
+  if (!costModel) return { monthly: 0, annual: 0, oneTime: null, breakdown: [], freeUnits: 0, billable: 0, unitLabel: 'units' }
 
   const subs = Array.isArray(subsidies) ? subsidies : []
   const unitLabel = costModel.unit_label || costModel.unit || 'units'
@@ -48,7 +64,7 @@ export function computeServiceCost(costModel, subsidies = [], quantity = 0, { se
   }
   const billable = Math.max(0, qty - freeUnits)
 
-  let monthly = 0
+  let cost = 0   // per billing period, spread to a month at the end
   const breakdown = []
 
   if (freeUnits > 0) {
@@ -60,10 +76,10 @@ export function computeServiceCost(costModel, subsidies = [], quantity = 0, { se
 
   if (costModel.type === 'unit') {
     const price = costModel.price || 0
-    monthly = billable * price
+    cost = billable * price
     breakdown.push({
       label: `${billable.toLocaleString()} ${unitLabel} @ $${price}/${unitLabel}`,
-      amount: monthly
+      amount: cost
     })
   } else if (costModel.type === 'tiered') {
     // Marginal banding: each tier.up_to is a cumulative ceiling; the final
@@ -79,7 +95,7 @@ export function computeServiceCost(costModel, subsidies = [], quantity = 0, { se
       if (bandQty <= 0) continue
       const price = tier.price || 0
       const bandCost = bandQty * price
-      monthly += bandCost
+      cost += bandCost
       breakdown.push({
         label: `${tier.label ? tier.label + ': ' : ''}${bandQty.toLocaleString()} @ $${price}`,
         amount: bandCost
@@ -87,7 +103,7 @@ export function computeServiceCost(costModel, subsidies = [], quantity = 0, { se
       remaining -= bandQty
     }
   } else if (costModel.type === 'consultation') {
-    monthly = 0
+    cost = 0
     breakdown.push({ label: 'Pricing determined during consultation', amount: null })
   }
 
@@ -95,15 +111,15 @@ export function computeServiceCost(costModel, subsidies = [], quantity = 0, { se
   for (const s of subs) {
     if (!s.auto_apply) continue
     if (s.discount_type === 'percent') {
-      const discount = monthly * ((s.discount_value || 0) / 100)
-      monthly = Math.max(0, monthly - discount)
+      const discount = cost * ((s.discount_value || 0) / 100)
+      cost = Math.max(0, cost - discount)
       breakdown.push({
         label: `${s.name || 'Subsidy'} (${s.discount_value}% off)`,
         amount: -discount
       })
     } else if (s.discount_type === 'fixed') {
       const discount = s.discount_value || 0
-      monthly = Math.max(0, monthly - discount)
+      cost = Math.max(0, cost - discount)
       breakdown.push({ label: s.name || 'Subsidy', amount: -discount })
     }
   }
@@ -117,11 +133,11 @@ export function computeServiceCost(costModel, subsidies = [], quantity = 0, { se
     if (optIn) {
       const v = optIn.discount_value || 0
       if (optIn.discount_type === 'percent') {
-        const discount = monthly * (v / 100)
-        monthly = Math.max(0, monthly - discount)
+        const discount = cost * (v / 100)
+        cost = Math.max(0, cost - discount)
         breakdown.push({ label: `${optIn.name || 'Subsidy'} (${v}% off)`, amount: -discount })
       } else if (optIn.discount_type === 'fixed') {
-        monthly = Math.max(0, monthly - v)
+        cost = Math.max(0, cost - v)
         breakdown.push({ label: optIn.name || 'Subsidy', amount: -v })
       }
     }
@@ -130,7 +146,23 @@ export function computeServiceCost(costModel, subsidies = [], quantity = 0, { se
   // freeUnits + billable are surfaced so the slate (and export) can render an
   // explicit "X free / Y billable" line instead of silently swallowing the
   // free allocation into the total.
-  return { monthly, annual: monthly * 12, breakdown, freeUnits, billable, unitLabel }
+  const split = { breakdown, freeUnits, billable, unitLabel }
+  if (costModel.billing_period === 'one-time') {
+    const perMonth = cost / Math.max(1, Number(termMonths) || DEFAULT_GRANT_MONTHS)
+    return { monthly: perMonth, annual: perMonth * 12, oneTime: cost, ...split }
+  }
+  if (costModel.billing_period === 'year') {
+    return { monthly: cost / 12, annual: cost, oneTime: null, ...split }
+  }
+  return { monthly: cost, annual: cost * 12, oneTime: null, ...split }
+}
+
+/** A service's quantity over the whole grant: it covers a month, a year, or the lot. */
+export function grantQuantity(costModel, quantity, grantMonths) {
+  const qty = Number(quantity) || 0
+  if (costModel?.billing_period === 'one-time') return qty
+  if (costModel?.billing_period === 'year') return qty * grantMonths / 12
+  return qty * grantMonths
 }
 
 /**
@@ -206,7 +238,7 @@ export function sessionPricingContext(session, schedules = []) {
  * @param {number} [ctx.archiveRatio]   - prices a blank archive field at the
  *                                        shown suggestion (effectiveArchiveEstimate)
  * @param {(slug: string) => object} ctx.resolveService - look up the archive service config
- * @returns {{ slug, name, estimate, monthly, grant, freeUnits, billable,
+ * @returns {{ slug, name, estimate, monthly, grant, oneTime, freeUnits, billable,
  *             unitLabel, breakdown, archive: object|null, archiveYears, total }}
  */
 export function computeServiceLineItem(service, selection, { grantMonths, archiveYears: years, retentionYears = 0, archiveRatio = null, resolveService }) {
@@ -214,11 +246,11 @@ export function computeServiceLineItem(service, selection, { grantMonths, archiv
     service?.cost_model,
     service?.subsidies,
     selection?.estimate || 0,
-    { selectedSubsidySlug: selection?.use_subsidy || null }
+    { selectedSubsidySlug: selection?.use_subsidy || null, termMonths: grantMonths }
   )
 
   const monthly = main.monthly
-  const grant = monthly * grantMonths
+  const grant = main.oneTime ?? monthly * grantMonths
   const archiveYears = years ?? Math.max(0, retentionYears - grantMonths / 12)
 
   // Archive runs only when the service offers one AND there's a size to price:
@@ -232,9 +264,10 @@ export function computeServiceLineItem(service, selection, { grantMonths, archiv
     const archiveResult = computeServiceCost(
       archiveConfig?.cost_model,
       archiveConfig?.subsidies,
-      archiveEstimate
+      archiveEstimate,
+      { termMonths: archiveYears * 12 }
     )
-    const annual = archiveResult.monthly * 12
+    const annual = archiveResult.annual
     archive = {
       estimate: archiveEstimate,
       monthly: archiveResult.monthly,
@@ -250,6 +283,7 @@ export function computeServiceLineItem(service, selection, { grantMonths, archiv
     estimate: selection?.estimate,
     monthly,
     grant,
+    oneTime: main.oneTime,
     freeUnits: main.freeUnits,
     billable: main.billable,
     unitLabel: main.unitLabel,
@@ -302,6 +336,7 @@ export function computeEstimate(selections, { servicesBySlug, grantMonths, archi
       name: li.name,
       monthly: li.monthly,
       grant: li.grant,
+      oneTime: li.oneTime,
       archive
     })
   }

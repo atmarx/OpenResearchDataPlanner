@@ -183,6 +183,7 @@ export function usePdfExport() {
                 {
                   stack: [
                     { text: item.serviceName || item.service, style: 'serviceName' },
+                    ...(item.oneTimeEstimate > 0 ? [{ text: `${formatCurrency(item.oneTimeEstimate)} once, spread over the grant`, style: 'itemNote', margin: [0, 2, 0, 0] }] : []),
                     ...(item.itNotes ? [{ text: `IT Note: ${item.itNotes}`, style: 'itemNote', margin: [0, 2, 0, 0] }] : [])
                   ]
                 },

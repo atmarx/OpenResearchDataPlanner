@@ -97,6 +97,7 @@ function memberPrice(service, hourlyRate) {
   if (!price) return 'Free'
   // "$23/TB/mo" for a metered unit; "$75/mo" when the unit is the period itself (VM-month)
   const per = cm.unit && !/month|year/i.test(cm.unit) ? `/${cm.unit}` : ''
+  if (cm.billing_period === 'one-time') return `${money(price)}${per} once`
   return `${money(price)}${per}/${cm.billing_period === 'year' ? 'yr' : 'mo'}`
 }
 

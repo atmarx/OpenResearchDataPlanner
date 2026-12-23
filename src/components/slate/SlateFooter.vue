@@ -94,7 +94,7 @@ function getServiceName(slug) {
 const allocations = computed(() => {
   const map = {}
   for (const item of slateStore.slate.items) {
-    const costs = slateStore.calculateItemCosts(item.service, item.quantity, item.subsidy)
+    const costs = slateStore.calculateItemCosts(item.service, item.quantity, item.subsidy, item.archiveYears)
     if (costs && costs.freeUnits > 0) {
       const unit = item.unit || costs.unitLabel
       map[item.id] = {
@@ -392,6 +392,15 @@ function handleWipeSlate() {
                     </div>
                     <div class="text-xs text-text-muted">
                       {{ formatCurrency(item.annualEstimate) }}/yr × {{ item.archiveYears }} yr after grant
+                    </div>
+                  </div>
+                  <!-- Charged once: the per-year total counts its share of the grant -->
+                  <div v-else-if="item.oneTimeEstimate > 0" class="text-right">
+                    <div class="font-semibold text-text">
+                      {{ formatCurrency(item.oneTimeEstimate) }} once
+                    </div>
+                    <div class="text-xs text-text-muted">
+                      {{ formatCurrency(item.annualEstimate) }}/yr over the grant
                     </div>
                   </div>
                   <div v-else class="text-right">

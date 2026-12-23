@@ -59,6 +59,12 @@ function unitWords(label) {
 
 const BILLING = { month: 'Billed monthly', year: 'Billed yearly', 'one-time': 'One-time' }
 
+/** What a quantity covers, written after its unit: "TB /month", "hours over the whole grant". */
+export function quantityPeriod(costModel) {
+  if (costModel?.billing_period === 'one-time') return 'over the whole grant'
+  return costModel?.billing_period === 'year' ? '/year' : '/month'
+}
+
 /**
  * The price, in words: a headline ("$0.08 per service unit"), how it's
  * billed, and for tiered pricing one row per volume band.

@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
 import { useConfigStore } from './configStore'
+import { useSessionStore } from './sessionStore'
 import { computeServiceCost, computeFanda, softwareAnnualCost } from '../lib/pricing.js'
 import { isWizardItem } from '../lib/planFile.js'
 
@@ -34,16 +35,19 @@ function generateUUID() {
  * puts them back.
  *
  * Item shape: { id, service, quantity, unit, monthlyEstimate, annualEstimate,
- * subsidy, archiveYears, fromCalculator, calculatorInputs, sizing, notes, addedAt }.
+ * oneTimeEstimate, subsidy, archiveYears, fromCalculator, calculatorInputs, sizing, notes, addedAt }.
  * fromCalculator is the source tag: a calculator id, 'wizard' /
  * 'wizard-archive', or null (added directly from the service matrix).
  * subsidy = an opt-in subsidy slug priced into the item (the wizard's
  * use_subsidy), or null. archiveYears marks an archive item: it runs AFTER the
  * grant for that many years, so it stays out of the per-year totals and is
- * summed separately as archiveTotalCost.
+ * summed separately as archiveTotalCost. oneTimeEstimate is the whole charge
+ * for a service billed once (null otherwise); its monthly and annual figures
+ * are that charge spread over the grant, so they follow the grant's length.
  */
 export const useSlateStore = defineStore('slate', () => {
   const configStore = useConfigStore()
+  const sessionStore = useSessionStore()
 
   // Core slate state
   const slate = ref(createEmptySlate())
@@ -200,28 +204,38 @@ export const useSlateStore = defineStore('slate', () => {
    * reads the real services.yaml schema (`price`, tiered bands, subsidies[]).
    * Auto-apply subsidies always; an opt-in subsidy (the wizard's use_subsidy)
    * when its slug is passed — same figure Results and the DMP show.
-   * Returns { monthly, annual, breakdown, freeUnits, billable, unitLabel }
+   * Returns { monthly, annual, oneTime, breakdown, freeUnits, billable, unitLabel }
    */
-  function calculateItemCosts(serviceSlug, quantity, subsidySlug = null) {
+  function calculateItemCosts(serviceSlug, quantity, subsidySlug = null, archiveYears = null) {
     const service = configStore.servicesBySlug[serviceSlug]
     if (!service || !service.cost_model) {
-      return { monthly: 0, annual: 0, breakdown: null }
+      return { monthly: 0, annual: 0, oneTime: null, breakdown: null }
     }
     return computeServiceCost(service.cost_model, service.subsidies, quantity, {
-      selectedSubsidySlug: subsidySlug || null
+      selectedSubsidySlug: subsidySlug || null,
+      // A one-time charge is spread over the grant, or an archive's own years.
+      termMonths: archiveYears ? archiveYears * 12 : sessionStore.grantMonths
     })
+  }
+
+  /** Work out an item's cost again and store it on the item. */
+  function reprice(item) {
+    const costs = calculateItemCosts(item.service, item.quantity, item.subsidy, item.archiveYears)
+    item.monthlyEstimate = costs.monthly
+    item.annualEstimate = costs.annual
+    item.oneTimeEstimate = costs.oneTime ?? null
   }
 
   /** Build a new slate item, priced (subsidy included). */
   function newItem(item) {
-    const costs = calculateItemCosts(item.service, item.quantity, item.subsidy)
-    return {
+    const priced = {
       id: generateUUID(),
       service: item.service,
       quantity: item.quantity,
       unit: item.unit || getServiceUnit(item.service),
-      monthlyEstimate: costs.monthly,
-      annualEstimate: costs.annual,
+      monthlyEstimate: 0,
+      annualEstimate: 0,
+      oneTimeEstimate: null,
       subsidy: item.subsidy || null,
       archiveYears: item.archiveYears || null,
       fromCalculator: item.fromCalculator || null,
@@ -230,6 +244,8 @@ export const useSlateStore = defineStore('slate', () => {
       notes: null,
       addedAt: new Date().toISOString()
     }
+    reprice(priced)
+    return priced
   }
 
   // ============================================================
@@ -248,9 +264,7 @@ export const useSlateStore = defineStore('slate', () => {
     if (existing) {
       // Merge: add quantities together
       existing.quantity += item.quantity
-      const costs = calculateItemCosts(existing.service, existing.quantity, existing.subsidy)
-      existing.monthlyEstimate = costs.monthly
-      existing.annualEstimate = costs.annual
+      reprice(existing)
       existing.calculatorInputs = item.calculatorInputs // Update to latest inputs
     } else {
       slate.value.items.push(newItem(item))
@@ -279,9 +293,7 @@ export const useSlateStore = defineStore('slate', () => {
     if (item) {
       item.quantity = quantity
       item.sizing = null   // a typed figure replaces one worked out from a rate
-      const costs = calculateItemCosts(item.service, quantity, item.subsidy)
-      item.monthlyEstimate = costs.monthly
-      item.annualEstimate = costs.annual
+      reprice(item)
     }
   }
 
@@ -416,7 +428,7 @@ export const useSlateStore = defineStore('slate', () => {
     const { items: _items, software: _software, ...rest } = slate.value
     return {
       ...rest,
-      items: ownItems.value.map(({ monthlyEstimate: _m, annualEstimate: _a, ...item }) => item)
+      items: ownItems.value.map(({ monthlyEstimate: _m, annualEstimate: _a, oneTimeEstimate: _o, ...item }) => item)
     }
   }
 
@@ -478,6 +490,20 @@ export const useSlateStore = defineStore('slate', () => {
       slate: slate.value
     }, null, 2)
   }
+
+  // One-time charges are spread over the grant, so a new grant length changes
+  // their yearly figure. The config is watched too: it loads after a slate kept
+  // from before one-time billing was honoured.
+  watch(
+    [() => sessionStore.grantMonths, () => configStore.config],
+    () => {
+      for (const item of slate.value.items) {
+        const service = configStore.servicesBySlug[item.service]
+        if (service?.cost_model?.billing_period === 'one-time') reprice(item)
+      }
+    },
+    { flush: 'sync' }
+  )
 
   // Auto-save on changes
   watch(slate, saveToSessionStorage, { deep: true })

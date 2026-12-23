@@ -7,8 +7,7 @@ and implementation assistance.
 **Consultation Allocation:**
 - Hours requested: {{number service.estimate}}
 - First hour: Complimentary
-- Additional hours: {{currency service.monthly_cost}}
-- Grant period total: {{currency service.total_cost}}
+- Additional hours: {{currency service.total_cost}}, charged once
 
 **Services Provided:**
 - Architecture review and recommendations
